@@ -67,8 +67,8 @@ async function attachWhatsAppBridge(options) {
   const queuePath = path.join(directory, "outbox.enc");
   await fs.mkdir(directory, { recursive: true });
 
-  const encode = (state) => safeStorage.encryptString(JSON.stringify(state)).toString("base64");
-  const decode = (text) => JSON.parse(safeStorage.decryptString(Buffer.from(text, "base64")));
+  const encode = (value) => safeStorage.encryptString(JSON.stringify(value)).toString("base64");
+  const decode = (value) => JSON.parse(safeStorage.decryptString(Buffer.from(value, "base64")));
   let state = { pending: [], delivered: [] };
 
   try {
@@ -84,6 +84,7 @@ async function attachWhatsAppBridge(options) {
   const pending = new Map(state.pending.map((entry) => [entry.sourceMessageId, entry]));
   let persistChain = Promise.resolve();
   let flushing = false;
+  let backfillRunning = false;
   let closed = false;
 
   const persist = () => {
@@ -171,11 +172,17 @@ async function attachWhatsAppBridge(options) {
     }
   };
 
+  const safeFlush = () => {
+    void flush().catch((error) => {
+      log("Não foi possível atualizar a fila local: " + (error?.message ?? "erro"));
+    });
+  };
+
   const onMessage = async (message) => {
     try {
       const chat = await message.getChat();
       await enqueue(message, chat, false);
-      void flush();
+      safeFlush();
     } catch (error) {
       log("Não foi possível guardar uma mensagem do WhatsApp: " + (error?.message ?? "erro"));
     }
@@ -194,24 +201,34 @@ async function attachWhatsAppBridge(options) {
       await flush();
       log("Importação inicial concluída para os grupos autorizados.");
     } catch (error) {
-      log("A importação inicial será tentada novamente após reconectar: " + (error?.message ?? "erro"));
+      log("A importação inicial será repetida na próxima reconexão: " + (error?.message ?? "erro"));
+    }
+  };
+
+  const onReady = async () => {
+    if (backfillRunning || closed) return;
+    backfillRunning = true;
+    try {
+      await backfill();
+    } finally {
+      backfillRunning = false;
     }
   };
 
   client.on("message", onMessage);
-  const onReady = () => void backfill();
-  if (client.info) onReady();
-  else client.once("ready", onReady);
+  client.on("ready", onReady);
+  if (client.info) void onReady();
 
-  const timer = setInterval(() => void flush(), Math.max(1_000, flushIntervalMs));
+  const timer = setInterval(safeFlush, Math.max(1_000, flushIntervalMs));
   timer.unref?.();
 
   return {
-    close() {
+    async close() {
       closed = true;
       clearInterval(timer);
       client.removeListener?.("message", onMessage);
       client.removeListener?.("ready", onReady);
+      await persistChain;
     },
     flush,
   };
