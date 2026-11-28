@@ -1,74 +1,38 @@
-# Conector local do agente de promoções
+# Captura de promoções do WhatsApp Web
 
-## Arquitetura
+## Fonte e limites
 
-O aplicativo Achados do Alê Desktop já mantém o cliente `whatsapp-web.js`, a sessão persistente identificada como `achadosdoale` e o histórico no diretório privado do Electron. O conector deste repositório é um módulo para anexar a esse cliente existente. Ele não cria outro navegador, não abre outro QR e não lê conversas individuais.
+A fonte correta é a aba do WhatsApp Web aberta no Chrome. A sessão do aplicativo desktop é outra conta e não é usada por esta integração.
 
-A captura ocorre somente em grupos cujo nome ou ID conste na lista explícita de grupos de compras. A configuração local deve incluir todos os grupos da lista “Compras”, inclusive o grupo apontado pelo usuário. Nomes e IDs reais dos grupos ficam somente no armazenamento criptografado do desktop, fora do repositório. Grupos não listados e conversas privadas são ignorados.
+A extensão em `tools/whatsapp-web-extension` só injeta o leitor quando o usuário a ativa na aba `https://web.whatsapp.com`. A extensão não tem permissão para ler cookies, histórico do navegador, outras abas ou sites de empresas afiliadas. Ela não abre conversas automaticamente, não envia mensagens e não altera mensagens existentes.
 
-## Integração necessária no aplicativo desktop
+A captura ocorre somente quando a conversa aberta é um grupo e o nome corresponde exatamente a um dos grupos configurados no popup. Para cobrir a lista “Compras”, configure localmente todos os nomes que aparecem nela, incluindo o grupo que o usuário indicou. Os nomes ficam no armazenamento local do perfil do Chrome e não são gravados no repositório. Mensagens de conversas pessoais, grupos não autorizados e mensagens enviadas pela própria conta são ignoradas.
 
-O código-fonte do desktop não está neste repositório; o aplicativo instalado está empacotado. Para ativar a captura, o código-fonte do desktop precisa importar `tools/whatsapp-bridge/adapter.cjs` e anexá-lo ao objeto `client` existente, depois de inicializar o cliente:
+A extensão lê apenas as mensagens textuais já carregadas no DOM da conversa aberta e acompanha mensagens novas enquanto a captura estiver ativa. Ela não percorre as conversas em segundo plano; para capturar outro grupo, abra esse grupo manualmente na mesma aba. Mídias não são enviadas. A fila local fica no armazenamento da extensão até o servidor aceitar a mensagem.
 
-```js
-const { attachWhatsAppBridge } = require("./tools/whatsapp-bridge/adapter.cjs");
+## Instalação local
 
-await attachWhatsAppBridge({
-  client,
-  stateDirectory: require("electron").app.getPath("userData"),
-  safeStorage: require("electron").safeStorage,
-  endpoint: config.agentIngestUrl,
-  token: config.agentIngestToken,
-  groupAllowlist: config.whatsappGroups,
-  backfillLimit: 500,
-  log: (message) => this.log(message),
-});
-```
+1. Baixe o branch `feat/agente-ia-whatsapp-bridge` e abra `chrome://extensions`.
+2. Ative “Modo do desenvolvedor” e use “Carregar sem compactação”, escolhendo a pasta `tools/whatsapp-web-extension`.
+3. Na hospedagem do site, configure `AGENT_INGEST_TOKEN` com um segredo longo e exclusivo. Nunca use a chave service-role do Supabase.
+4. Abra o WhatsApp Web, clique no ícone da extensão e informe o token e os nomes autorizados, um por linha.
+5. Ao salvar, o Chrome pedirá acesso ao domínio do site para enviar mensagens ao endpoint. Ative a captura somente na aba do WhatsApp Web.
 
-A configuração deve ser guardada com o mecanismo criptografado `safeStorage` do aplicativo, nunca em código, Git ou logs. Não execute o adaptador como um segundo processo enquanto o aplicativo desktop estiver conectado. O módulo persiste sua fila criptografada em `userData/agent-bridge/outbox.enc`; ele não apaga nem altera `wwebjs_auth`, o perfil `achadosdoale` ou os arquivos de histórico existentes.
+A extensão é um protótipo local do branch. Ela ainda não está instalada no Chrome nem ativada; o PR não foi mesclado nem publicado em produção.
 
-A importação inicial consulta até 500 mensagens recentes de cada grupo autorizado. O evento ao vivo captura mensagens novas. A chave original do WhatsApp torna os reenvios idempotentes. A fila local é removida item a item somente após o servidor responder com sucesso.
+## Caminho de cada mensagem
 
-## Caminho da mensagem
+1. O leitor da aba ativa aceita apenas grupo e nome presente na lista local.
+2. A extensão mantém uma fila local idempotente e envia texto e horário para `POST /api/agente/receber`.
+3. O servidor exige `AGENT_INGEST_TOKEN`, limita corpo e campos, e grava em `public.agent_inbox`.
+4. Um worker autorizado reserva item em `POST /api/agente/proxima`, com prazo de lease e fencing token.
+5. O worker envia resultado a `POST /api/agente/concluir`. A oferta ou cupom fica como proposta para revisão; esse fluxo não grava em `offers` ou `coupons` nem publica conteúdo.
 
-1. O adaptador guarda a mensagem numa fila local cifrada e a envia a `POST /api/agente/receber`.
-2. O servidor valida token, tamanho, origem de grupo e conteúdo antes de gravar em `public.agent_inbox`.
-3. Um worker autorizado reserva uma mensagem em `POST /api/agente/proxima`. A reserva dura três minutos e traz `lease_token`; mensagens travadas podem ser retomadas com outro token.
-4. O worker envia o resultado a `POST /api/agente/concluir`, incluindo o `leaseToken` recebido, com estado `review`, `rejected` ou `error`. Um worker com reserva antiga recebe HTTP 409.
+Os resultados usam os campos de oferta e cupom já existentes, entre eles `titulo`, `loja`, `categoria`, `preco_atual`, `link_produto`, `texto_publicacao`, `codigo`, `desconto` e `validade`.
 
-Exemplo de proposta para revisão:
+## Segredos e banco
 
-```json
-{
-  "id": "00000000-0000-4000-8000-000000000001",
-  "leaseToken": "00000000-0000-4000-8000-000000000002",
-  "status": "review",
-  "result": {
-    "kind": "offer",
-    "offer": {
-      "titulo": "Nome do produto",
-      "loja": "Loja",
-      "categoria": "Categoria",
-      "preco_atual": 99.9,
-      "link_produto": "https://...",
-      "texto_publicacao": "Texto preparado para revisão"
-    },
-    "evidence": ["Preço e link vieram da mensagem; validação externa pendente"]
-  }
-}
-```
-
-As propostas de oferta e cupom ficam em `agent_result` para revisão. Os objetos devem refletir os schemas existentes: `offers` usa campos como `titulo`, `loja`, `categoria`, `preco_atual`, `link_produto` e `texto_publicacao`; `coupons` usa `codigo`, `loja`, `desconto`, `link` e `validade`. Este fluxo não cria nem publica registros em `offers` ou `coupons`.
-
-## Configuração e segredos
-
-- Configure `AGENT_INGEST_TOKEN` na hospedagem e no armazenamento criptografado do desktop. Gere um segredo longo e exclusivo.
-- Configure o endpoint do site no armazenamento criptografado do desktop.
-- Mantenha a lista completa e explícita de grupos de compras autorizados no armazenamento criptografado. Conversas pessoais e grupos não listados são ignorados.
-- A service role do Supabase permanece exclusivamente no servidor.
-- Mídia acima de 60 KiB é representada sem o binário para respeitar o limite do endpoint. Texto, links e metadados da mensagem continuam na fila.
-- A sessão local só precisa permanecer conectada no aplicativo desktop existente; este módulo não inicia sessão paralela.
-
-## Banco de dados
-
-As migrations `202611280001_agent_inbox.sql`, `202611280002_agent_queue.sql` e `202611280003_agent_queue_fencing.sql` criam a caixa privada, as reservas duráveis e o token que impede conclusão por worker obsoleto. São operações aditivas. A tabela não tem policies públicas; o backend usa service role.
+- `AGENT_INGEST_TOKEN` é um segredo dedicado de ingestão. Ele fica no servidor e no armazenamento local da extensão. Não coloque o valor real em arquivos versionados.
+- A chave service-role do Supabase permanece somente no servidor.
+- As migrations `202611280001_agent_inbox.sql`, `202611280002_agent_queue.sql` e `202611280003_agent_queue_fencing.sql` criam uma caixa privada e fila com reserva durável. Nenhuma tabela de ofertas ou cupons é alterada.
+- O módulo `tools/whatsapp-bridge` pode ser usado em outro cliente desktop que possua a conta certa, mas não é a fonte desta sessão e não deve ser conectado ao robô do usuário.
