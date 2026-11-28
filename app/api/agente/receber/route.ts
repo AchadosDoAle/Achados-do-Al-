@@ -79,5 +79,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "Não foi possível registrar a mensagem" }, { status: 500 });
   }
 
-  return NextResponse.json({ recebido: true, duplicataIgnorada: false }, { status: 202 });
+  return NextResponse.json({ recebido: true, idempotente: true }, { status: 202 });
 }
