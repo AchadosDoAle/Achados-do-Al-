@@ -4,7 +4,7 @@
 
 O aplicativo Achados do Alê Desktop já mantém o cliente `whatsapp-web.js`, a sessão persistente identificada como `achadosdoale` e o histórico no diretório privado do Electron. O conector deste repositório é um módulo para anexar a esse cliente existente. Ele não cria outro navegador, não abre outro QR e não lê conversas individuais.
 
-A captura ocorre somente em grupos cujo nome ou ID conste na lista explícita de grupos de compras. A configuração inicial inclui os grupos legíveis nas imagens fornecidas, incluindo `🏁 @promedehomem 2 - Promoções e Cupons`. Complete a lista com os demais grupos da lista “Compras” no WhatsApp. Grupos que não estiverem nessa lista e conversas privadas são ignorados.
+A captura ocorre somente em grupos cujo nome ou ID conste na lista explícita de grupos de compras. A configuração local deve incluir todos os grupos da lista “Compras”, inclusive o grupo apontado pelo usuário. Nomes e IDs reais dos grupos ficam somente no armazenamento criptografado do desktop, fora do repositório. Grupos não listados e conversas privadas são ignorados.
 
 ## Integração necessária no aplicativo desktop
 
@@ -40,8 +40,8 @@ Exemplo de proposta para revisão:
 
 ```json
 {
-  "id": "uuid-retornado-na-reserva",
-  "leaseToken": "lease_token-retornado-na-reserva",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "leaseToken": "00000000-0000-4000-8000-000000000002",
   "status": "review",
   "result": {
     "kind": "offer",
@@ -64,7 +64,7 @@ As propostas de oferta e cupom ficam em `agent_result` para revisão. Os objetos
 
 - Configure `AGENT_INGEST_TOKEN` na hospedagem e no armazenamento criptografado do desktop. Gere um segredo longo e exclusivo.
 - Configure o endpoint do site no armazenamento criptografado do desktop.
-- Mantenha a lista de grupos de compras autorizados explícita. Conversas pessoais e grupos não listados são ignorados.
+- Mantenha a lista completa e explícita de grupos de compras autorizados no armazenamento criptografado. Conversas pessoais e grupos não listados são ignorados.
 - A service role do Supabase permanece exclusivamente no servidor.
 - Mídia acima de 60 KiB é representada sem o binário para respeitar o limite do endpoint. Texto, links e metadados da mensagem continuam na fila.
 - A sessão local só precisa permanecer conectada no aplicativo desktop existente; este módulo não inicia sessão paralela.
