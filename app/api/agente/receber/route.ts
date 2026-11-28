@@ -10,6 +10,13 @@ const MAX_TEXT_LENGTH = 20_000;
 const MAX_MEDIA_ITEMS = 10;
 const MAX_MEDIA_DATA_LENGTH = 80 * 1024;
 
+type MediaItem = {
+  mimetype: string;
+  filename: string | null;
+  data?: string;
+  omitted?: boolean;
+};
+
 function tokenValido(recebido: string | null, esperado: string | undefined) {
   if (!recebido || !esperado) return false;
   const a = Buffer.from(recebido);
@@ -89,20 +96,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "Texto excede o limite permitido" }, { status: 413 });
   }
 
-  const media = Array.isArray(body.media)
-    ? body.media.slice(0, MAX_MEDIA_ITEMS).flatMap((item) => {
-        if (!item || typeof item !== "object" || Array.isArray(item)) return [];
-        const value = item as Record<string, unknown>;
-        if (typeof value.mimetype !== "string") return [];
-        const base = {
-          mimetype: value.mimetype.slice(0, 120),
-          filename: typeof value.filename === "string" ? value.filename.slice(0, 200) : null,
-        };
-        if (value.omitted === true) return [{ ...base, omitted: true }];
-        if (typeof value.data !== "string" || value.data.length > MAX_MEDIA_DATA_LENGTH) return [];
-        return [{ ...base, data: value.data }];
-      })
-    : [];
+  const media: MediaItem[] = [];
+  if (Array.isArray(body.media)) {
+    for (const item of body.media.slice(0, MAX_MEDIA_ITEMS)) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const value = item as Record<string, unknown>;
+      if (typeof value.mimetype !== "string") continue;
+      const base = {
+        mimetype: value.mimetype.slice(0, 120),
+        filename: typeof value.filename === "string" ? value.filename.slice(0, 200) : null,
+      };
+      if (value.omitted === true) {
+        media.push({ ...base, omitted: true });
+      } else if (typeof value.data === "string" && value.data.length <= MAX_MEDIA_DATA_LENGTH) {
+        media.push({ ...base, data: value.data });
+      }
+    }
+  }
+
   const timestamp =
     typeof body.messageTimestamp === "string" &&
     !Number.isNaN(Date.parse(body.messageTimestamp))
