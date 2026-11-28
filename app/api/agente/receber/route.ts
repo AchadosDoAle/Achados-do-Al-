@@ -17,6 +17,32 @@ function tokenValido(recebido: string | null, esperado: string | undefined) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+async function lerCorpoLimitado(req: NextRequest) {
+  const declaredLength = Number(req.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_BODY_BYTES) return { tooLarge: true as const };
+  const reader = req.body?.getReader();
+  if (!reader) return { tooLarge: false as const, raw: "" };
+
+  const chunks: Buffer[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = Buffer.from(value);
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { tooLarge: true as const };
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return { tooLarge: false as const, raw: Buffer.concat(chunks).toString("utf8") };
+}
+
 export async function POST(req: NextRequest) {
   const segredo = process.env.AGENT_INGEST_TOKEN;
   const autorizacao = req.headers.get("authorization") ?? "";
@@ -26,19 +52,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ erro: "Não autorizado" }, { status: 401 });
   }
 
-  let raw: string;
+  let bodyText: Awaited<ReturnType<typeof lerCorpoLimitado>>;
   try {
-    raw = await req.text();
+    bodyText = await lerCorpoLimitado(req);
   } catch {
     return NextResponse.json({ erro: "Corpo inválido" }, { status: 400 });
   }
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+  if (bodyText.tooLarge) {
     return NextResponse.json({ erro: "Mensagem muito grande" }, { status: 413 });
   }
 
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(bodyText.raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return NextResponse.json({ erro: "JSON inválido" }, { status: 400 });
     }
@@ -67,16 +93,14 @@ export async function POST(req: NextRequest) {
     ? body.media.slice(0, MAX_MEDIA_ITEMS).flatMap((item) => {
         if (!item || typeof item !== "object" || Array.isArray(item)) return [];
         const value = item as Record<string, unknown>;
-        if (
-          typeof value.data !== "string" ||
-          value.data.length > MAX_MEDIA_DATA_LENGTH ||
-          typeof value.mimetype !== "string"
-        ) return [];
-        return [{
+        if (typeof value.mimetype !== "string") return [];
+        const base = {
           mimetype: value.mimetype.slice(0, 120),
           filename: typeof value.filename === "string" ? value.filename.slice(0, 200) : null,
-          data: value.data,
-        }];
+        };
+        if (value.omitted === true) return [{ ...base, omitted: true }];
+        if (typeof value.data !== "string" || value.data.length > MAX_MEDIA_DATA_LENGTH) return [];
+        return [{ ...base, data: value.data }];
       })
     : [];
   const timestamp =
@@ -84,9 +108,10 @@ export async function POST(req: NextRequest) {
     !Number.isNaN(Date.parse(body.messageTimestamp))
       ? new Date(body.messageTimestamp).toISOString()
       : null;
-  const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
-    ? body.metadata as Record<string, unknown>
-    : {};
+  const metadata =
+    body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
+      ? (body.metadata as Record<string, unknown>)
+      : {};
 
   const supabase = criarClienteAdmin();
   const { error } = await supabase.from("agent_inbox").upsert(
@@ -100,7 +125,8 @@ export async function POST(req: NextRequest) {
       message_timestamp: timestamp,
       media,
       raw_metadata: {
-        source: typeof metadata.source === "string" ? metadata.source.slice(0, 80) : "whatsapp-web",
+        source:
+          typeof metadata.source === "string" ? metadata.source.slice(0, 80) : "whatsapp-web",
         type: typeof metadata.type === "string" ? metadata.type.slice(0, 80) : null,
         historyBackfill: metadata.historyBackfill === true,
       },
