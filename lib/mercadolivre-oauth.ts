@@ -121,13 +121,23 @@ function validateTokenResponse(payload: TokenResponse) {
     );
   }
 
+  const scope = typeof payload.scope === "string" ? payload.scope : "";
+  const grantedScopes = new Set(scope.split(" ").filter(Boolean));
+  if (!grantedScopes.has("offline_access") || !grantedScopes.has("read")) {
+    throw new MercadoLivreOAuthError(
+      "A aplicação precisa conceder os escopos read e offline_access no Mercado Livre.",
+      "required_scope_missing",
+      403
+    );
+  }
+
   return {
     accessToken,
     refreshToken,
     tokenType: "Bearer",
     expiresIn,
     userId,
-    scope: typeof payload.scope === "string" ? payload.scope : null,
+    scope,
   };
 }
 
