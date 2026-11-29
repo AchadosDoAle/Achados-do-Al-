@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm --prefix tools/whatsapp-bridge test && node --test tools/whatsapp-web-extension/extension.test.cjs && node --check tools/whatsapp-web-extension/popup.js && node --check tools/whatsapp-web-extension/worker.js && node --check tools/whatsapp-web-extension/content.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

@@ -1,0 +1,14 @@
+{
+  "name": "achados-do-ale-whatsapp-bridge",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Bridge module for the existing Achados do Alê desktop WhatsApp client",
+  "main": "adapter.cjs",
+  "scripts": {
+    "test": "node --test adapter.test.cjs",
+    "check": "node --check adapter.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

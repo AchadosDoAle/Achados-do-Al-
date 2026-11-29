@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Captura do WhatsApp</title>
+  <style>
+    body { width: 360px; margin: 0; padding: 16px; color: #17212b; font: 14px system-ui, sans-serif; }
+    h1 { margin: 0 0 12px; font-size: 17px; }
+    label { display: block; margin: 12px 0 5px; font-weight: 600; }
+    input, textarea { box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid #aebac4; border-radius: 6px; font: inherit; }
+    textarea { min-height: 96px; resize: vertical; }
+    p { line-height: 1.4; margin: 8px 0; }
+    button { margin: 8px 6px 0 0; padding: 8px 10px; border: 0; border-radius: 6px; background: #087e52; color: white; font: inherit; cursor: pointer; }
+    button.secondary { background: #50606f; }
+    #status { min-height: 36px; color: #334; overflow-wrap: anywhere; }
+    .note { color: #48545e; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Captura de grupos</h1>
+  <p class="note">Funciona somente na aba ativa do WhatsApp Web. Não lê outras abas, cookies ou sites.</p>
+  <label for="endpoint">Site do Achados do Alê</label>
+  <input id="endpoint" type="url" value="https://achadosdoale.com" autocomplete="off">
+  <label for="token">Token de ingestão</label>
+  <input id="token" type="password" autocomplete="new-password" placeholder="Token exclusivo, nunca a chave Supabase">
+  <label for="groups">Grupos autorizados (um nome por linha)</label>
+  <textarea id="groups" spellcheck="false" placeholder="Cole os nomes exibidos na lista Compras"></textarea>
+  <p class="note">Apenas mensagens do grupo aberto e listado acima são coletadas. Para capturar outro grupo, abra-o na mesma aba. Não há navegação automática nem publicação de ofertas.</p>
+  <button id="save">Salvar configuração</button>
+  <button id="start">Ativar nesta aba</button>
+  <button id="stop" class="secondary">Parar</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script src="popup.js"></script>
+</body>
+</html>
