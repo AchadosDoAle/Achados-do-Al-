@@ -15,7 +15,15 @@ function redirectResult(request: NextRequest, result: "success" | "error", reaso
   const url = new URL("/admin/mercadolivre", request.url);
   url.searchParams.set("oauth", result);
   if (reason) url.searchParams.set("motivo", reason);
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.cookies.set("ml_oauth_state", "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/api/oauth/mercadolivre/callback",
+    maxAge: 0,
+  });
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -25,7 +33,8 @@ export async function GET(request: NextRequest) {
   const providerError = params.get("error");
 
   if (providerError) return redirectResult(request, "error", "autorizacao_recusada");
-  if (!state || !code || code.length > 4096 || state.length > 512) {
+  const cookieState = request.cookies.get("ml_oauth_state")?.value;
+  if (!state || !cookieState || state !== cookieState || !code || code.length > 4096 || state.length > 512) {
     return NextResponse.json({ erro: "Retorno OAuth incompleto." }, { status: 400 });
   }
 
