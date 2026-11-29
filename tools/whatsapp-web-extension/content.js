@@ -42,6 +42,7 @@
     const groupId = await stableGroupId(groupName);
     const nodes = [...main.querySelectorAll('[data-testid="msg-container"][data-id], .message-in[data-id]')];
     for (const node of nodes) {
+      if (!node.classList.contains("message-in") && !node.closest(".message-in")) continue;
       if (node.classList.contains("message-out") || node.closest(".message-out")) continue;
       const rawId = node.getAttribute("data-id");
       const text = (node.querySelector(".selectable-text")?.innerText || "").trim().slice(0, 20000);
