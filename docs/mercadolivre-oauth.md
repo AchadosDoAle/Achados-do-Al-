@@ -47,10 +47,11 @@ A migration `supabase/migrations/202611290001_mercadolivre_oauth.sql` cria duas 
 
 1. Abra a aplicação do Mercado Livre no DevCenter.
 2. Configure a Redirect URI exatamente como a indicada acima.
-3. Habilite somente as permissões necessárias ao caso de uso e à unidade de negócio correta.
-4. Copie APP ID e Client Secret para as variáveis de ambiente da Vercel.
-5. Gere a chave de criptografia e configure as quatro variáveis.
-6. Faça o deploy da branch/PR e, após o deploy, acesse **Administração → Mercado Livre → Conectar Mercado Livre**.
+3. Ative o fluxo PKCE na configuração da aplicação e utilize o método S256. O fluxo do site envia `code_challenge`, `code_challenge_method=S256` e valida `code_verifier`.
+4. Habilite os escopos mínimos `read` e `offline_access` na aplicação. Adicione `write` somente se as operações de escrita forem necessárias e autorizadas.
+5. Copie APP ID e Client Secret para as variáveis de ambiente da Vercel.
+6. Gere a chave de criptografia e configure as quatro variáveis.
+7. Faça o deploy da branch/PR e, após o deploy, acesse **Administração → Mercado Livre → Conectar Mercado Livre**.
 
 Não se assume que permissões de afiliados, publicação ou outros recursos estejam concedidas apenas por concluir OAuth. A disponibilidade depende das permissões habilitadas no DevCenter, da conta e dos requisitos de cada API.
 
