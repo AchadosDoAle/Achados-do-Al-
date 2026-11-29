@@ -26,10 +26,10 @@ A extensão é um protótipo local do branch. Ela ainda não está instalada ou 
 1. O leitor da aba ativa aceita apenas grupo e nome presente na lista local.
 2. A extensão mantém uma fila local idempotente e envia texto e horário para `POST /api/agente/receber`.
 3. O servidor exige `AGENT_INGEST_TOKEN`, limita corpo e campos, e grava em `public.agent_inbox`.
-4. A cada cinco minutos, o cron de produção reserva no máximo uma mensagem com `agent_claim_next`, chama o endpoint OpenAI Responses configurado e guarda a classificação.
-5. Uma oferta ou cupom fica como proposta para revisão. A análise não grava em `offers` ou `coupons`, não publica conteúdo e exige conferência de preço, disponibilidade ou validade.
+4. `GET /api/agente/processar` reserva no máximo uma mensagem, chama o endpoint OpenAI Responses configurado e guarda a classificação como proposta ou rejeição.
+5. Uma oferta ou cupom fica para revisão. A análise não grava em `offers` ou `coupons`, não publica conteúdo e exige conferência de preço, disponibilidade ou validade.
 
-O worker envia ao provedor OpenAI o nome do grupo, texto da mensagem e horário, sem nome do remetente. O processamento só ocorre depois de o PR ser integrado, o cron de produção ser ativado e `OPENAI_API_KEY`/`AGENT_MODEL` estarem configurados. Cada mensagem processada pode gerar custo de API.
+O worker envia ao provedor OpenAI o nome do grupo, texto da mensagem e horário, sem nome do remetente. Cada mensagem processada pode gerar custo de API. O processamento está protegido por `CRON_SECRET` e só ocorre quando chamado. O plano Vercel atual rejeitou cron mais frequente que uma vez por dia, então não foi deixado nenhum cron enganoso no projeto. O PR permanece sem merge.
 
 Os resultados usam os campos de oferta e cupom já existentes, entre eles `titulo`, `loja`, `categoria`, `preco_atual`, `link_produto`, `texto_publicacao`, `codigo`, `desconto` e `validade`.
 
