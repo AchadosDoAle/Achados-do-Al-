@@ -44,7 +44,15 @@ export async function GET() {
     authorizationUrl.searchParams.set("code_challenge", challenge);
     authorizationUrl.searchParams.set("code_challenge_method", "S256");
 
-    return NextResponse.redirect(authorizationUrl);
+    const response = NextResponse.redirect(authorizationUrl);
+    response.cookies.set("ml_oauth_state", state, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/api/oauth/mercadolivre/callback",
+      maxAge: 10 * 60,
+    });
+    return response;
   } catch {
     return NextResponse.json({ erro: "Configuração OAuth do Mercado Livre incompleta." }, { status: 503 });
   }
