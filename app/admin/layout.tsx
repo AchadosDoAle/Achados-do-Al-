@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/relatorios", label: "Relatórios" },
   { href: "/admin/seo", label: "SEO" },
   { href: "/admin/usuarios", label: "Usuários" },
+  { href: "/admin/mercadolivre", label: "Mercado Livre" },
 ];
 
 export default function AdminLayout({
