@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 
 type ConnectionStatus = {
   connected: boolean;
@@ -21,7 +20,7 @@ function formatDate(value: string | null) {
 }
 
 export default function MercadoLivreAdminPage() {
-  const searchParams = useSearchParams();
+  const [oauthMessage, setOauthMessage] = useState("");
   const [status, setStatus] = useState<ConnectionStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [testing, setTesting] = useState(false);
@@ -41,7 +40,17 @@ export default function MercadoLivreAdminPage() {
     }
   }, []);
 
-  useEffect(() => { void loadStatus(); }, [loadStatus]);
+  useEffect(() => {
+    void loadStatus();
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("oauth");
+    setOauthMessage(result === "success"
+      ? "Conta do Mercado Livre conectada com sucesso."
+      : result === "error"
+        ? "Não foi possível concluir a autorização. Inicie a conexão novamente."
+        : "");
+    if (result) window.history.replaceState({}, "", window.location.pathname);
+  }, [loadStatus]);
 
   async function testConnection() {
     setTesting(true);
@@ -59,13 +68,6 @@ export default function MercadoLivreAdminPage() {
       setTesting(false);
     }
   }
-
-  const oauthResult = searchParams.get("oauth");
-  const oauthMessage = oauthResult === "success"
-    ? "Conta do Mercado Livre conectada com sucesso."
-    : oauthResult === "error"
-      ? "Não foi possível concluir a autorização. Inicie a conexão novamente."
-      : "";
 
   return (
     <div className="space-y-6">
