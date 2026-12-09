@@ -4,6 +4,7 @@ import { Baloo_2, Inter } from "next/font/google";
 import AnalyticsConsentGate from "@/components/AnalyticsConsentGate";
 import AppInstallPrompt from "@/components/AppInstallPrompt";
 import LivePublicUpdates from "@/components/LivePublicUpdates";
+import BackToTop from "@/components/BackToTop";
 import { NOME_MARCA, URL_SITE } from "@/lib/seo-brand";
 import "./globals.css";
 
@@ -115,6 +116,7 @@ export default function RootLayout({
       ) : null}
       <body className="font-sans">
         <AppInstallPrompt />
+        <BackToTop />
         {children}
         <LivePublicUpdates />
         <AnalyticsConsentGate measurementId={GA_ID} />
