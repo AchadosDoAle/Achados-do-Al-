@@ -6,10 +6,13 @@ export default function BotaoNomeCupom({
   nomeCupom,
   cor,
   linkResgate,
+  cupomId,
 }: {
   nomeCupom: string;
   cor: string;
   linkResgate?: string;
+  /** Quando informado, o clique passa por /rc/<id> para entrar nos relatórios. */
+  cupomId?: string;
 }) {
   const [copiado, setCopiado] = useState(false);
   const destino = linkResgate?.trim();
@@ -40,7 +43,7 @@ export default function BotaoNomeCupom({
   if (linkValido && destino) {
     return (
       <a
-        href={destino}
+        href={cupomId ? `/rc/${cupomId}?d=resgate` : destino}
         target="_blank"
         rel="noopener noreferrer nofollow sponsored"
         className="coupon-voucher-code font-display"
