@@ -1,15 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { garantirTagAmazon } from "@/lib/amazon-affiliate";
+import { registrarCliqueWeb } from "@/lib/registrar-clique";
 
 export const dynamic = "force-dynamic";
 
+// /r/<id>            → link do produto (padrão)
+// /r/<id>?d=cupom    → link do cupom da oferta
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = criarClienteAdmin();
-  const { data: oferta } = await supabase.from("offers").select("id,link_produto").eq("id", params.id).maybeSingle();
-  if (!oferta?.link_produto) return NextResponse.redirect(new URL("/", req.url));
+  const { data: oferta } = await supabase
+    .from("offers")
+    .select("id,link_produto,link_cupom")
+    .eq("id", params.id)
+    .maybeSingle();
 
-  const origem = req.nextUrl.searchParams.get("origem") || req.headers.get("referer") || "site";
-  await supabase.from("clicks").insert({ offer_id: oferta.id, origem: String(origem).slice(0, 500) });
-  return NextResponse.redirect(garantirTagAmazon(oferta.link_produto), 302);
+  const querCupom = req.nextUrl.searchParams.get("d") === "cupom";
+  const destino = (querCupom ? oferta?.link_cupom : oferta?.link_produto) || oferta?.link_produto;
+  if (!oferta || !destino || !/^https?:\/\//i.test(destino.trim())) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  await registrarCliqueWeb(supabase, req, { offerId: oferta.id });
+  return NextResponse.redirect(garantirTagAmazon(destino.trim()), 302);
 }

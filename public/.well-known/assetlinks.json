@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.achadodoale.app",
       "sha256_cert_fingerprints": [
-        "89:78:D0:E8:D7:27:49:AF:73:B7:E2:60:16:31:0A:89:B9:52:80:49:E1:07:4F:25:E4:A2:E7:79:C5:2E:ED:C3"
+        "89:78:D0:E8:D7:27:49:AF:73:B7:E2:60:16:31:0A:89:B9:52:80:49:E1:07:4F:25:E4:A2:E7:79:C5:2E:ED:C3",
+        "21:80:B6:D5:78:D9:F9:CC:D3:C5:28:08:77:D0:D7:56:CB:AB:12:B6:21:D1:DB:75:AF:43:07:72:38:30:3E:E2"
       ]
     }
   }

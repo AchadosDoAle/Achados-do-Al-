@@ -62,7 +62,7 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
                 <span className="coupon-voucher-name">{cupom.nomeCupom}</span>
               </p>
             ) : (
-              <BotaoNomeCupom nomeCupom={cupom.nomeCupom} cor={cupom.corLoja} linkResgate={cupom.linkResgate} />
+              <BotaoNomeCupom nomeCupom={cupom.nomeCupom} cor={cupom.corLoja} linkResgate={cupom.linkResgate} cupomId={cupom.id} />
             )}
             {expirado && <span className="coupon-voucher-expired-label">ESGOTADO</span>}
           </div>
@@ -95,7 +95,7 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
           <TermosCupom nomeCupom={cupom.nomeCupom} descricao={cupom.descricao} observacoes={cupom.observacoes} />
           {!expirado && cupom.linkProdutos && /^https?:\/\//i.test(cupom.linkProdutos.trim()) && (
             <a
-              href={cupom.linkProdutos}
+              href={`/rc/${cupom.id}?d=produtos`}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
               className="coupon-voucher-products sm:col-span-2"

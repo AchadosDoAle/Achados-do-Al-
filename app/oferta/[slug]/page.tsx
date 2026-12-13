@@ -393,7 +393,7 @@ export default async function PaginaOferta({
                   {oferta.cupom && <BotaoCopiarCupom cupom={oferta.cupom} />}
                   {oferta.linkCupom && (
                     <a
-                      href={oferta.linkCupom}
+                      href={`${linkFinal}?d=cupom`}
                       target="_blank"
                       rel="noopener noreferrer nofollow sponsored"
                       className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-bg hover:bg-gold-light"
