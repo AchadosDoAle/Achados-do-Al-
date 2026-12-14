@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Heart, Store } from "lucide-react";
 import { Oferta } from "@/lib/types";
 import { ehFavorito, alternarFavorito } from "@/lib/favoritos";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
@@ -42,7 +43,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
         }}
         className={`btn-icon-modern absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm backdrop-blur ${favorito ? "bg-gold text-on-gold" : "bg-bg/70 text-text ring-1 ring-line/10"}`}
       >
-        {favorito ? "♥" : "♡"}
+        <Heart aria-hidden="true" size={15} strokeWidth={2} fill={favorito ? "currentColor" : "none"} />
       </button>
 
       <Link href={`/oferta/${oferta.slug}`} className="group flex min-h-0 flex-1 flex-col">
@@ -117,7 +118,10 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
             ) : null}
           </div>
 
-          <span className="mt-auto block min-h-5 truncate pt-2 text-[11px] font-medium uppercase tracking-[0.08em] text-text-muted">{oferta.loja}</span>
+          <span className="mt-auto flex min-h-5 min-w-0 items-center gap-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.08em] text-text-muted">
+            <Store aria-hidden="true" size={14} strokeWidth={1.75} className="shrink-0" />
+            <span className="truncate">{oferta.loja}</span>
+          </span>
           <span className={`mt-2 mb-1 flex min-h-[40px] items-center justify-center rounded-full px-2 py-2.5 text-center text-xs font-semibold leading-tight transition-colors duration-200 ${expirada ? "bg-line/10 text-text-muted" : "bg-gold/[0.12] text-gold-light group-hover:bg-gold group-hover:text-on-gold"}`}>
             {expirada ? "Ver oferta esgotada" : "Acessar promoção"}
           </span>

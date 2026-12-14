@@ -1,3 +1,4 @@
+import { Zap } from "lucide-react";
 import type { Cupom } from "@/lib/types";
 import { cupomExpirado } from "@/lib/coupons-repo";
 import BotaoNomeCupom from "./BotaoNomeCupom";
@@ -53,7 +54,7 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
                 <strong className="coupon-ticket-benefit">{beneficio}</strong>
               )}
             </div>
-            {relampago && <span className="coupon-voucher-flash-label">⚡ RELÂMPAGO</span>}
+            {relampago && <span className="coupon-voucher-flash-label inline-flex items-center gap-1"><Zap aria-hidden="true" size={12} strokeWidth={1.9} className="shrink-0" /> RELÂMPAGO</span>}
           </div>
           <div className="coupon-ticket-code">
             {expirado ? (

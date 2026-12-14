@@ -1,5 +1,6 @@
 "use client";
 
+import { Share2, Tag } from "lucide-react";
 import { useState } from "react";
 
 export function BotaoCopiarCupom({ cupom }: { cupom: string }) {
@@ -14,9 +15,10 @@ export function BotaoCopiarCupom({ cupom }: { cupom: string }) {
   return (
     <button
       onClick={copiar}
-      className="rounded-lg bg-trust/15 px-4 py-2 text-sm font-medium text-trust"
+      className="inline-flex items-center gap-1.5 rounded-lg bg-trust/15 px-4 py-2 text-sm font-medium text-trust"
     >
-      {copiado ? "Cupom copiado!" : `🏷️ Copiar cupom ${cupom}`}
+      <Tag aria-hidden="true" size={15} strokeWidth={1.9} className="shrink-0" />
+      {copiado ? "Cupom copiado!" : `Copiar cupom ${cupom}`}
     </button>
   );
 }
@@ -78,9 +80,10 @@ export function BotaoCompartilhar({
   return (
     <button
       onClick={compartilhar}
-      className="flex-1 rounded-xl2 bg-card px-4 py-3 text-sm font-medium text-text ring-1 ring-line/10 hover:ring-gold/40"
+      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-card px-4 py-3 text-sm font-medium text-text ring-1 ring-line/10 hover:ring-gold/40"
     >
-      {feedback ? `📤 ${feedback}` : "📤 Compartilhar"}
+      <Share2 aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" />
+      {feedback || "Compartilhar"}
     </button>
   );
 }

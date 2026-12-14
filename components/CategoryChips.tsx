@@ -1,45 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-
-const ICONE_POR_CATEGORIA: Record<string, string> = {
-  Todos: "▦",
-  Acessórios: "👜",
-  Casa: "🏠",
-  Eletrodomésticos: "🔌",
-  Eletroportáteis: "☕",
-  Eletrônicos: "🔋",
-  Cozinha: "🍳",
-  "Cuidados Pessoais": "🧼",
-  Beleza: "💄",
-  Perfumaria: "🧴",
-  Tecnologia: "📱",
-  Informática: "💻",
-  Celulares: "📲",
-  "TV e Áudio": "📺",
-  Games: "🎮",
-  Moda: "👕",
-  Calçados: "👟",
-  Esporte: "🏃",
-  Ferramentas: "🔧",
-  Automotivo: "🚗",
-  Infantil: "🧒",
-  Brinquedos: "🧸",
-  Bebês: "🍼",
-  Bebidas: "🥤",
-  Mercado: "🛒",
-  Saúde: "🩺",
-  Suplementos: "💪",
-  Pet: "🐾",
-  Móveis: "🛋️",
-  Decoração: "🪴",
-  Papelaria: "✏️",
-  Jardim: "🌿",
-  Livros: "📚",
-  Relógios: "⌚",
-  Utilidades: "✨",
-  Viagem: "🧳",
-};
+import { Search } from "lucide-react";
+import CategoryIcon from "./CategoryIcon";
 
 export default function CategoryChips({
   categorias,
@@ -139,9 +102,7 @@ export default function CategoryChips({
         {aberto && (
           <div className="entrada-suave absolute left-0 top-[calc(100%+8px)] z-40 w-[min(92vw,680px)] rounded-2xl border border-line/10 bg-bg-secondary p-3 shadow-2xl shadow-black/20">
             <div className="mb-3 flex items-center gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-line/10">
-              <span aria-hidden="true" className="text-text-muted">
-                🔎
-              </span>
+              <Search aria-hidden="true" size={16} className="shrink-0 text-text-muted" />
               <input
                 autoFocus
                 value={busca}
@@ -167,9 +128,7 @@ export default function CategoryChips({
                           : "bg-card text-text ring-1 ring-line/[0.06] hover:ring-gold/40"
                       }`}
                     >
-                      <span className="text-lg" aria-hidden="true">
-                        {ICONE_POR_CATEGORIA[categoria] ?? "🏷️"}
-                      </span>
+                      <CategoryIcon categoria={categoria} size={18} className={`shrink-0 ${ativa ? "" : "text-gold-light"}`} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-semibold sm:text-sm">
                           {categoria}

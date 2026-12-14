@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingBag, Store } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FocusEvent } from "react";
@@ -60,7 +61,7 @@ function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false}: {ofert
                     className="block h-full max-h-full w-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (
-                  <span className="text-6xl" aria-hidden="true">🛍️</span>
+                  <ShoppingBag aria-hidden="true" size={56} strokeWidth={1.5} className="text-text-muted" />
                 )}
               </Link>
 
@@ -81,7 +82,7 @@ function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false}: {ofert
                 ) : (
                   <p className="line-clamp-2 self-center text-xs text-text-muted sm:text-sm">{eraDestaque ? "Atualizando as ofertas disponíveis..." : "Um dos achados mais recentes do site"}</p>
                 )}
-                <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">{oferta.loja}</p>
+                <p className="flex min-w-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted"><Store aria-hidden="true" size={14} strokeWidth={1.75} className="shrink-0" /><span className="truncate">{oferta.loja}</span></p>
                 <h2 className="line-clamp-3 h-full min-w-0 overflow-hidden text-base font-semibold leading-[1.4] text-text sm:text-lg">{oferta.titulo}</h2>
 
                 <div className="flex h-full min-w-0 flex-wrap content-start items-baseline gap-x-3 gap-y-1 overflow-hidden pt-1">

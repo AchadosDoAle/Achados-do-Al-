@@ -2,17 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Heart, House, LayoutGrid, Send, Ticket } from "lucide-react";
 
 const ITENS = [
-  { href: "/", label: "Início", icone: "🏠" },
-  { href: "/categorias", label: "Categorias", icone: "▦" },
-  { href: "/cupons", label: "Cupons", icone: "🎟️" },
-  { href: "/favoritos", label: "Favoritos", icone: "♡" },
-  {
-    href: "/grupo",
-    label: "Canal",
-    icone: "➤",
-  },
+  { href: "/", label: "Início", Icone: House },
+  { href: "/categorias", label: "Categorias", Icone: LayoutGrid },
+  { href: "/cupons", label: "Cupons", Icone: Ticket },
+  { href: "/favoritos", label: "Favoritos", Icone: Heart },
+  { href: "/grupo", label: "Canal", Icone: Send },
 ];
 
 export default function BottomNav() {
@@ -42,9 +39,7 @@ export default function BottomNav() {
               ativo ? "bg-gold/10 font-semibold text-gold" : "text-text-muted"
             }`}
           >
-            <span aria-hidden="true" className="text-lg">
-              {item.icone}
-            </span>
+            <item.Icone aria-hidden="true" size={21} strokeWidth={ativo ? 2.2 : 1.75} />
             {item.label}
           </Link>
         );
