@@ -20,7 +20,12 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
   const params = useSearchParams();
   const categoriaInicial = params.get("categoria") ?? "Todos";
   const [selecionada, setSelecionada] = useState(categoriaInicial);
-  const [lojaSelecionada, setLojaSelecionada] = useState("Todas");
+  const lojaNaUrl = params.get("loja");
+  const [lojaSelecionada, setLojaSelecionada] = useState(lojaNaUrl ?? "Todas");
+  // Atalhos de loja do topo da home trocam só a URL: acompanha a mudança.
+  useEffect(() => {
+    if (lojaNaUrl) setLojaSelecionada(lojaNaUrl);
+  }, [lojaNaUrl]);
   const [pagina, setPagina] = useState(1);
   const [soComCupom, setSoComCupom] = useState(false);
   const [soFreteGratis, setSoFreteGratis] = useState(false);
