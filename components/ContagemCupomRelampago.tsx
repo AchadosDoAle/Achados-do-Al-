@@ -40,7 +40,7 @@ export default function ContagemCupomRelampago({ validade }: { validade?: string
 
   const encerrado = restante === 0;
   return (
-    <div className={`mt-2 rounded-lg border px-3 py-2 ${encerrado ? "border-white/10 bg-white/5 text-text-muted" : restante <= 600000 ? "border-red-400/40 bg-red-500/10 text-red-300" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>
+    <div className={`mt-2 rounded-lg border px-3 py-2 ${encerrado ? "border-line/10 bg-line/5 text-text-muted" : restante <= 600000 ? "border-red-400/40 bg-red-500/10 text-red-300" : "border-amber-400/30 bg-amber-400/10 text-amber-200"}`}>
       <p className="text-[11px] font-semibold uppercase tracking-wide">
         {encerrado ? "⚡ Tempo encerrado" : "⚡ Termina em"}
       </p>

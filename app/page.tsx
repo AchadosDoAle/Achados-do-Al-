@@ -11,6 +11,7 @@ import { obterOfertasPublicasCacheadas, obterCuponsPublicosParaBuscaCacheados } 
 import { cupomCorrespondeBuscaPublica } from "@/lib/busca-cupons";
 import CupomCard from "@/components/CupomCard";
 import Container from "@/components/Container";
+import { normalizarNomeLoja } from "@/lib/mock-data";
 
 export const revalidate = 0;
 
@@ -40,6 +41,23 @@ export default async function HomePage({
   );
   const destaques = ofertasAtivas.filter(destaqueImperdivelAtivo).slice(0, 5);
   const recentes = ofertasAtivas.slice(0, 5);
+  // Data no fuso de Brasília, para contar o que entrou "hoje" no site.
+  const diaBrasilia = (data: string | number) =>
+    new Date(data).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  const hoje = diaBrasilia(Date.now());
+  const contagemLojas = new Map<string, number>();
+  for (const oferta of ofertasAtivas) {
+    const loja = normalizarNomeLoja(oferta.loja);
+    if (loja) contagemLojas.set(loja, (contagemLojas.get(loja) ?? 0) + 1);
+  }
+  const resumo = {
+    novasHoje: ofertasAtivas.filter(
+      (oferta) => oferta.publicadoEm && diaBrasilia(oferta.publicadoEm) === hoje
+    ).length,
+    lojas: Array.from(contagemLojas, ([nome, total]) => ({ nome, total }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 4),
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -100,7 +118,7 @@ export default async function HomePage({
           </p>
           <section aria-labelledby="titulo-cupons-busca" className="mt-6 mb-5">
             <h2 id="titulo-cupons-busca" className="mb-3 font-display text-lg font-bold text-text">
-              🎟️ Cupons encontrados ({cuponsEncontrados.length})
+              Cupons encontrados ({cuponsEncontrados.length})
             </h2>
             {cuponsEncontrados.length ? (
               <>
@@ -111,7 +129,7 @@ export default async function HomePage({
                 </div>
                 {cuponsEncontrados.length > 30 && (
                   <Link href={`/cupons?busca=${encodeURIComponent(busca)}`}
-                    className="mt-4 inline-flex rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-bg">
+                    className="mt-4 inline-flex rounded-full bg-gold px-4 py-2 text-sm font-semibold text-on-gold">
                     Ver todos os {cuponsEncontrados.length} cupons encontrados →
                   </Link>
                 )}
@@ -122,7 +140,7 @@ export default async function HomePage({
           </section>
         </Container>
       ) : (
-        <Hero destaques={destaques} recentes={recentes} />
+        <Hero destaques={destaques} recentes={recentes} resumo={resumo} />
       )}
       <section id="ofertas" className="scroll-mt-24">
         <OfertasGrid ofertas={ofertasAtivas} />

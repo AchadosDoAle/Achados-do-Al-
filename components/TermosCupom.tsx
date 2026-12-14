@@ -46,13 +46,13 @@ export default function TermosCupom({
       role="presentation"
     >
       <div
-        className="relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-card shadow-2xl"
+        className="relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line/10 bg-card shadow-2xl"
         onClick={(evento) => evento.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`termos-${nomeCupom}`}
       >
-        <div className="z-10 flex shrink-0 items-start justify-between gap-4 border-b border-white/10 bg-card/95 px-5 py-4 backdrop-blur sm:px-6">
+        <div className="z-10 flex shrink-0 items-start justify-between gap-4 border-b border-line/10 bg-card/95 px-5 py-4 backdrop-blur sm:px-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               Termos de uso
@@ -68,7 +68,7 @@ export default function TermosCupom({
           <button
             type="button"
             onClick={() => setAberto(false)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-xl text-text transition hover:bg-white/15"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-line/10 text-xl text-text transition hover:bg-line/15"
             aria-label="Fechar termos de uso"
           >
             ×
@@ -95,11 +95,11 @@ export default function TermosCupom({
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-white/10 bg-card px-5 py-3 sm:px-6">
+        <div className="shrink-0 border-t border-line/10 bg-card px-5 py-3 sm:px-6">
           <button
             type="button"
             onClick={() => setAberto(false)}
-            className="w-full rounded-xl bg-gold px-4 py-3 text-sm font-bold text-bg"
+            className="w-full rounded-xl bg-gold px-4 py-3 text-sm font-bold text-on-gold"
           >
             Fechar
           </button>
@@ -113,7 +113,7 @@ export default function TermosCupom({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-text transition hover:bg-white/10"
+        className="rounded-lg border border-line/10 bg-line/5 px-3 py-2 text-sm font-semibold text-text transition hover:bg-line/10"
       >
         📋 Termos de uso
       </button>

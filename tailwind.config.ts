@@ -8,23 +8,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Paleta escura do site público (Achado do Alê)
+        // Paleta do site público (Achado do Alê). Os valores vêm de variáveis
+        // CSS em app/globals.css: tema escuro (azul-marinho + amarelo) e tema
+        // claro (off-white + roxo/lilás), alternados por data-theme no <html>.
         bg: {
-          DEFAULT: "#07111F",
-          secondary: "#0D1B2D",
+          DEFAULT: "rgb(var(--c-bg) / <alpha-value>)",
+          secondary: "rgb(var(--c-bg-secondary) / <alpha-value>)",
         },
-        card: "#10243A",
+        card: "rgb(var(--c-card) / <alpha-value>)",
         text: {
-          DEFAULT: "#F8FAFC",
-          muted: "#A8B5C5",
+          DEFAULT: "rgb(var(--c-text) / <alpha-value>)",
+          muted: "rgb(var(--c-text-muted) / <alpha-value>)",
         },
         gold: {
-          DEFAULT: "#F5B942",
-          light: "#FFD66B",
-          dark: "#B87912",
+          DEFAULT: "rgb(var(--c-gold) / <alpha-value>)",
+          light: "rgb(var(--c-gold-light) / <alpha-value>)",
+          dark: "rgb(var(--c-gold-dark) / <alpha-value>)",
         },
-        trust: "#2FBF8F",
-        danger: "#FF6B6B",
+        // Cor de linhas, divisórias e superfícies translúcidas.
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        // Texto sobre botões de destaque (gold/roxo).
+        "on-gold": "rgb(var(--c-on-gold) / <alpha-value>)",
+        trust: "rgb(var(--c-trust) / <alpha-value>)",
+        danger: "rgb(var(--c-danger) / <alpha-value>)",
 
         // Paleta clara usada só no painel administrativo (/admin, /login)
         brand: {

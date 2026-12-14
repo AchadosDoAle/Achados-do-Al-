@@ -78,7 +78,7 @@ export function BotaoCompartilhar({
   return (
     <button
       onClick={compartilhar}
-      className="flex-1 rounded-xl2 bg-card px-4 py-3 text-sm font-medium text-text ring-1 ring-white/10 hover:ring-gold/40"
+      className="flex-1 rounded-xl2 bg-card px-4 py-3 text-sm font-medium text-text ring-1 ring-line/10 hover:ring-gold/40"
     >
       {feedback ? `📤 ${feedback}` : "📤 Compartilhar"}
     </button>

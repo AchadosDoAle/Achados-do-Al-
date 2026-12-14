@@ -15,7 +15,7 @@ export default function AplicativoIOSPage() {
       <section aria-labelledby="titulo-ios" className="relative mx-auto w-full max-w-[820px] text-center">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-[#c8d8e8] transition-colors hover:border-gold/50 hover:text-gold"
+          className="mb-8 inline-flex items-center gap-2 rounded-full border border-line/10 bg-line/[0.05] px-4 py-2 text-xs font-semibold text-[#c8d8e8] transition-colors hover:border-gold/50 hover:text-gold"
         >
           <span aria-hidden="true">←</span> Voltar ao Achados do Alê
         </Link>

@@ -74,8 +74,8 @@ export default async function PaginaCupomCompartilhado({
     <main className="flex min-h-screen items-center justify-center bg-bg p-5 text-text">
       {podeRedirecionar && <RedirecionarCupom destino={destino} />}
 
-      <div className="w-full max-w-md overflow-hidden rounded-xl2 bg-card ring-1 ring-white/10">
-        <div className="bg-gold px-5 py-3 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-bg">
+      <div className="w-full max-w-md overflow-hidden rounded-xl2 bg-card ring-1 ring-line/10">
+        <div className="bg-gold px-5 py-3 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-on-gold">
           Cupom liberado · Achado do Alê
         </div>
         <div className="p-6 text-center">
@@ -98,7 +98,7 @@ export default async function PaginaCupomCompartilhado({
               <a
                 href={destino}
                 rel="noopener noreferrer nofollow sponsored"
-                className="mt-4 inline-flex rounded-xl2 bg-gold px-5 py-3 font-semibold text-bg"
+                className="mt-4 inline-flex rounded-xl2 bg-gold px-5 py-3 font-semibold text-on-gold"
               >
                 Ir para {cupom.loja}
               </a>

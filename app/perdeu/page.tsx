@@ -36,7 +36,7 @@ export default async function PerdeuPage() {
             </p>
             <a
               href="/#ofertas"
-              className="btn-modern mt-5 inline-flex items-center rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-bg"
+              className="btn-modern mt-5 inline-flex items-center rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-on-gold"
             >
               🔥 Ver ofertas ativas agora
             </a>
@@ -48,7 +48,7 @@ export default async function PerdeuPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Histórico</p>
             <h2 className="mt-1 font-display text-xl font-bold text-text">Promoções encerradas</h2>
           </div>
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-text-muted">
+          <span className="rounded-full border border-line/10 bg-line/5 px-3 py-1 text-xs font-semibold text-text-muted">
             {expiradas.length} {expiradas.length === 1 ? "oferta" : "ofertas"}
           </span>
         </div>

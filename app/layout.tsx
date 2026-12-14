@@ -23,6 +23,9 @@ const inter = Inter({
 const GA_ID = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-NEQW6KW18Q").trim();
 const GOOGLE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 
+// Ordem: escolha salva pela pessoa > preferência do sistema > escuro.
+const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem("ale-tema");if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITE),
   applicationName: NOME_MARCA,
@@ -82,39 +85,45 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${baloo.variable} ${inter.variable}`}>
-      {GA_ID ? (
-        <>
-          <Script id="ga4-consent-default" strategy="beforeInteractive">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              window.gtag = gtag;
-              gtag('consent', 'default', {
-                analytics_storage: 'denied',
-                ad_storage: 'denied',
-                ad_user_data: 'denied',
-                ad_personalization: 'denied',
-                wait_for_update: 500
-              });
-            `}
-          </Script>
-          <Script
-            id="ga4-library"
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-            strategy="afterInteractive"
-          />
-          <Script id="ga4-init" strategy="afterInteractive">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              window.gtag = window.gtag || function(){dataLayer.push(arguments);};
-              window.gtag('js', new Date());
-              window.gtag('config', '${GA_ID}', { send_page_view: false });
-            `}
-          </Script>
-        </>
-      ) : null}
+    <html
+      lang="pt-BR"
+      className={`${baloo.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
       <body className="font-sans">
+        {/* Aplica o tema salvo antes da primeira pintura, sem "piscar". */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        {GA_ID ? (
+          <>
+            <Script id="ga4-consent-default" strategy="beforeInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                window.gtag = gtag;
+                gtag('consent', 'default', {
+                  analytics_storage: 'denied',
+                  ad_storage: 'denied',
+                  ad_user_data: 'denied',
+                  ad_personalization: 'denied',
+                  wait_for_update: 500
+                });
+              `}
+            </Script>
+            <Script
+              id="ga4-library"
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = window.gtag || function(){dataLayer.push(arguments);};
+                window.gtag('js', new Date());
+                window.gtag('config', '${GA_ID}', { send_page_view: false });
+              `}
+            </Script>
+          </>
+        ) : null}
         <AppInstallPrompt />
         <BackToTop />
         {children}

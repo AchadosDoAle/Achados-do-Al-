@@ -16,7 +16,7 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
 
   return (
     <>
-      <div className="mt-5 rounded-2xl border border-white/10 bg-card/70 p-3 sm:p-4">
+      <div className="mt-5 rounded-2xl border border-line/10 bg-card/70 p-3 sm:p-4">
         <label htmlFor="busca-encerradas" className="mb-2 block text-sm font-semibold text-text">
           Pesquisar promoções encerradas
         </label>
@@ -27,11 +27,11 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
             value={pesquisa}
             onChange={(evento) => setPesquisa(evento.target.value)}
             placeholder="Buscar produto, loja, marca, cupom..."
-            className="min-w-0 flex-1 rounded-xl border border-white/15 bg-bg px-4 py-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-gold focus:ring-2 focus:ring-gold/20"
+            className="min-w-0 flex-1 rounded-xl border border-line/15 bg-bg px-4 py-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-gold focus:ring-2 focus:ring-gold/20"
           />
           {pesquisa && (
             <button type="button" onClick={() => setPesquisa("")}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-text hover:border-gold/40 hover:text-gold">
+              className="rounded-xl border border-line/15 bg-line/5 px-4 py-2 text-sm font-semibold text-text hover:border-gold/40 hover:text-gold">
               Limpar
             </button>
           )}
@@ -42,11 +42,11 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
       </div>
 
       {ofertas.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-white/10 bg-card/70 p-6 text-center">
+        <div className="mt-6 rounded-2xl border border-line/10 bg-card/70 p-6 text-center">
           <p className="text-sm text-text-muted">Nenhuma promoção encerrada por enquanto. Melhor ainda: você chegou cedo. 😄</p>
         </div>
       ) : filtradas.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-white/10 bg-card/70 p-6 text-center">
+        <div className="mt-6 rounded-2xl border border-line/10 bg-card/70 p-6 text-center">
           <p className="text-sm text-text-muted">Nenhuma oferta encerrada corresponde à sua pesquisa.</p>
           <button type="button" onClick={() => setPesquisa("")} className="mt-3 text-sm font-semibold text-gold hover:underline">Limpar pesquisa</button>
         </div>

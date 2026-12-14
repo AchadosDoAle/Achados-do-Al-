@@ -171,7 +171,7 @@ export default function AppInstallPrompt() {
             {isAndroid ? (
               checkingAndroid ? (
                 <button type="button" disabled
-                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg bg-gold/80 px-3 py-2 text-xs font-extrabold text-[#091724] opacity-80"
+                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg bg-gold/80 px-3 py-2 text-xs font-extrabold text-on-gold opacity-80"
                 >
                   Verificando app...
                 </button>
@@ -181,7 +181,7 @@ export default function AppInstallPrompt() {
                   target={installedConfirmed ? undefined : "_blank"}
                   rel={installedConfirmed ? undefined : "noopener noreferrer"}
                   aria-label={installedConfirmed ? "Abrir Achados do Alê no Android" : "Baixar Achados do Alê na Google Play Store"}
-                  className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-gold px-3 py-2 text-xs font-extrabold text-[#091724] hover:bg-[#ffd16b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-gold px-3 py-2 text-xs font-extrabold text-on-gold hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 >
                   {!installedConfirmed && <GooglePlayIcon />}
                   {actionLabel}
@@ -191,7 +191,7 @@ export default function AppInstallPrompt() {
               <Link
                 href="/app/ios"
                 onClick={() => setDismissed(true)}
-                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg bg-gold px-3 py-2 text-xs font-extrabold text-[#091724] hover:bg-[#ffd16b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                className="inline-flex min-h-9 flex-1 items-center justify-center rounded-lg bg-gold px-3 py-2 text-xs font-extrabold text-on-gold hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Ver app iOS
               </Link>

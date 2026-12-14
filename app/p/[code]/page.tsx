@@ -78,7 +78,7 @@ export default async function PaginaLinkCurto({
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg p-5 text-text">
       <RedirecionarOferta destino={destino} />
-      <div className="w-full max-w-md rounded-xl2 bg-card p-5 text-center ring-1 ring-white/10">
+      <div className="w-full max-w-md rounded-xl2 bg-card p-5 text-center ring-1 ring-line/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={oferta.imagemPrincipal || "/icon.png"}
@@ -98,7 +98,7 @@ export default async function PaginaLinkCurto({
         <p className="mt-4 text-sm text-text-muted">Abrindo a promoção…</p>
         <Link
           href={destino}
-          className="mt-4 inline-flex rounded-xl2 bg-gold px-5 py-3 font-semibold text-bg"
+          className="mt-4 inline-flex rounded-xl2 bg-gold px-5 py-3 font-semibold text-on-gold"
         >
           Abrir agora
         </Link>

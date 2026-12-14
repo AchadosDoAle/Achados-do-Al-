@@ -3,59 +3,103 @@ import Container from "./Container";
 import DestaquesCarousel from "./DestaquesCarousel";
 import type { Oferta } from "@/lib/types";
 
-export default function Hero({ destaques, recentes }: { destaques: Oferta[]; recentes: Oferta[] }) {
+type Resumo = { novasHoje: number; lojas: { nome: string; total: number }[] };
+
+export default function Hero({
+  destaques,
+  recentes,
+  resumo,
+}: {
+  destaques: Oferta[];
+  recentes: Oferta[];
+  resumo?: Resumo;
+}) {
   return (
-    <section className="relative overflow-hidden border-b border-white/5 bg-bg-secondary">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-28 bottom-0 h-80 w-80 rounded-full bg-trust/10 blur-3xl" />
-      <Container className="relative grid min-w-0 gap-6 px-3 py-7 sm:gap-8 sm:px-4 sm:py-9 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-8 lg:py-14 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-gold-light">
-            <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_14px_rgba(245,185,66,.8)]" />
-            ACHADOS SELECIONADOS EM UM SÓ LUGAR
-          </div>
-
-          <h1 className="mt-4 max-w-2xl font-display text-[clamp(2rem,8vw,2.8rem)] font-bold leading-[1.06] tracking-tight text-text sm:mt-5 sm:text-5xl md:text-[3.65rem]">
-            O melhor dos achadinhos,
-            <span className="block text-gold">sem você precisar garimpar.</span>
-          </h1>
-
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-text-muted md:text-lg">
-            Ofertas e cupons organizados para você bater o olho, comparar e
-            aproveitar o que realmente vale a pena.
+    <section className="hero-surface relative overflow-hidden">
+      <Container className="relative z-[1] grid min-w-0 gap-8 px-4 pb-8 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:pb-14 lg:pt-14">
+        <div className="max-w-[36rem]">
+          <p className="entrada-suave inline-flex items-center gap-2 text-sm text-text-muted">
+            {resumo && resumo.novasHoje > 0 ? (
+              <>
+                <span aria-hidden="true" className="ponto-ao-vivo h-2 w-2 rounded-full bg-trust" />
+                <span>
+                  <strong className="font-semibold text-text">
+                    {resumo.novasHoje === 1 ? "1 oferta nova" : `${resumo.novasHoje} ofertas novas`}
+                  </strong>{" "}
+                  publicadas hoje
+                </span>
+              </>
+            ) : (
+              <>Curadoria diária de promoções e cupons</>
+            )}
           </p>
 
-          <div className="mt-5 grid grid-cols-1 gap-2.5 min-[390px]:grid-cols-2 sm:mt-6 sm:flex sm:flex-wrap sm:gap-3">
+          <h1
+            className="entrada-suave mt-4 font-display text-[2.15rem] font-bold leading-[1.08] tracking-tight text-text sm:text-5xl lg:text-[3rem] xl:text-[3.25rem]"
+            style={{ animationDelay: "60ms" }}
+          >
+            Eu garimpo.{" "}
+            <span className="highlight-word sm:block">Você economiza.</span>
+          </h1>
+
+          <p
+            className="entrada-suave mt-4 max-w-lg text-base leading-relaxed text-text-muted md:text-[1.05rem]"
+            style={{ animationDelay: "120ms" }}
+          >
+            Todo dia eu separo as promoções e os cupons que realmente valem a
+            pena. Preço conferido, link direto para a loja e nada de enrolação.
+          </p>
+
+          <div
+            className="entrada-suave mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"
+            style={{ animationDelay: "180ms" }}
+          >
             <a
               href="#ofertas"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold px-3 py-3 text-center text-sm font-bold text-bg shadow-[0_12px_30px_rgba(245,185,66,.18)] transition hover:-translate-y-0.5 hover:bg-gold-light sm:w-auto sm:px-5"
+              className="btn-modern inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-on-gold hover:bg-gold-light"
             >
-              Ver ofertas agora
-              <span aria-hidden="true">↓</span>
+              Ver ofertas de hoje
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
             </a>
             <Link
               href="/cupons"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center text-sm font-semibold text-text transition hover:border-white/20 hover:bg-white/[0.08] sm:w-auto sm:px-5"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-text hover:text-gold"
             >
-              <span aria-hidden="true">🏷️</span>
-              Explorar cupons
+              Ver cupons de desconto
+              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </Link>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-text-muted sm:text-sm">
-            <span className="flex items-center gap-2">
-              <span className="text-trust">✓</span> Ofertas selecionadas
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="text-trust">✓</span> Cupons reunidos
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="text-trust">✓</span> Tudo direto ao ponto
-            </span>
-          </div>
+          {resumo && resumo.lojas.length > 0 ? (
+            <div
+              className="entrada-suave mt-9 border-t border-line/10 pt-5"
+              style={{ animationDelay: "240ms" }}
+            >
+              <p className="text-xs font-medium text-text-muted">Ir direto para a loja</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {resumo.lojas.map((loja) => (
+                  <li key={loja.nome}>
+                    <Link
+                      href={`/?loja=${encodeURIComponent(loja.nome)}#ofertas`}
+                      className="chip inline-flex h-9 items-center gap-2 rounded-full pl-3.5 pr-2 text-sm font-medium"
+                    >
+                      {loja.nome}
+                      <span className="rounded-full bg-line/[0.07] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-text-muted">
+                        {loja.total}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
 
-        <DestaquesCarousel destaques={destaques} recentes={recentes} />
+        <div className="entrada-suave min-w-0" style={{ animationDelay: "140ms" }}>
+          <DestaquesCarousel destaques={destaques} recentes={recentes} />
+        </div>
       </Container>
     </section>
   );

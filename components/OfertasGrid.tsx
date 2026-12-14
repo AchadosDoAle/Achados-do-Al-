@@ -20,7 +20,12 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
   const params = useSearchParams();
   const categoriaInicial = params.get("categoria") ?? "Todos";
   const [selecionada, setSelecionada] = useState(categoriaInicial);
-  const [lojaSelecionada, setLojaSelecionada] = useState("Todas");
+  const lojaNaUrl = params.get("loja");
+  const [lojaSelecionada, setLojaSelecionada] = useState(lojaNaUrl ?? "Todas");
+  // Atalhos de loja do topo da home trocam só a URL: acompanha a mudança.
+  useEffect(() => {
+    if (lojaNaUrl) setLojaSelecionada(lojaNaUrl);
+  }, [lojaNaUrl]);
   const [pagina, setPagina] = useState(1);
   const [soComCupom, setSoComCupom] = useState(false);
   const [soFreteGratis, setSoFreteGratis] = useState(false);
@@ -137,7 +142,7 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
   return (
     <>
       <Container className="px-4 py-3">
-        <div className="flex flex-col gap-3 rounded-2xl bg-bg-secondary/70 p-3 ring-1 ring-white/5 md:flex-row md:items-center md:justify-between">
+        <div className="surface-panel flex flex-col gap-3 rounded-2xl p-3 md:flex-row md:items-center md:justify-between">
           <CategoryChips
             categorias={categoriasFiltro}
             selecionada={selecionada}
@@ -147,12 +152,11 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
 
           <div className="flex min-w-0 items-center gap-2">
             <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-text-muted md:flex-none">
-              <span className="shrink-0" aria-hidden="true">🏪</span>
               <span className="sr-only">Loja</span>
               <select
                 value={lojaSelecionada}
                 onChange={(e) => setLojaSelecionada(e.target.value)}
-                className="min-w-0 flex-1 rounded-full bg-card px-3 py-2 text-sm text-text outline-none ring-1 ring-white/10 md:max-w-56"
+                className="chip h-9 min-w-0 flex-1 cursor-pointer rounded-full px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-gold/40 md:max-w-56"
               >
                 {lojasComOfertas.map((loja) => (
                   <option key={loja} value={loja}>
@@ -169,7 +173,7 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
                   setSelecionada("Todos");
                   setLojaSelecionada("Todas");
                 }}
-                className="btn-modern shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-text-muted ring-1 ring-white/10 hover:text-text"
+                className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-text-muted underline-offset-4 hover:text-text hover:underline"
               >
                 Limpar
               </button>
@@ -182,9 +186,12 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
             { rotulo: "Frete grátis", ativo: soFreteGratis, setter: setSoFreteGratis },
             { rotulo: "Preço no Pix", ativo: soPix, setter: setSoPix },
           ].map(({ rotulo, ativo, setter }) => (
-            <button key={rotulo} type="button" onClick={() => setter(!ativo)}
-              className={`btn-modern rounded-full px-3 py-2 text-xs font-semibold ring-1 ${ativo ? "bg-gold text-bg ring-gold" : "bg-card text-text-muted ring-white/10 hover:text-text"}`}>
-              {ativo ? "✓ " : ""}{rotulo}
+            <button key={rotulo} type="button" onClick={() => setter(!ativo)} aria-pressed={ativo} data-ativo={ativo}
+              className="chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium">
+              {ativo ? (
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+              ) : null}
+              {rotulo}
             </button>
           ))}
           <label className="relative inline-flex items-center">
@@ -193,23 +200,30 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
               value={ordemPreco}
               onChange={(e) => setOrdemPreco(e.target.value as "padrao" | "menor" | "maior")}
               aria-label="Ordenar ofertas por preço"
-              className={`btn-modern cursor-pointer appearance-none rounded-full py-2 pl-3 pr-8 text-xs font-semibold outline-none ring-1 ${ordemPreco !== "padrao" ? "bg-gold text-bg ring-gold" : "bg-card text-text-muted ring-white/10 hover:text-text"}`}
+              data-ativo={ordemPreco !== "padrao"}
+              className="chip h-8 cursor-pointer appearance-none rounded-full pl-3 pr-8 text-xs font-medium outline-none"
             >
               <option value="padrao">Preço: padrão</option>
               <option value="menor">Preço: menor primeiro</option>
               <option value="maior">Preço: maior primeiro</option>
             </select>
-            <span aria-hidden="true" className="pointer-events-none absolute right-3 text-xs">▾</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute right-3 text-text-muted"><path d="m6 9 6 6 6-6" /></svg>
           </label>
         </div>
       </Container>
 
       <Container className="px-4">
         <div ref={topoRef} className="scroll-mt-24" />
-        <h2 className="mb-3 mt-2 flex items-center gap-1.5 font-display text-lg font-bold text-text">
-          <span aria-hidden="true">🔥</span>{" "}
-          {busca ? `Resultados para "${params.get("busca")}"` : "Ofertas fresquinhas"}
-        </h2>
+        <div className="mb-4 mt-5 flex items-end justify-between gap-3">
+          <h2 className="font-display text-xl font-bold tracking-tight text-text sm:text-2xl">
+            {busca ? `Resultados para “${params.get("busca")}”` : "Ofertas recentes"}
+          </h2>
+          {ofertasFiltradas.length > 0 ? (
+            <span className="shrink-0 pb-1 text-xs text-text-muted sm:text-sm">
+              {ofertasFiltradas.length === 1 ? "1 oferta" : `${ofertasFiltradas.length.toLocaleString("pt-BR")} ofertas`}
+            </span>
+          ) : null}
+        </div>
         {ofertasFiltradas.length === 0 ? (
           <p className="text-sm text-text-muted">
             {ofertas.length === 0
@@ -231,7 +245,7 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
                 <button
                   onClick={() => irParaPagina(paginaSegura - 1)}
                   disabled={paginaSegura === 1}
-                  className="btn-modern rounded-lg bg-card px-3 py-2 text-sm font-medium text-text ring-1 ring-white/10 disabled:opacity-30"
+                  className="chip rounded-full px-4 py-2 text-sm font-medium disabled:pointer-events-none disabled:opacity-40"
                 >
                   ← Anterior
                 </button>
@@ -241,7 +255,7 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
                 <button
                   onClick={() => irParaPagina(paginaSegura + 1)}
                   disabled={paginaSegura === totalPaginas}
-                  className="btn-modern rounded-lg bg-card px-3 py-2 text-sm font-medium text-text ring-1 ring-white/10 disabled:opacity-30"
+                  className="chip rounded-full px-4 py-2 text-sm font-medium disabled:pointer-events-none disabled:opacity-40"
                 >
                   Próxima →
                 </button>

@@ -59,7 +59,7 @@ export default function CategoriasPage() {
             <Link
               key={categoria}
               href={`/categoria/${slugificar(categoria)}`}
-              className="category-page-card group flex min-h-[52px] items-center gap-2.5 rounded-xl2 bg-card p-4 font-semibold text-text ring-1 ring-white/5"
+              className="category-page-card group flex min-h-[52px] items-center gap-2.5 rounded-xl2 bg-card p-4 font-semibold text-text ring-1 ring-line/5"
               style={{ animationDelay: `${Math.min(index * 24, 480)}ms` }}
             >
               <span

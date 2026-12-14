@@ -128,14 +128,14 @@ export default function ExcluirContaPage() {
       <Header />
       <main>
         <Container className="px-4 py-8 sm:py-12">
-          <article className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-card p-5 shadow-lg sm:p-8">
+          <article className="mx-auto max-w-2xl rounded-2xl border border-line/10 bg-card p-5 shadow-lg sm:p-8">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-gold">Sua conta, suas escolhas</p>
             <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Excluir minha conta</h1>
             <p className="mt-4 text-sm leading-7 text-text-muted">
               Você pode solicitar a exclusão definitiva da conta de cliente do Achados do Alê.
               Esta opção também está disponível no aplicativo Android, em <strong>Perfil → Excluir minha conta</strong>.
             </p>
-            <div className="mt-5 rounded-xl border border-white/10 bg-bg-secondary/70 px-4 py-4 text-sm leading-6 text-text-muted">
+            <div className="mt-5 rounded-xl border border-line/10 bg-bg-secondary/70 px-4 py-4 text-sm leading-6 text-text-muted">
               <p className="font-semibold text-text">O que acontece quando você exclui?</p>
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 <li>Seu acesso como cliente é encerrado.</li>
@@ -172,7 +172,7 @@ export default function ExcluirContaPage() {
               </div>
             ) : (
               <div className="mt-6 space-y-5">
-                <section className="rounded-xl border border-white/10 bg-bg-secondary/60 p-4">
+                <section className="rounded-xl border border-line/10 bg-bg-secondary/60 p-4">
                   <p className="text-xs uppercase tracking-wide text-text-muted">Conta identificada</p>
                   <p className="mt-1 break-all font-semibold">{usuario.email || "Conta Google"}</p>
                   <button type="button" onClick={sairDaConta} disabled={ocupado} className="mt-2 text-xs font-semibold text-gold underline disabled:opacity-60">Não é minha conta / Trocar conta</button>
@@ -184,7 +184,7 @@ export default function ExcluirContaPage() {
                 <div>
                   <label htmlFor="confirmar-exclusao" className="block text-sm font-medium">Digite <strong>EXCLUIR</strong> para confirmar</label>
                   <input id="confirmar-exclusao" type="text" autoComplete="off" value={textoConfirmacao} onChange={e=>setTextoConfirmacao(e.target.value)} disabled={ocupado}
-                    className="mt-2 w-full rounded-xl border border-white/20 bg-bg-secondary px-4 py-3 text-text outline-none focus:border-gold" placeholder="EXCLUIR" />
+                    className="mt-2 w-full rounded-xl border border-line/20 bg-bg-secondary px-4 py-3 text-text outline-none focus:border-gold" placeholder="EXCLUIR" />
                 </div>
                 <button type="button" disabled={ocupado || !aceite || textoConfirmacao !== "EXCLUIR"} onClick={excluirMinhaConta}
                   className="min-h-12 w-full rounded-xl bg-red-600 px-4 py-3 font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40">
@@ -193,7 +193,7 @@ export default function ExcluirContaPage() {
               </div>
             )}
             {erro ? <p role="alert" className="mt-4 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">{erro}</p> : null}
-            <div className="mt-7 border-t border-white/10 pt-5 text-sm text-text-muted">
+            <div className="mt-7 border-t border-line/10 pt-5 text-sm text-text-muted">
               <p>Se preferir, consulte os canais de contato indicados na <Link href="/privacidade" className="font-semibold text-gold underline">Política de Privacidade</Link>.</p>
             </div>
           </article>

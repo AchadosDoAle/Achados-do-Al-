@@ -29,7 +29,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around gap-0 border-t border-white/5 bg-bg-secondary px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around gap-0 border-t border-line/5 bg-bg-secondary px-1 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden"
     >
       {ITENS.map((item) => {
         const ativo = itemAtivo(item.href);

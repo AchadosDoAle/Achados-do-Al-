@@ -31,7 +31,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
 
   return (
     <div
-      className="offer-card-modern relative mx-auto flex h-full w-full max-w-[220px] min-w-0 flex-col animar-entrada overflow-hidden rounded-xl2 bg-card ring-1 ring-white/5"
+      className="offer-card-modern relative mx-auto flex h-full w-full max-w-[220px] min-w-0 flex-col animar-entrada overflow-hidden rounded-2xl bg-card ring-1 ring-line/[0.08]"
       style={{ animationDelay: `${Math.min(atraso, 8) * 0.05}s` }}
     >
       <button
@@ -40,29 +40,29 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
           e.preventDefault();
           setFavorito(alternarFavorito(oferta.id).includes(oferta.id));
         }}
-        className={`btn-icon-modern absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm backdrop-blur ${favorito ? "bg-gold text-bg" : "bg-bg/60 text-text"}`}
+        className={`btn-icon-modern absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm backdrop-blur ${favorito ? "bg-gold text-on-gold" : "bg-bg/70 text-text ring-1 ring-line/10"}`}
       >
         {favorito ? "♥" : "♡"}
       </button>
 
       <Link href={`/oferta/${oferta.slug}`} className="group flex min-h-0 flex-1 flex-col">
-        <div className="relative aspect-[4/5] overflow-hidden bg-bg-secondary">
+        <div className="relative aspect-[4/5] overflow-hidden bg-white">
           <img
             loading="lazy"
             decoding="async"
             src={oferta.imagemPrincipal || "/icon.png"}
             alt={oferta.titulo}
-            className={`h-full w-full transition-transform duration-300 group-hover:scale-110 ${
+            className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 ${
               oferta.imagemPrincipal ? "object-cover" : "object-contain p-8 opacity-70"
             } ${expirada ? "grayscale opacity-60" : ""}`}
           />
           {bebidaAlcoolica ? (
-            <span className="absolute bottom-2 right-2 z-10 rounded-full border border-white/20 bg-[#4b1f24]/90 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.06em] text-white shadow-md backdrop-blur-sm">
+            <span className="absolute bottom-2 right-2 z-10 rounded-full border border-line/20 bg-[#4b1f24]/90 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.06em] text-white shadow-md backdrop-blur-sm">
               18+ · Bebida alcoólica
             </span>
           ) : null}
           {!expirada && desconto ? (
-            <span className="absolute right-2 top-2 z-10 rounded-full bg-gold px-2 py-1 text-xs font-bold text-bg">
+            <span className="absolute right-2 top-2 z-10 rounded-md bg-gold px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-on-gold">
               -{desconto}%
             </span>
           ) : null}
@@ -77,7 +77,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-3.5">
-          <span className="line-clamp-2 min-h-[2.35rem] break-words text-[13px] font-medium leading-snug text-text sm:min-h-[2.6rem] sm:text-sm">{oferta.titulo}</span>
+          <span className="line-clamp-2 min-h-[2.35rem] break-words text-[13px] font-medium leading-snug text-text sm:min-h-[2.6rem] sm:text-[13.5px]">{oferta.titulo}</span>
 
           <div className="min-h-[5rem] pt-1">
             {oferta.precoAntigo && (
@@ -111,14 +111,14 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
 
           <div className="mt-1 flex min-h-[2.15rem] items-start">
             {oferta.cupom ? (
-              <span className={`inline-block w-fit max-w-full break-words rounded-md px-2 py-1 text-[11px] leading-snug font-semibold ${expirada ? "bg-white/5 text-text-muted/60" : "bg-trust/15 text-trust"}`}>
+              <span className={`inline-block w-fit max-w-full break-words rounded-md px-2 py-1 text-[11px] leading-snug font-semibold ${expirada ? "bg-line/5 text-text-muted/60" : "bg-trust/15 text-trust"}`}>
                 Cupom {oferta.cupom}
               </span>
             ) : null}
           </div>
 
-          <span className="mt-auto block min-h-5 pt-2 text-xs text-text-muted">🏪 {oferta.loja}</span>
-          <span className={`btn-modern mt-2 mb-2 flex min-h-[42px] items-center justify-center rounded-lg px-2 py-2.5 text-center text-xs font-semibold leading-tight ${expirada ? "bg-white/10 text-text-muted" : "bg-gold text-bg"}`}>
+          <span className="mt-auto block min-h-5 truncate pt-2 text-[11px] font-medium uppercase tracking-[0.08em] text-text-muted">{oferta.loja}</span>
+          <span className={`mt-2 mb-1 flex min-h-[40px] items-center justify-center rounded-full px-2 py-2.5 text-center text-xs font-semibold leading-tight transition-colors duration-200 ${expirada ? "bg-line/10 text-text-muted" : "bg-gold/[0.12] text-gold-light group-hover:bg-gold group-hover:text-on-gold"}`}>
             {expirada ? "Ver oferta esgotada" : "Acessar promoção"}
           </span>
         </div>

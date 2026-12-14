@@ -117,7 +117,7 @@ export default async function PaginaOferta({
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim()));
 
   const detalhesProduto = caracteristicas.length > 0 ? (
-    <div className="rounded-xl2 bg-card p-4 ring-1 ring-white/5">
+    <div className="rounded-xl2 bg-card p-4 ring-1 ring-line/5">
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-text-muted">Detalhes do produto</p>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
         {caracteristicas.map(([rotulo, valor]) => (
@@ -199,7 +199,7 @@ export default async function PaginaOferta({
         </Link>
 
         {expirada && (
-          <div className="mb-5 rounded-xl2 border border-white/10 bg-white/5 p-4">
+          <div className="mb-5 rounded-xl2 border border-line/10 bg-line/5 p-4">
             <p className="font-display text-base font-bold text-text-muted">OFERTA ESGOTADA</p>
             <p className="mt-1 text-sm text-text-muted">O preço ou a disponibilidade podem ter mudado. A página continua disponível para consulta.</p>
           </div>
@@ -228,12 +228,12 @@ export default async function PaginaOferta({
                 } ${expirada ? "grayscale opacity-60" : ""}`}
               />
               {bebidaAlcoolica ? (
-                <span className="absolute bottom-3 right-3 z-10 rounded-full border border-white/20 bg-[#4b1f24]/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white shadow-md backdrop-blur-sm">
+                <span className="absolute bottom-3 right-3 z-10 rounded-full border border-line/20 bg-[#4b1f24]/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white shadow-md backdrop-blur-sm">
                   18+ · Bebida alcoólica
                 </span>
               ) : null}
               {!expirada && desconto ? (
-                <span className="absolute right-3 top-3 z-10 rounded-full bg-gold px-3 py-1 text-sm font-bold text-bg shadow-md">
+                <span className="absolute right-3 top-3 z-10 rounded-full bg-gold px-3 py-1 text-sm font-bold text-on-gold shadow-md">
                   -{desconto}%
                 </span>
               ) : null}
@@ -356,7 +356,7 @@ export default async function PaginaOferta({
               )}
 
               {oferta.precoObservacao && (
-                <p className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2 text-xs font-medium text-text-muted ring-1 ring-white/[0.05]">
+                <p className="mt-2 rounded-lg bg-line/[0.04] px-3 py-2 text-xs font-medium text-text-muted ring-1 ring-line/[0.05]">
                   ℹ️ {oferta.precoObservacao}
                 </p>
               )}
@@ -396,7 +396,7 @@ export default async function PaginaOferta({
                       href={`${linkFinal}?d=cupom`}
                       target="_blank"
                       rel="noopener noreferrer nofollow sponsored"
-                      className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-bg hover:bg-gold-light"
+                      className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-on-gold hover:bg-gold-light"
                     >
                       🔗 Abrir link do cupom
                     </a>
@@ -422,7 +422,7 @@ export default async function PaginaOferta({
                 href={linkFinal}
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
-                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-bg hover:bg-gold-light"
+                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
               >
                 🛒 Acessar oferta
               </a>
@@ -437,7 +437,7 @@ export default async function PaginaOferta({
             </div>
 
             {oferta.textoPublicacao && (
-              <div className="mt-5 whitespace-pre-wrap rounded-xl2 bg-card p-4 text-sm text-text-muted ring-1 ring-white/5">
+              <div className="mt-5 whitespace-pre-wrap rounded-xl2 bg-card p-4 text-sm text-text-muted ring-1 ring-line/5">
                 {oferta.textoPublicacao}
               </div>
             )}
@@ -453,7 +453,7 @@ export default async function PaginaOferta({
                 href={linkFinal}
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
-                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-bg hover:bg-gold-light"
+                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
               >
                 🛒 Acessar oferta
               </a>
