@@ -102,13 +102,9 @@ export default function CategoryChips({
       <button
         type="button"
         onClick={() => selecionar("Todos")}
-        className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-          selecionada === "Todos"
-            ? "bg-gold text-bg"
-            : "bg-card text-text-muted ring-1 ring-white/10 hover:text-text"
-        }`}
+        data-ativo={selecionada === "Todos"}
+        className="chip flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium"
       >
-        <span aria-hidden="true">▦</span>
         Todos
       </button>
 
@@ -118,33 +114,31 @@ export default function CategoryChips({
           aria-haspopup="true"
           aria-expanded={aberto}
           onClick={() => setAberto((atual) => !atual)}
-          className={`flex max-w-[230px] items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:max-w-none ${
-            selecionada !== "Todos"
-              ? "bg-gold text-bg"
-              : "bg-card text-text-muted ring-1 ring-white/10 hover:text-text"
-          }`}
+          data-ativo={selecionada !== "Todos"}
+          className="chip flex h-9 max-w-[230px] items-center gap-2 rounded-full px-4 text-sm font-medium sm:max-w-none"
         >
-          <span aria-hidden="true">
-            {selecionada === "Todos"
-              ? "☰"
-              : ICONE_POR_CATEGORIA[selecionada] ?? "🏷️"}
-          </span>
           <span className="truncate">
             {selecionada === "Todos" ? "Categorias" : selecionada}
           </span>
-          <span
+          <svg
             aria-hidden="true"
-            className={`ml-0.5 text-[10px] transition-transform ${
-              aberto ? "rotate-180" : ""
-            }`}
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`shrink-0 transition-transform duration-200 ${aberto ? "rotate-180" : ""}`}
           >
-            ▼
-          </span>
+            <path d="m6 9 6 6 6-6" />
+          </svg>
         </button>
 
         {aberto && (
-          <div className="absolute left-0 top-[calc(100%+10px)] z-40 w-[min(92vw,680px)] rounded-2xl border border-white/10 bg-bg-secondary p-3 shadow-2xl shadow-black/40">
-            <div className="mb-3 flex items-center gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-white/10">
+          <div className="entrada-suave absolute left-0 top-[calc(100%+8px)] z-40 w-[min(92vw,680px)] rounded-2xl border border-line/10 bg-bg-secondary p-3 shadow-2xl shadow-black/20">
+            <div className="mb-3 flex items-center gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-line/10">
               <span aria-hidden="true" className="text-text-muted">
                 🔎
               </span>
@@ -169,8 +163,8 @@ export default function CategoryChips({
                       onClick={() => selecionar(categoria)}
                       className={`flex min-h-14 items-center gap-2 rounded-xl px-3 py-2 text-left transition ${
                         ativa
-                          ? "bg-gold text-bg"
-                          : "bg-card text-text hover:ring-1 hover:ring-gold/40"
+                          ? "bg-gold text-on-gold"
+                          : "bg-card text-text ring-1 ring-line/[0.06] hover:ring-gold/40"
                       }`}
                     >
                       <span className="text-lg" aria-hidden="true">
@@ -182,7 +176,7 @@ export default function CategoryChips({
                         </span>
                         <span
                           className={`block text-[10px] ${
-                            ativa ? "text-bg/70" : "text-text-muted"
+                            ativa ? "text-on-gold/75" : "text-text-muted"
                           }`}
                         >
                           {quantidade === 1

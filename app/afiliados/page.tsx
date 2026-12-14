@@ -20,7 +20,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-white/10 pt-6">
+    <section className="border-t border-line/10 pt-6">
       <h2 className="font-display text-lg font-bold text-text sm:text-xl">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-8 text-text-muted">{children}</div>
     </section>
@@ -32,7 +32,7 @@ export default function Page() {
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-white/5 sm:p-8">
+        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-line/5 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
             Transparência comercial
           </p>
@@ -176,7 +176,7 @@ export default function Page() {
             </Section>
           </div>
 
-          <div className="mt-8 rounded-xl border border-white/10 bg-bg-secondary/50 p-4 text-sm leading-7 text-text-muted">
+          <div className="mt-8 rounded-xl border border-line/10 bg-bg-secondary/50 p-4 text-sm leading-7 text-text-muted">
             Conheça também os <Link href="/termos" className="font-semibold text-gold hover:underline">Termos de Uso</Link> e
             a <Link href="/privacidade" className="font-semibold text-gold hover:underline">Política de Privacidade</Link>.
             São documentos separados, com finalidades diferentes.

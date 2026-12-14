@@ -98,7 +98,7 @@ export default function AndroidAppFooterBanner() {
       aria-label="Aplicativo Achados do Alê"
       className="mx-auto w-full max-w-6xl px-4 pb-5 pt-3 md:hidden"
     >
-      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#102640] p-3 shadow-[0_8px_26px_rgba(0,0,0,.15)]">
+      <div className="flex items-center gap-3 rounded-2xl border border-line/10 bg-card p-3 shadow-[0_8px_26px_rgba(0,0,0,.15)]">
         <Image
           src="/icon.png"
           alt=""
@@ -107,10 +107,10 @@ export default function AndroidAppFooterBanner() {
           className="h-11 w-11 shrink-0 rounded-xl bg-white object-cover"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-tight text-white">
+          <p className="text-sm font-bold leading-tight text-text">
             {isInstalled ? "Abra o Achados do Alê" : "Achados do Alê no celular"}
           </p>
-          <p className="mt-1 text-[11px] leading-snug text-[#b8cce1]">
+          <p className="mt-1 text-[11px] leading-snug text-text-muted">
             {isInstalled
               ? "Acesse seus favoritos e alertas personalizados."
               : "Escolha categorias, favorite produtos e receba notificações."}
@@ -118,7 +118,7 @@ export default function AndroidAppFooterBanner() {
         </div>
         <a
           href={href}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-gold px-3 py-2 text-xs font-extrabold text-[#07111f] transition hover:bg-[#ffd16b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-gold px-3 py-2 text-xs font-extrabold text-on-gold transition hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           aria-label={
             isInstalled
               ? "Abrir o aplicativo Achados do Alê no Android"

@@ -17,7 +17,7 @@ export default function Page() {
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <article className="mx-auto max-w-4xl overflow-hidden rounded-xl2 bg-card p-5 ring-1 ring-white/5 sm:p-8">
+        <article className="mx-auto max-w-4xl overflow-hidden rounded-xl2 bg-card p-5 ring-1 ring-line/5 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
             Conheça nossa história
           </p>
@@ -33,22 +33,22 @@ export default function Page() {
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-bg-secondary/50 p-4">
+            <div className="rounded-xl border border-line/10 bg-bg-secondary/50 p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-text-muted">Início do projeto</p>
               <p className="mt-1 font-display text-lg font-bold text-gold">Agosto de 2026</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-bg-secondary/50 p-4">
+            <div className="rounded-xl border border-line/10 bg-bg-secondary/50 p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-text-muted">Desenvolvimento</p>
               <p className="mt-1 font-display text-lg font-bold text-text">Independente</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-bg-secondary/50 p-4">
+            <div className="rounded-xl border border-line/10 bg-bg-secondary/50 p-4">
               <p className="text-xs uppercase tracking-[0.12em] text-text-muted">Próximos passos</p>
               <p className="mt-1 font-display text-lg font-bold text-text">App Android</p>
             </div>
           </div>
 
           <div className="mt-8 space-y-8 text-sm leading-8 text-text-muted">
-            <section className="border-t border-white/10 pt-6">
+            <section className="border-t border-line/10 pt-6">
               <h2 className="font-display text-xl font-bold text-text">Como surgiu a ideia</h2>
               <p className="mt-3">
                 O projeto nasceu da percepção de que havia espaço para uma
@@ -64,7 +64,7 @@ export default function Page() {
               </p>
             </section>
 
-            <section className="border-t border-white/10 pt-6">
+            <section className="border-t border-line/10 pt-6">
               <h2 className="font-display text-xl font-bold text-text">Quem está por trás</h2>
               <p className="mt-3">
                 O Achado do Alê foi idealizado e desenvolvido por
@@ -81,7 +81,7 @@ export default function Page() {
               </p>
             </section>
 
-            <section className="border-t border-white/10 pt-6">
+            <section className="border-t border-line/10 pt-6">
               <h2 className="font-display text-xl font-bold text-text">Um projeto construído de forma independente</h2>
               <p className="mt-3">
                 O desenvolvimento do site foi realizado de forma individual,
@@ -98,7 +98,7 @@ export default function Page() {
               </p>
             </section>
 
-            <section className="border-t border-white/10 pt-6">
+            <section className="border-t border-line/10 pt-6">
               <h2 className="font-display text-xl font-bold text-text">Do site aos aplicativos</h2>
               <p className="mt-3">
                 O trabalho não parou na versão web. O projeto também avançou
@@ -114,7 +114,7 @@ export default function Page() {
               </p>
             </section>
 
-            <section className="border-t border-white/10 pt-6">
+            <section className="border-t border-line/10 pt-6">
               <h2 className="font-display text-xl font-bold text-text">Nosso compromisso</h2>
               <p className="mt-3">
                 Queremos reunir ofertas de maneira clara e organizada, para

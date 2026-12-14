@@ -30,7 +30,7 @@ export default function BackToTop() {
       className={
         isAdmin
           ? "fixed bottom-5 right-5 z-[100] flex h-10 w-10 items-center justify-center rounded-full border border-amber-300/70 bg-white/95 text-amber-700 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-          : "back-to-top-public group fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-5 z-20 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-500/50 bg-gradient-to-br from-slate-700 via-[#142b49] to-[#071426] text-white shadow-[0_0_18px_rgba(245,158,11,0.24),0_5px_18px_rgba(2,8,23,0.5)] transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:border-amber-300/50 hover:shadow-[0_0_12px_rgba(251,191,36,0.55),0_0_30px_rgba(249,115,22,0.3),0_8px_22px_rgba(2,8,23,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 sm:bottom-7 sm:right-7 sm:h-13 sm:w-13"
+          : "back-to-top-public group fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-5 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-line/15 bg-card text-text shadow-[0_6px_20px_rgb(0_0_0/0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/50 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 sm:bottom-7 sm:right-7"
       }
     >
       <svg

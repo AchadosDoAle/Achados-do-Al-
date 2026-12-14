@@ -45,7 +45,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 border-t border-white/10 pt-6 first:border-t-0 first:pt-0">
+    <section id={id} className="scroll-mt-24 border-t border-line/10 pt-6 first:border-t-0 first:pt-0">
       <h2 className="font-display text-xl font-bold text-text">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-7 text-text-muted">{children}</div>
     </section>
@@ -57,8 +57,8 @@ export default function Page() {
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-white/5 sm:p-7">
-          <div className="border-b border-white/10 pb-5">
+        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-line/5 sm:p-7">
+          <div className="border-b border-line/10 pb-5">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               Privacidade e proteção de dados
             </p>
@@ -71,10 +71,10 @@ export default function Page() {
               <strong className="text-text"> Android e iOS</strong> e, quando aplicável, nas ferramentas administrativas vinculadas ao mesmo ecossistema.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs text-text-muted">
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+              <span className="rounded-full border border-line/10 bg-line/[0.04] px-3 py-1.5">
                 Última atualização: 06/10/2026
               </span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+              <span className="rounded-full border border-line/10 bg-line/[0.04] px-3 py-1.5">
                 Aplicável ao site, Android e iOS
               </span>
             </div>
@@ -84,7 +84,7 @@ export default function Page() {
             <strong className="text-text">Resumo:</strong> o Achado do Alê não vende dados pessoais. O site mantém uma contagem operacional mínima de páginas visualizadas; métricas detalhadas e Google Analytics dependem de consentimento. Compras são concluídas nas lojas parceiras, que possuem políticas próprias. Favoritos e preferências podem ficar armazenados localmente no navegador ou no aplicativo.
           </div>
 
-          <nav aria-label="Índice da Política de Privacidade" className="mt-6 rounded-xl border border-white/10 bg-bg-secondary/40 p-4">
+          <nav aria-label="Índice da Política de Privacidade" className="mt-6 rounded-xl border border-line/10 bg-bg-secondary/40 p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">Nesta política</p>
             <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
               {secoes.map(([id, label]) => (
@@ -324,7 +324,7 @@ export default function Page() {
                   Texto oficial do Marco Civil da Internet
                 </a>
               </div>
-              <p className="rounded-xl border border-white/10 bg-bg-secondary/50 p-4 text-xs leading-6">
+              <p className="rounded-xl border border-line/10 bg-bg-secondary/50 p-4 text-xs leading-6">
                 Esta página descreve as práticas técnicas atuais do projeto e busca fornecer transparência em linguagem acessível. A aplicação de normas pode variar conforme o caso concreto e eventuais mudanças legais ou operacionais.
               </p>
             </Section>

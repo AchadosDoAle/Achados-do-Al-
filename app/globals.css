@@ -5,16 +5,59 @@
 :root {
   --font-display: "Baloo 2", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+
+  /* Tema escuro (padrão): azul-marinho + amarelo. Canais RGB para o Tailwind. */
+  --c-bg: 7 17 31;
+  --c-bg-secondary: 11 24 41;
+  --c-card: 16 36 58;
+  --c-text: 248 250 252;
+  --c-text-muted: 168 181 197;
+  --c-gold: 245 185 66;
+  --c-gold-light: 255 214 107;
+  --c-gold-dark: 184 121 18;
+  --c-line: 255 255 255;
+  --c-on-gold: 7 17 31;
+  --c-trust: 47 191 143;
+  --c-danger: 255 107 107;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-card-hover: 0 14px 32px rgb(0 0 0 / 0.32);
+  color-scheme: dark;
+}
+
+/* Tema claro: off-white + branco com detalhes em roxo/lilás. */
+:root[data-theme="light"] {
+  --c-bg: 248 246 242;
+  --c-bg-secondary: 255 255 255;
+  --c-card: 255 255 255;
+  --c-text: 28 22 46;
+  --c-text-muted: 99 92 118;
+  --c-gold: 109 64 217;
+  --c-gold-light: 91 47 196;
+  --c-gold-dark: 76 29 149;
+  --c-line: 44 30 84;
+  --c-on-gold: 255 255 255;
+  --c-trust: 18 140 98;
+  --c-danger: 214 54 72;
+  --shadow-card: 0 1px 2px rgb(44 30 84 / 0.05), 0 1px 0 rgb(44 30 84 / 0.02);
+  --shadow-card-hover: 0 14px 30px rgb(44 30 84 / 0.10);
+  color-scheme: light;
 }
 
 html {
-  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #07111f;
-  color: #f8fafc;
+  background-color: rgb(var(--c-bg));
+  color: rgb(var(--c-text));
+}
+
+/* Troca de tema suave, aplicada só durante a alternância. */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 260ms ease, border-color 260ms ease, color 200ms ease, fill 200ms ease !important;
 }
 
 /* Espaço reservado para a bottom nav fixa (só em telas pequenas) não
@@ -75,7 +118,7 @@ body {
 :where(button):not(:disabled):hover,
 .btn-modern:hover,
 .admin-btn-modern:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   filter: brightness(1.04);
 }
 
@@ -89,7 +132,7 @@ body {
 }
 
 :where(button, a):focus-visible {
-  outline: 2px solid #f5b942;
+  outline: 2px solid rgb(var(--c-gold));
   outline-offset: 3px;
 }
 
@@ -100,7 +143,6 @@ body {
   overflow: hidden;
 }
 
-.btn-modern::after,
 .admin-btn-modern::after {
   content: "";
   position: absolute;
@@ -112,14 +154,13 @@ body {
   pointer-events: none;
 }
 
-.btn-modern:hover::after,
 .admin-btn-modern:hover::after {
   transform: translateX(65%) rotate(8deg);
 }
 
 .btn-icon-modern:hover {
   transform: translateY(-2px) scale(1.08);
-  box-shadow: 0 10px 24px rgba(245, 185, 66, 0.16);
+  box-shadow: 0 8px 18px rgb(var(--c-gold) / 0.16);
 }
 
 .nav-link-modern {
@@ -135,14 +176,14 @@ body {
   bottom: -6px;
   height: 2px;
   border-radius: 999px;
-  background: #f5b942;
+  background: rgb(var(--c-gold));
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-link-modern:hover {
-  color: #f5b942;
+  color: rgb(var(--c-gold));
 }
 
 .nav-link-modern:hover::after {
@@ -150,7 +191,7 @@ body {
 }
 
 .nav-link-modern.nav-link-active {
-  color: #f5b942;
+  color: rgb(var(--c-text));
   font-weight: 700;
 }
 
@@ -159,21 +200,22 @@ body {
 }
 
 .nav-mobile-item:hover {
-  color: #f5b942;
-  background: rgba(245, 185, 66, 0.08);
+  color: rgb(var(--c-gold));
+  background: rgb(var(--c-gold) / 0.08);
 }
 
 .offer-card-modern {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
 }
 
 .offer-card-modern:hover {
-  transform: translateY(-6px) scale(1.012);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28), 0 0 28px rgba(245, 185, 66, 0.08);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .offer-card-modern:active {
-  transform: translateY(-2px) scale(0.992);
+  transform: translateY(-1px);
 }
 
 .archive-hero {
@@ -188,7 +230,7 @@ body {
   right: -70px;
   top: -100px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(245, 185, 66, 0.18), transparent 68%);
+  background: radial-gradient(circle, rgb(var(--c-gold) / 0.14), transparent 68%);
   pointer-events: none;
 }
 
@@ -297,15 +339,15 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(245, 185, 66, 0.09), transparent 68%);
+  background: linear-gradient(115deg, transparent 30%, rgb(var(--c-gold) / 0.09), transparent 68%);
   transform: translateX(-115%);
   transition: transform 420ms ease;
 }
 
 .category-page-card:hover {
   transform: translateY(-3px) scale(1.012);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(245, 185, 66, 0.28);
-  background-color: #142c46;
+  box-shadow: var(--shadow-card-hover), 0 0 0 1px rgb(var(--c-gold) / 0.28);
+  background-color: rgb(var(--c-card));
 }
 
 .category-page-card:hover::after {
@@ -1639,3 +1681,120 @@ textarea {
 .admin-section-heading{align-items:flex-start;flex-direction:column;gap:8px}.admin-hero{padding:22px}
 }
 @media(prefers-reduced-motion:reduce){.admin-area *,.admin-area *::before,.admin-area *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* =========================================================
+   HOME — layout limpo, tema claro/escuro e animações leves
+   ========================================================= */
+.theme-toggle-icon {
+  position: absolute;
+  display: inline-flex;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.theme-toggle-icon[data-visivel="false"] {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+}
+.theme-toggle-icon[data-visivel="true"] {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+.site-header {
+  background: rgb(var(--c-bg) / 0.86);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid rgb(var(--c-line) / 0.07);
+}
+
+.search-field {
+  background: rgb(var(--c-card));
+  border: 1px solid rgb(var(--c-line) / 0.09);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.search-field:focus-within {
+  border-color: rgb(var(--c-gold) / 0.55);
+  box-shadow: 0 0 0 3px rgb(var(--c-gold) / 0.14);
+}
+
+/* Fundo do topo: uma grade bem sutil, sem manchas de brilho. */
+.hero-surface {
+  background:
+    linear-gradient(rgb(var(--c-line) / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgb(var(--c-line) / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    rgb(var(--c-bg));
+}
+.hero-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 55%, rgb(var(--c-bg)) 100%);
+}
+
+.highlight-word {
+  position: relative;
+  white-space: nowrap;
+  color: rgb(var(--c-gold));
+}
+
+@keyframes subir-suave {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.entrada-suave {
+  animation: subir-suave 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.surface-panel {
+  background: rgb(var(--c-card));
+  border: 1px solid rgb(var(--c-line) / 0.08);
+  box-shadow: var(--shadow-card);
+}
+:root[data-theme="light"] .surface-panel {
+  box-shadow: 0 1px 2px rgb(44 30 84 / 0.04), 0 12px 32px rgb(44 30 84 / 0.06);
+}
+
+/* Barra de progresso do carrossel (pausa junto com o autoplay). */
+@keyframes progresso-slide {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.slide-progress {
+  transform-origin: left center;
+  animation: progresso-slide linear both;
+}
+.slide-progress[data-pausado="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes pulso-ponto {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.ponto-ao-vivo {
+  animation: pulso-ponto 1.8s ease-in-out infinite;
+}
+
+.chip {
+  border: 1px solid rgb(var(--c-line) / 0.1);
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-text-muted));
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.chip:hover {
+  color: rgb(var(--c-text));
+  border-color: rgb(var(--c-line) / 0.2);
+}
+.chip[data-ativo="true"] {
+  background: rgb(var(--c-gold) / 0.12);
+  border-color: rgb(var(--c-gold) / 0.45);
+  color: rgb(var(--c-gold-light));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada-suave,
+  .slide-progress,
+  .ponto-ao-vivo {
+    animation: none !important;
+  }
+}

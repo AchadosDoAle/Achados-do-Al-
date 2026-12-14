@@ -129,26 +129,26 @@ export default async function CuponsPage({
           Encontre cupons por código, loja e validade. Os esgotados continuam em cinza.
         </p>
 
-        <section className="mb-6 rounded-2xl border border-white/10 bg-card/80 p-3 sm:p-4" aria-label="Filtros de cupons">
+        <section className="mb-6 rounded-2xl border border-line/10 bg-card/80 p-3 sm:p-4" aria-label="Filtros de cupons">
           <form action="/cupons" method="get" role="search" className="flex flex-col gap-3">
             <input type="hidden" name="filtro" value={filtro} />
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="search" name="busca" defaultValue={busca} aria-label="Pesquisar cupons"
                 placeholder="Buscar cupom, loja ou desconto..."
-                className="min-w-0 flex-1 rounded-xl border border-white/10 bg-bg/70 px-4 py-3 text-sm text-text outline-none focus:border-gold"
+                className="min-w-0 flex-1 rounded-xl border border-line/10 bg-bg/70 px-4 py-3 text-sm text-text outline-none focus:border-gold"
               />
               <select
                 name="loja" aria-label="Filtrar cupons por loja" defaultValue={loja}
-                className="min-w-0 rounded-xl border border-white/10 bg-bg px-3 py-3 text-sm text-text outline-none focus:border-gold sm:max-w-[220px]"
+                className="min-w-0 rounded-xl border border-line/10 bg-bg px-3 py-3 text-sm text-text outline-none focus:border-gold sm:max-w-[220px]"
               >
                 <option value="">Todas as lojas</option>
                 {loja && !lojas.includes(loja) && <option value={loja}>{loja}</option>}
                 {lojas.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
               </select>
-              <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-bg">Pesquisar / Filtrar</button>
+              <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-on-gold">Pesquisar / Filtrar</button>
               {filtrosAtivos && (
-                <Link href="/cupons" className="rounded-xl border border-white/10 bg-bg/80 px-4 py-3 text-center text-sm font-semibold text-text hover:border-white/25">Limpar</Link>
+                <Link href="/cupons" className="rounded-xl border border-line/10 bg-bg/80 px-4 py-3 text-center text-sm font-semibold text-text hover:border-line/25">Limpar</Link>
               )}
             </div>
           </form>
@@ -160,8 +160,8 @@ export default async function CuponsPage({
                 aria-current={filtro === item.valor ? "page" : undefined}
                 className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
                   filtro === item.valor
-                    ? "border-gold bg-gold text-bg"
-                    : "border-white/10 bg-white/[0.04] text-text-muted hover:border-gold/40 hover:text-text"
+                    ? "border-gold bg-gold text-on-gold"
+                    : "border-line/10 bg-line/[0.04] text-text-muted hover:border-gold/40 hover:text-text"
                 }`}
               >
                 {item.rotulo}
@@ -176,7 +176,7 @@ export default async function CuponsPage({
         </p>
 
         {cupons.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-card px-4 py-7 text-sm text-text-muted">
+          <div className="rounded-xl border border-line/10 bg-card px-4 py-7 text-sm text-text-muted">
             Nenhum cupom corresponde aos filtros. Experimente limpar a busca ou escolher outra loja.
           </div>
         ) : (

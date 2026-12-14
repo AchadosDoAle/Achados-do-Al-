@@ -83,10 +83,10 @@ export default function Footer({
 
   return (
     <>
-    <footer className="mt-6 border-t border-white/5 bg-bg-secondary px-4 py-7 text-center">
+    <footer className="mt-6 border-t border-line/5 bg-bg-secondary px-4 py-7 text-center">
       <Container>
         {destacarInstagramProjeto && instagramProjeto && (
-          <div className="mx-auto mb-6 max-w-xl rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-5">
+          <div className="mx-auto mb-6 max-w-xl rounded-2xl border border-line/10 bg-line/[0.04] px-4 py-5">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
               Acompanhe o Achado do Alê
             </p>
@@ -99,7 +99,7 @@ export default function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Acompanhar Achados do Alê no Instagram"
-                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <InstagramIcon className="h-5 w-5 shrink-0" />
                 <span>Instagram</span>
@@ -109,7 +109,7 @@ export default function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Acompanhar Achados do Alê no canal do WhatsApp"
-                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 <span>WhatsApp</span>
@@ -131,7 +131,7 @@ export default function Footer({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-modern rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-text-muted hover:border-gold/40 hover:text-gold"
+                className="btn-modern rounded-full border border-line/10 bg-line/5 px-3 py-1.5 text-xs font-medium text-text-muted hover:border-gold/40 hover:text-gold"
               >
                 {link.nome}
               </a>
@@ -140,11 +140,11 @@ export default function Footer({
         )}
 
         {/* Links oficiais dos aplicativos, sempre presentes no rodapé público. */}
-        <section aria-labelledby="apps-download-title" className="mx-auto mt-7 hidden max-w-[620px] rounded-[22px] md:block border border-white/10 bg-[#102640] px-4 py-5 shadow-[0_10px_32px_rgba(0,0,0,.16)] sm:px-6">
-          <p id="apps-download-title" className="font-display text-base font-bold text-white">
+        <section aria-labelledby="apps-download-title" className="mx-auto mt-7 hidden max-w-[620px] rounded-[22px] md:block border border-line/10 bg-card px-4 py-5 shadow-[0_10px_32px_rgba(0,0,0,.08)] sm:px-6">
+          <p id="apps-download-title" className="font-display text-base font-bold text-text">
             Leve os achados com você
           </p>
-          <p className="mt-1 text-xs text-[#a9bed6]">
+          <p className="mt-1 text-xs text-text-muted">
             Baixe o aplicativo ou acompanhe a chegada da versão para iPhone.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -153,7 +153,7 @@ export default function Footer({
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Baixar o Achados do Alê para Android na Google Play"
-              className="inline-flex min-h-[48px] min-w-[156px] items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-sm font-extrabold text-[#07111f] shadow-[0_4px_16px_rgba(245,185,66,.12)] transition-colors duration-200 hover:bg-[#ffd16b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="inline-flex min-h-[48px] min-w-[156px] items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3 text-sm font-extrabold text-on-gold shadow-[0_4px_16px_rgba(245,185,66,.12)] transition-colors duration-200 hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M5 9a7 7 0 0 1 14 0M5 10v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7H5Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -164,7 +164,7 @@ export default function Footer({
             <Link
               href="/app/ios"
               aria-label="Ver quando o aplicativo Achados do Alê para iOS estará disponível"
-              className="inline-flex min-h-[48px] min-w-[156px] items-center justify-center gap-2 rounded-xl border border-[#6885a4]/55 bg-white/[0.06] px-5 py-3 text-sm font-bold text-white transition-colors duration-200 hover:border-gold/60 hover:bg-white/[0.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="inline-flex min-h-[48px] min-w-[156px] items-center justify-center gap-2 rounded-xl border border-line/20 bg-line/[0.04] px-5 py-3 text-sm font-bold text-text transition-colors duration-200 hover:border-gold/60 hover:bg-line/[0.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="6" y="2" width="12" height="20" rx="2.7" stroke="currentColor" strokeWidth="1.7" />
@@ -191,14 +191,14 @@ export default function Footer({
           Como associado da Amazon, ganho com compras qualificadas.
         </p>
 
-        <div className="mx-auto mt-4 flex max-w-xl flex-col items-center gap-2 border-t border-white/10 pt-4">
+        <div className="mx-auto mt-4 flex max-w-xl flex-col items-center gap-2 border-t border-line/10 pt-4">
           <p className="text-[11px] text-text-muted/75">
             Desenvolvido por{" "}
             <a
               href="https://anascimento.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-text-muted underline decoration-white/20 underline-offset-4 transition-colors hover:text-gold hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="font-semibold text-text-muted underline decoration-line/20 underline-offset-4 transition-colors hover:text-gold hover:decoration-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               title="Conheça o portfólio de Alexandre do Nascimento"
             >
               Alexandre do Nascimento
@@ -211,7 +211,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="Portfólio profissional de Alexandre do Nascimento"
               title="Portfólio — anascimento.dev"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <PortfolioIcon />
             </a>
@@ -221,7 +221,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="Instagram de Alexandre do Nascimento"
               title="Instagram de Alexandre do Nascimento"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <InstagramIcon />
             </a>
@@ -231,7 +231,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="LinkedIn de Alexandre do Nascimento"
               title="LinkedIn de Alexandre do Nascimento"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <LinkedinIcon />
             </a>
