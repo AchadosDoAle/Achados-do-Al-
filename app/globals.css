@@ -52,12 +52,16 @@ body {
   color: rgb(var(--c-text));
 }
 
-/* Troca de tema suave, aplicada só durante a alternância. */
-html.theme-transition,
-html.theme-transition *,
-html.theme-transition *::before,
-html.theme-transition *::after {
-  transition: background-color 260ms ease, border-color 260ms ease, color 200ms ease, fill 200ms ease !important;
+/* Troca de tema: a página inteira vira uma imagem (View Transitions) e o
+   tema novo se revela em círculo a partir do botão. Animar só um recorte
+   no compositor evita repintar centenas de elementos, o que engasgava. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 /* Espaço reservado para a bottom nav fixa (só em telas pequenas) não

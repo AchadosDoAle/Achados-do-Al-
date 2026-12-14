@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
 
 type Tema = "light" | "dark";
 
@@ -18,18 +20,52 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
     setPronto(true);
   }, []);
 
-  function alternar() {
+  function alternar(evento: MouseEvent<HTMLButtonElement>) {
     const proximo: Tema = tema === "light" ? "dark" : "light";
     const raiz = document.documentElement;
-    raiz.classList.add("theme-transition");
-    raiz.setAttribute("data-theme", proximo);
-    window.setTimeout(() => raiz.classList.remove("theme-transition"), 320);
-    try {
-      localStorage.setItem("ale-tema", proximo);
-    } catch {
-      /* navegação privada: segue sem salvar */
+
+    const aplicar = () => {
+      raiz.setAttribute("data-theme", proximo);
+      try {
+        localStorage.setItem("ale-tema", proximo);
+      } catch {
+        /* navegação privada: segue sem salvar */
+      }
+      flushSync(() => setTema(proximo));
+    };
+
+    type DocumentoComTransicao = Document & {
+      startViewTransition?: (atualizar: () => void) => { ready: Promise<void> };
+    };
+    const doc = document as DocumentoComTransicao;
+    const reduzirMovimento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    // Navegadores sem View Transitions (ou com movimento reduzido) trocam na hora.
+    if (!doc.startViewTransition || reduzirMovimento) {
+      aplicar();
+      return;
     }
-    setTema(proximo);
+
+    const caixa = evento.currentTarget.getBoundingClientRect();
+    const x = caixa.left + caixa.width / 2;
+    const y = caixa.top + caixa.height / 2;
+    const raio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    const transicao = doc.startViewTransition(aplicar);
+    transicao.ready
+      .then(() => {
+        raiz.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {
+        /* transição interrompida: o tema já foi aplicado */
+      });
   }
 
   const claro = tema === "light";
