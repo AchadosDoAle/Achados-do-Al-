@@ -5,6 +5,21 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Container from "./Container";
 import ThemeToggle from "./ThemeToggle";
+import { Heart, History, House, LayoutGrid, Ticket, type LucideIcon } from "lucide-react";
+
+// Mesmos ícones de traço do menu inferior (mobile), para o topo ficar no mesmo padrão.
+const ITENS_MENU: { href: string; label: string; Icone: LucideIcon; ativo: (pathname: string) => boolean }[] = [
+  { href: "/", label: "Início", Icone: House, ativo: () => false },
+  {
+    href: "/categorias",
+    label: "Categorias",
+    Icone: LayoutGrid,
+    ativo: (p) => p === "/categorias" || p.startsWith("/categoria/"),
+  },
+  { href: "/cupons", label: "Cupons", Icone: Ticket, ativo: (p) => p === "/cupons" },
+  { href: "/favoritos", label: "Favoritos", Icone: Heart, ativo: (p) => p === "/favoritos" },
+  { href: "/perdeu", label: "Já perdeu?", Icone: History, ativo: (p) => p === "/perdeu" },
+];
 
 function CampoBusca({ className }: { className: string }) {
   const router = useRouter();
@@ -47,11 +62,6 @@ function CampoBusca({ className }: { className: string }) {
 export default function Header() {
   const pathname = usePathname();
 
-  const categoriasAtiva = pathname === "/categorias" || pathname.startsWith("/categoria/");
-  const cuponsAtivo = pathname === "/cupons";
-  const favoritosAtivo = pathname === "/favoritos";
-  const perdeuAtivo = pathname === "/perdeu";
-
   return (
     <header className="site-header sticky top-[var(--app-top-prompt-height,0px)] z-20 md:top-0">
       <Container className="px-3 py-2.5 sm:px-4 sm:py-3">
@@ -72,38 +82,21 @@ export default function Header() {
             <CampoBusca className="search-field hidden h-10 flex-1 items-center gap-2.5 rounded-full px-4 md:flex md:max-w-sm lg:max-w-md" />
           </Suspense>
 
-          <nav className="hidden items-center gap-5 text-sm font-medium text-text-muted md:flex lg:gap-6">
-            <Link href="/" className="nav-link-modern">
-              Início
-            </Link>
-            <Link
-              href="/categorias"
-              aria-current={categoriasAtiva ? "page" : undefined}
-              className={`nav-link-modern ${categoriasAtiva ? "nav-link-active" : ""}`}
-            >
-              Categorias
-            </Link>
-            <Link
-              href="/cupons"
-              aria-current={cuponsAtivo ? "page" : undefined}
-              className={`nav-link-modern ${cuponsAtivo ? "nav-link-active" : ""}`}
-            >
-              Cupons
-            </Link>
-            <Link
-              href="/favoritos"
-              aria-current={favoritosAtivo ? "page" : undefined}
-              className={`nav-link-modern ${favoritosAtivo ? "nav-link-active" : ""}`}
-            >
-              Favoritos
-            </Link>
-            <Link
-              href="/perdeu"
-              aria-current={perdeuAtivo ? "page" : undefined}
-              className={`nav-link-modern ${perdeuAtivo ? "nav-link-active" : ""}`}
-            >
-              Já perdeu?
-            </Link>
+          <nav className="hidden items-center gap-5 text-sm font-medium text-text-muted md:flex lg:gap-4 xl:gap-6">
+            {ITENS_MENU.map(({ href, label, Icone, ativo }) => {
+              const estaAtivo = ativo(pathname);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={estaAtivo ? "page" : undefined}
+                  className={`nav-link-modern inline-flex items-center gap-1.5 whitespace-nowrap ${estaAtivo ? "nav-link-active" : ""}`}
+                >
+                  <Icone aria-hidden="true" size={16} strokeWidth={estaAtivo ? 2.2 : 1.85} className="hidden shrink-0 lg:block" />
+                  {label}
+                </Link>
+              );
+            })}
             <a
               href="/grupo"
               target="_blank"

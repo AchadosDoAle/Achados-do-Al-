@@ -45,19 +45,53 @@ export function cupomExpirado(cupom: Cupom): boolean {
   return new Date(cupom.validade).getTime() < Date.now();
 }
 
+/** Filtros do painel de cupons. Datas no formato AAAA-MM-DD (horário de Brasília). */
+export type FiltrosCuponsAdmin = {
+  situacao?: "ativos" | "vencidos" | "arquivados" | "relampago";
+  loja?: string;
+  cadastradoDe?: string;
+  cadastradoAte?: string;
+};
+
+const inicioDiaBrasilia = (data: string) => new Date(`${data}T00:00:00-03:00`).toISOString();
+const fimDiaBrasilia = (data: string) => new Date(`${data}T23:59:59.999-03:00`).toISOString();
+
+/** Mesma regra dos filtros, para aplicar na lista completa usada pela pesquisa. */
+export function cupomPassaNosFiltros(cupom: Cupom, filtros: FiltrosCuponsAdmin) {
+  const vencido = cupomExpirado(cupom);
+  if (filtros.situacao === "ativos" && !(cupom.ativo && !vencido)) return false;
+  if (filtros.situacao === "vencidos" && !(cupom.ativo && vencido)) return false;
+  if (filtros.situacao === "arquivados" && cupom.ativo) return false;
+  if (filtros.situacao === "relampago" && !cupom.relampago) return false;
+  if (filtros.loja && cupom.loja !== normalizarNomeLoja(filtros.loja)) return false;
+  const criado = Date.parse(cupom.criadoEm);
+  if (filtros.cadastradoDe && criado < Date.parse(inicioDiaBrasilia(filtros.cadastradoDe))) return false;
+  if (filtros.cadastradoAte && criado > Date.parse(fimDiaBrasilia(filtros.cadastradoAte))) return false;
+  return true;
+}
+
 export async function listarCuponsPaginados(
   supabase: SupabaseClient,
   pagina = 1,
-  itensPorPagina = 30
+  itensPorPagina = 30,
+  filtros: FiltrosCuponsAdmin = {}
 ): Promise<{ itens: Cupom[]; total: number }> {
   const paginaSegura = Math.max(1, pagina);
   const limiteSeguro = Math.max(1, itensPorPagina);
   const inicio = (paginaSegura - 1) * limiteSeguro;
   const fim = inicio + limiteSeguro - 1;
+  const agora = new Date().toISOString();
 
-  const { data, error, count } = await supabase
-    .from("coupons")
-    .select("*", { count: "exact" })
+  let consulta = supabase.from("coupons").select("*", { count: "exact" });
+  if (filtros.situacao === "ativos") consulta = consulta.eq("ativo", true).or(`validade.is.null,validade.gte.${agora}`);
+  if (filtros.situacao === "vencidos") consulta = consulta.eq("ativo", true).lt("validade", agora);
+  if (filtros.situacao === "arquivados") consulta = consulta.eq("ativo", false);
+  if (filtros.situacao === "relampago") consulta = consulta.eq("relampago", true);
+  if (filtros.loja) consulta = consulta.eq("loja", filtros.loja);
+  if (filtros.cadastradoDe) consulta = consulta.gte("criado_em", inicioDiaBrasilia(filtros.cadastradoDe));
+  if (filtros.cadastradoAte) consulta = consulta.lte("criado_em", fimDiaBrasilia(filtros.cadastradoAte));
+
+  const { data, error, count } = await consulta
     .order("criado_em", { ascending: false })
     .range(inicio, fim);
 
@@ -200,6 +234,37 @@ export async function atualizarCupom(
   if (error) throw error;
   invalidarCacheBuscaCuponsPublica();
   return linhaParaCupom(data);
+}
+
+/** Cria uma cópia do cupom para editar (por exemplo, o mesmo cupom com nova validade).
+ * A cópia nasce desativada, para não aparecer em dobro no site antes da revisão. */
+export async function duplicarCupom(supabase: SupabaseClient, id: string): Promise<Cupom> {
+  const original = await buscarCupomPorId(supabase, id);
+  if (!original) throw new Error("Cupom não encontrado");
+  const { id: _id, criadoEm: _c, atualizadoEm: _a, publicadoEm: _p, ...valores } = original;
+  return salvarNovoCupom(supabase, { ...valores, ativo: false });
+}
+
+/** Lojas de todos os cupons (ativos ou não), para o filtro do painel. */
+export async function listarLojasCuponsAdmin(supabase: SupabaseClient): Promise<string[]> {
+  const lojas = new Set<string>();
+  const lote = 1000;
+  let inicio = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from("coupons")
+      .select("loja")
+      .order("loja", { ascending: true })
+      .range(inicio, inicio + lote - 1);
+    if (error) throw error;
+    for (const item of data ?? []) {
+      const loja = typeof item.loja === "string" ? item.loja.trim() : "";
+      if (loja) lojas.add(loja);
+    }
+    if ((data?.length ?? 0) < lote) break;
+    inicio += lote;
+  }
+  return [...lojas].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
 }
 
 export async function excluirCupom(supabase: SupabaseClient, id: string) {
