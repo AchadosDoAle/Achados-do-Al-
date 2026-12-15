@@ -1,17 +1,44 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Archive,
+  CircleX,
+  ClipboardCopy,
+  Copy,
+  ExternalLink,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Share2,
+  Trash2,
+  X,
+  Zap,
+} from "lucide-react";
 import { Cupom } from "@/lib/types";
 import {
   cupomExpirado,
+  cupomPassaNosFiltros,
   alterarSituacaoCupom,
+  duplicarCupom,
   excluirCupom,
   listarCuponsPaginados,
   listarCuponsParaBuscaAdmin,
+  listarLojasCuponsAdmin,
+  type FiltrosCuponsAdmin,
 } from "@/lib/coupons-repo";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import Paginacao from "@/components/admin/Paginacao";
+import {
+  BotaoAcao,
+  CaixaBusca,
+  CampoFiltro,
+  PainelFiltros,
+  SeloStatus,
+  classeSelectFiltro,
+} from "@/components/admin/ListaAdminUI";
 import { textoCorrespondeBusca } from "@/lib/admin-search";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { montarRelatorioCupons } from "@/lib/cupom-relatorio";
@@ -38,51 +65,70 @@ function cupomCorrespondeBusca(cupom: Cupom, termo: string) {
   ]);
 }
 
+function textoParaCompartilhar(cupom: Cupom) {
+  return [
+    `CUPOM ${cupom.nomeCupom}`,
+    cupom.loja,
+    beneficioCupom(cupom),
+    cupom.descricao,
+    `Validade: ${formatarValidadeCupom(cupom.validade)}`,
+    urlCurtaDoCupom(cupom.id),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function corDeTexto(hex: string) {
+  const limpo = hex.replace("#", "");
+  if (!/^[0-9a-f]{6}$/i.test(limpo)) return "#ffffff";
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(limpo.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 160 ? "#221333" : "#ffffff";
+}
+
 export default function ListaCuponsPage() {
   const supabase = criarClienteNavegador();
+  const router = useRouter();
   const [cupons, setCupons] = useState<Cupom[]>([]);
   const [resultadosBusca, setResultadosBusca] = useState<Cupom[] | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [buscaDigitada, setBuscaDigitada] = useState("");
   const [buscaAplicada, setBuscaAplicada] = useState("");
+  const [filtros, setFiltros] = useState<FiltrosCuponsAdmin>({});
+  const [lojas, setLojas] = useState<string[]>([]);
   const [paginaAtual, setPaginaAtual] = useState(1);
   const [totalItens, setTotalItens] = useState(0);
   const [cuponsSelecionados, setCuponsSelecionados] = useState<Record<string, Cupom>>({});
-  const [feedbackRelatorio, setFeedbackRelatorio] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState<string | null>(null);
-  const [filtroStatus, setFiltroStatus] = useState("todos");
 
   const emBusca = Boolean(buscaAplicada.trim());
+  const filtrosAtivos = Object.values(filtros).filter(Boolean).length;
 
-  const selecionados = useMemo(
-    () => Object.values(cuponsSelecionados),
-    [cuponsSelecionados]
-  );
-  const relatorioSelecionados = useMemo(
-    () => montarRelatorioCupons(selecionados),
-    [selecionados]
-  );
+  const selecionados = useMemo(() => Object.values(cuponsSelecionados), [cuponsSelecionados]);
+  const relatorioSelecionados = useMemo(() => montarRelatorioCupons(selecionados), [selecionados]);
 
   const cuponsVisiveis = useMemo(() => {
-    if (!emBusca) return cupons.filter(c => filtroStatus === "todos" || (filtroStatus === "arquivados" ? !c.ativo : filtroStatus === "vencidos" ? c.ativo && cupomExpirado(c) : c.ativo && !cupomExpirado(c)));
+    if (!emBusca) return cupons;
     const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
-    return (resultadosBusca ?? []).filter(c => filtroStatus === "todos" || (filtroStatus === "arquivados" ? !c.ativo : filtroStatus === "vencidos" ? c.ativo && cupomExpirado(c) : c.ativo && !cupomExpirado(c))).slice(inicio, inicio + ITENS_POR_PAGINA);
-  }, [cupons, emBusca, paginaAtual, resultadosBusca, filtroStatus]);
+    return (resultadosBusca ?? []).slice(inicio, inicio + ITENS_POR_PAGINA);
+  }, [cupons, emBusca, paginaAtual, resultadosBusca]);
 
   async function carregarPaginaNormal(pagina = paginaAtual) {
     setCarregando(true);
     try {
-      const resultado = await listarCuponsPaginados(supabase, pagina, ITENS_POR_PAGINA);
+      const resultado = await listarCuponsPaginados(supabase, pagina, ITENS_POR_PAGINA, filtros);
       const ultimaPagina = Math.max(1, Math.ceil(resultado.total / ITENS_POR_PAGINA));
-
       if (resultado.total > 0 && resultado.itens.length === 0 && pagina > ultimaPagina) {
         setPaginaAtual(ultimaPagina);
         return;
       }
-
       setCupons(resultado.itens);
       setTotalItens(resultado.total);
       setResultadosBusca(null);
+    } catch (falha) {
+      console.error(falha);
+      setErro("Não foi possível carregar os cupons. Atualize a página.");
     } finally {
       setCarregando(false);
     }
@@ -91,41 +137,50 @@ export default function ListaCuponsPage() {
   async function executarBusca(termo: string, paginaPreferida = 1) {
     const termoLimpo = termo.trim();
     if (!termoLimpo) return;
-
     setCarregando(true);
     try {
       const todos = await listarCuponsParaBuscaAdmin(supabase);
-      const filtrados = todos.filter((cupom) => cupomCorrespondeBusca(cupom, termoLimpo));
+      const filtrados = todos.filter(
+        (cupom) => cupomPassaNosFiltros(cupom, filtros) && cupomCorrespondeBusca(cupom, termoLimpo)
+      );
       const ultimaPagina = Math.max(1, Math.ceil(filtrados.length / ITENS_POR_PAGINA));
-
       setResultadosBusca(filtrados);
       setCupons([]);
       setTotalItens(filtrados.length);
       setPaginaAtual(Math.min(Math.max(1, paginaPreferida), ultimaPagina));
+    } catch (falha) {
+      console.error(falha);
+      setErro("Não foi possível pesquisar agora. Tente novamente.");
     } finally {
       setCarregando(false);
     }
   }
 
-  function aoPesquisar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
+  function aoPesquisar() {
     const termo = buscaDigitada.trim();
-
     if (!termo) {
       limparBusca();
       return;
     }
-
+    if (termo === buscaAplicada) {
+      void executarBusca(termo, 1);
+      return;
+    }
     setBuscaAplicada(termo);
-    void executarBusca(termo, 1);
+    setPaginaAtual(1);
   }
 
   function limparBusca() {
     setBuscaDigitada("");
+    if (!buscaAplicada) return;
     setBuscaAplicada("");
     setResultadosBusca(null);
     setPaginaAtual(1);
-    setCarregando(true);
+  }
+
+  function mudarFiltro(campo: keyof FiltrosCuponsAdmin, valor: string) {
+    setFiltros((atual) => ({ ...atual, [campo]: valor || undefined }));
+    setPaginaAtual(1);
   }
 
   async function recarregar() {
@@ -137,19 +192,30 @@ export default function ListaCuponsPage() {
   }
 
   useEffect(() => {
-    if (!buscaAplicada.trim()) {
-      void carregarPaginaNormal(paginaAtual);
-    }
+    if (!buscaAplicada) void carregarPaginaNormal(paginaAtual);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginaAtual, buscaAplicada]);
+  }, [paginaAtual, buscaAplicada, filtros]);
+
+  useEffect(() => {
+    if (buscaAplicada) void executarBusca(buscaAplicada, 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buscaAplicada, filtros]);
+
+  useEffect(() => {
+    listarLojasCuponsAdmin(supabase).then(setLojas).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const temporizador = window.setTimeout(() => setAviso(""), 2600);
+    return () => window.clearTimeout(temporizador);
+  }, [aviso]);
 
   function mudarPagina(pagina: number) {
     setPaginaAtual(pagina);
     window.setTimeout(() => {
-      document.getElementById("inicio-lista-cupons")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      document.getElementById("inicio-lista-cupons")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
   }
 
@@ -170,337 +236,330 @@ export default function ListaCuponsPage() {
     });
   }
 
-  function limparSelecao() {
-    setCuponsSelecionados({});
-    setFeedbackRelatorio("");
-  }
-
   async function copiarRelatorio() {
     if (!relatorioSelecionados) return;
     try {
       await navigator.clipboard.writeText(relatorioSelecionados);
-      setFeedbackRelatorio("Relatório copiado!");
-      window.setTimeout(() => setFeedbackRelatorio(""), 2200);
+      setAviso("Relatório copiado!");
     } catch {
-      setFeedbackRelatorio("Não foi possível copiar automaticamente.");
+      setErro("Não foi possível copiar automaticamente.");
     }
   }
 
   async function compartilharRelatorio() {
     if (!relatorioSelecionados) return;
-
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: "Cupons selecionados — Achado do Alê",
-          text: relatorioSelecionados,
-        });
-        setFeedbackRelatorio("Compartilhado!");
+        await navigator.share({ title: "Cupons selecionados — Achado do Alê", text: relatorioSelecionados });
       } else {
         await navigator.clipboard.writeText(relatorioSelecionados);
-        setFeedbackRelatorio("Relatório copiado para compartilhar!");
+        setAviso("Relatório copiado para compartilhar!");
       }
-      window.setTimeout(() => setFeedbackRelatorio(""), 2200);
     } catch {
-      // Cancelamento do menu de compartilhamento não deve gerar erro visual.
+      // Cancelar o menu de compartilhamento não é erro.
     }
-  }
-
-  function textoParaCompartilhar(cupom: Cupom) {
-    return [`🎟️ CUPOM ${cupom.nomeCupom}`, `🏬 ${cupom.loja}`, beneficioCupom(cupom), cupom.descricao, `Validade: ${formatarValidadeCupom(cupom.validade)}`, `🛒 ${urlCurtaDoCupom(cupom.id)}`].filter(Boolean).join("\n");
   }
 
   async function copiarCupom(cupom: Cupom) {
     try {
       await navigator.clipboard.writeText(textoParaCompartilhar(cupom));
-      setFeedbackRelatorio(`Cupom ${cupom.nomeCupom} copiado!`);
-    } catch { setFeedbackRelatorio("Não foi possível copiar. Verifique a permissão do navegador."); }
-  }
-
-  async function compartilharCupom(cupom: Cupom) {
-    const texto = textoParaCompartilhar(cupom);
-    try {
-      if (navigator.share) await navigator.share({ title: `Cupom ${cupom.nomeCupom}`, text: texto, url: urlCurtaDoCupom(cupom.id) });
-      else await copiarCupom(cupom);
-    } catch (erro) {
-      if ((erro as Error)?.name !== "AbortError") setFeedbackRelatorio("Não foi possível compartilhar.");
+      setAviso(`Cupom ${cupom.nomeCupom} copiado!`);
+    } catch {
+      setErro("Não foi possível copiar. Verifique a permissão do navegador.");
     }
   }
 
-  async function mudarSituacao(cupom: Cupom, acao: "arquivar" | "vencer" | "reativar") {
-    const rotulo = acao === "arquivar" ? "arquivar" : acao === "vencer" ? "marcar como vencido" : "reativar";
-    if (!window.confirm(`Deseja ${rotulo} o cupom ${cupom.nomeCupom}?`)) return;
-    setOcupado(cupom.id);
+  async function compartilharCupom(cupom: Cupom) {
     try {
-      await alterarSituacaoCupom(supabase, cupom.id, acao);
-      await recarregar();
-      setFeedbackRelatorio(`Cupom ${cupom.nomeCupom} atualizado.`);
-    } catch (erro) {
-      setFeedbackRelatorio(`Erro ao atualizar cupom: ${(erro as Error).message}`);
-    } finally { setOcupado(null); }
+      if (navigator.share) {
+        await navigator.share({ title: `Cupom ${cupom.nomeCupom}`, text: textoParaCompartilhar(cupom), url: urlCurtaDoCupom(cupom.id) });
+      } else {
+        await copiarCupom(cupom);
+      }
+    } catch (falha) {
+      if ((falha as Error)?.name !== "AbortError") setErro("Não foi possível compartilhar.");
+    }
   }
 
-  async function aoExcluir(id: string) {
-    const confirmou = window.confirm("Excluir este cupom?");
-    if (!confirmou) return;
-    await excluirCupom(supabase, id);
-    setCuponsSelecionados((atual) => {
-      const proximo = { ...atual };
-      delete proximo[id];
-      return proximo;
-    });
-    await recarregar();
+  async function executar(cupom: Cupom, acao: () => Promise<unknown>, mensagemErro: string, sucesso?: string) {
+    setErro("");
+    setOcupado(cupom.id);
+    try {
+      await acao();
+      await recarregar();
+      if (sucesso) setAviso(sucesso);
+    } catch (falha) {
+      console.error(falha);
+      setErro(`${mensagemErro} ${(falha as Error)?.message ?? ""}`.trim());
+    } finally {
+      setOcupado(null);
+    }
+  }
+
+  function mudarSituacao(cupom: Cupom, acao: "arquivar" | "vencer" | "reativar") {
+    const rotulo =
+      acao === "arquivar"
+        ? "arquivar (sai do site)"
+        : acao === "vencer"
+          ? "marcar como vencido"
+          : "reativar (volta ao site sem data de validade)";
+    if (!window.confirm(`Deseja ${rotulo} o cupom ${cupom.nomeCupom}?`)) return;
+    void executar(cupom, () => alterarSituacaoCupom(supabase, cupom.id, acao), "Erro ao atualizar o cupom.", `Cupom ${cupom.nomeCupom} atualizado.`);
+  }
+
+  async function aoDuplicar(cupom: Cupom) {
+    setErro("");
+    setOcupado(cupom.id);
+    try {
+      const copia = await duplicarCupom(supabase, cupom.id);
+      router.push(`/admin/cupons/${copia.id}/editar`);
+    } catch (falha) {
+      console.error(falha);
+      setErro("Não foi possível duplicar este cupom.");
+      setOcupado(null);
+    }
+  }
+
+  function aoExcluir(cupom: Cupom) {
+    if (!window.confirm(`Excluir o cupom ${cupom.nomeCupom}? Essa ação não pode ser desfeita.`)) return;
+    void executar(
+      cupom,
+      async () => {
+        await excluirCupom(supabase, cupom.id);
+        setCuponsSelecionados((atual) => {
+          const proximo = { ...atual };
+          delete proximo[cupom.id];
+          return proximo;
+        });
+      },
+      "Não foi possível excluir o cupom.",
+      "Cupom excluído."
+    );
   }
 
   return (
-    <div>
-      <div className="mb-5 grid gap-4 md:grid-cols-[minmax(230px,0.72fr)_minmax(0,1.55fr)] md:items-stretch">
-        <div className="flex flex-col items-start gap-3 md:justify-center md:pl-1">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Cupons</h1>
-            <p className="mt-1 text-sm text-ink/55">
-              Gerencie cupons com uma visualização mais atual e direta.
-            </p>
-          </div>
-          <Link
-            href="/admin/cupons/novo"
-            className="admin-action rounded-[16px] border px-4 py-2.5 text-sm font-semibold shadow-sm"
-          >
-            + Novo cupom
-          </Link>
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-ink">Cupons</h1>
+          <p className="mt-0.5 text-sm text-ink/55">Cupons de desconto do site</p>
         </div>
-
-        <form
-          onSubmit={aoPesquisar}
-          className="rounded-[22px] border border-brand/10 bg-white p-4 shadow-sm md:p-3.5"
+        <Link
+          href="/admin/cupons/novo"
+          className="admin-action hidden items-center gap-1.5 rounded-[14px] border px-4 py-2.5 text-sm font-semibold shadow-sm sm:inline-flex"
         >
-          <label htmlFor="pesquisa-cupons" className="text-sm font-semibold text-ink">
-            Pesquisar cupons
-          </label>
-          <p className="mt-1 text-xs text-ink/50 md:truncate">
-            Pesquise por parte do cupom, loja, descrição, desconto ou status. A busca ignora acentos.
-          </p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row md:mt-2">
-            <input
-              id="pesquisa-cupons"
-              type="search"
-              value={buscaDigitada}
-              onChange={(evento) => setBuscaDigitada(evento.target.value)}
-              placeholder="Ex.: shopee, beleza20, inativo..."
-              autoComplete="off"
-              className="min-w-0 flex-1 rounded-[14px] border border-brand/20 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 md:py-2.5"
-            />
-            <button
-              type="submit"
-              className="admin-action rounded-[14px] border px-4 py-3 text-sm font-semibold md:py-2.5"
-            >
-              Pesquisar
-            </button>
-            {(buscaDigitada || buscaAplicada) && (
-              <button
-                type="button"
-                onClick={limparBusca}
-                className="admin-action-soft rounded-[14px] border px-4 py-3 text-sm font-semibold md:py-2.5"
-              >
-                Limpar
-              </button>
-            )}
-          </div>
-          {buscaAplicada && (
-            <p className="mt-3 text-xs text-ink/55 md:mt-2">
-              {totalItens} {totalItens === 1 ? "resultado" : "resultados"} para <strong>“{buscaAplicada}”</strong>.
-            </p>
-          )}
-        </form>
+          <Plus aria-hidden="true" size={17} /> Novo cupom
+        </Link>
       </div>
 
-      <section className="mb-5 rounded-[22px] border border-brand/10 bg-white p-4 shadow-sm md:p-3.5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-ink">Mini relatório de cupons</h2>
-              <span className="rounded-full bg-brand/8 px-2.5 py-1 text-xs font-semibold text-brand">
-                {selecionados.length} selecionado{selecionados.length === 1 ? "" : "s"}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-ink/50">
-              Marque os cupons nos cards. A seleção continua mesmo ao trocar de página.
-            </p>
-          </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <div>
+          <CaixaBusca
+            id="pesquisa-cupons"
+            valor={buscaDigitada}
+            onChange={setBuscaDigitada}
+            onSubmit={aoPesquisar}
+            onLimpar={limparBusca}
+            placeholder="Pesquisar cupons..."
+          />
+          <p className="mt-2 px-1 text-xs font-medium text-ink/55">
+            {carregando
+              ? "Carregando..."
+              : `${totalItens.toLocaleString("pt-BR")} ${totalItens === 1 ? "cupom" : "cupons"} · ${ITENS_POR_PAGINA} por página`}
+            {buscaAplicada ? <> · busca por “{buscaAplicada}”</> : null}
+          </p>
+        </div>
 
+        <PainelFiltros ativos={filtrosAtivos} onLimpar={() => { setFiltros({}); setPaginaAtual(1); }}>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+            <CampoFiltro label="Status">
+              <select value={filtros.situacao ?? ""} onChange={(e) => mudarFiltro("situacao", e.target.value)} className={classeSelectFiltro}>
+                <option value="">Todos os status</option>
+                <option value="ativos">Ativos</option>
+                <option value="vencidos">Vencidos</option>
+                <option value="arquivados">Arquivados</option>
+                <option value="relampago">Relâmpago</option>
+              </select>
+            </CampoFiltro>
+            <CampoFiltro label="Loja">
+              <select value={filtros.loja ?? ""} onChange={(e) => mudarFiltro("loja", e.target.value)} className={classeSelectFiltro}>
+                <option value="">Todas as lojas</option>
+                {lojas.map((loja) => (
+                  <option key={loja} value={loja}>{loja}</option>
+                ))}
+              </select>
+            </CampoFiltro>
+          </div>
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink/70">Período de cadastro</p>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:max-w-md">
+            <CampoFiltro label="De">
+              <input type="date" value={filtros.cadastradoDe ?? ""} max={filtros.cadastradoAte} onChange={(e) => mudarFiltro("cadastradoDe", e.target.value)} className={classeSelectFiltro} />
+            </CampoFiltro>
+            <CampoFiltro label="Até">
+              <input type="date" value={filtros.cadastradoAte ?? ""} min={filtros.cadastradoDe} onChange={(e) => mudarFiltro("cadastradoAte", e.target.value)} className={classeSelectFiltro} />
+            </CampoFiltro>
+          </div>
+          <p className="mt-2 text-xs text-ink/50">Filtra pela data em que o cupom foi cadastrado no sistema.</p>
+        </PainelFiltros>
+      </div>
+
+      <section className="mt-3 rounded-[18px] border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-ink">
+            <strong>Mini relatório</strong>{" "}
+            <span className="text-ink/55">
+              · {selecionados.length} selecionado{selecionados.length === 1 ? "" : "s"} (marque nos cards)
+            </span>
+          </p>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={selecionarVisiveis}
-              disabled={cuponsVisiveis.length === 0}
-              className="admin-action-soft rounded-xl border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45"
-            >
+            <button type="button" onClick={selecionarVisiveis} disabled={cuponsVisiveis.length === 0} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-50 disabled:opacity-45">
               Selecionar desta tela
             </button>
             {selecionados.length > 0 && (
               <>
-                <button
-                  type="button"
-                  onClick={copiarRelatorio}
-                  className="admin-action-soft rounded-xl border px-3 py-2 text-xs font-semibold"
-                >
+                <button type="button" onClick={copiarRelatorio} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-50">
                   Copiar relatório
                 </button>
-                <button
-                  type="button"
-                  onClick={compartilharRelatorio}
-                  className="admin-action rounded-xl border px-3 py-2 text-xs font-semibold"
-                >
-                  Compartilhar selecionados
+                <button type="button" onClick={compartilharRelatorio} className="admin-action rounded-xl border px-3 py-1.5 text-xs font-semibold">
+                  Compartilhar
                 </button>
-                <button
-                  type="button"
-                  onClick={limparSelecao}
-                  className="admin-action-soft rounded-xl border px-3 py-2 text-xs font-semibold"
-                >
+                <button type="button" onClick={() => setCuponsSelecionados({})} className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-50">
                   Limpar seleção
                 </button>
               </>
             )}
           </div>
         </div>
-
         {selecionados.length > 0 && (
-          <div className="mt-4">
-            <label htmlFor="relatorio-cupons-selecionados" className="text-xs font-semibold text-ink/65">
-              Prévia do relatório
-            </label>
-            <textarea
-              id="relatorio-cupons-selecionados"
-              readOnly
-              value={relatorioSelecionados}
-              rows={Math.min(12, Math.max(4, selecionados.length * 3))}
-              className="mt-2 w-full resize-y rounded-[14px] border border-brand/15 bg-cream/35 px-3 py-3 font-mono text-xs leading-5 text-ink outline-none"
-            />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] text-ink/45">
-                Os links usam o endereço curto do Achado do Alê e passam pelo seu site antes do redirecionamento.
-              </p>
-              {feedbackRelatorio && (
-                <p className="text-xs font-semibold text-trust">{feedbackRelatorio}</p>
-              )}
-            </div>
-          </div>
+          <textarea
+            readOnly
+            aria-label="Prévia do relatório"
+            value={relatorioSelecionados}
+            rows={Math.min(10, Math.max(4, selecionados.length * 3))}
+            className="mt-3 w-full resize-y rounded-[14px] border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs leading-5 text-ink outline-none"
+          />
         )}
       </section>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-ink/70">Mostrar:</span>
-        {[{id:"todos", label:"Todos"},{id:"ativos",label:"Ativos"},{id:"vencidos",label:"Vencidos"},{id:"arquivados",label:"Arquivados"}].map(f => (
-          <button key={f.id} type="button" onClick={() => {setFiltroStatus(f.id); setPaginaAtual(1);}}
-            className={`rounded-xl border px-3 py-2 text-xs font-semibold ${filtroStatus === f.id ? "bg-[#35215D] text-white" : "bg-white text-ink"}`}>{f.label}</button>
-        ))}
-      </div>
-      {feedbackRelatorio && <p role="status" className="mb-4 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-ink shadow-sm">{feedbackRelatorio}</p>}
+      {erro && (
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-[16px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {erro}
+          <button type="button" onClick={() => setErro("")} aria-label="Fechar aviso"><X size={16} /></button>
+        </div>
+      )}
+
       <div id="inicio-lista-cupons" className="scroll-mt-4" />
 
       {carregando ? (
-        <p className="text-sm text-ink/60">Carregando...</p>
-      ) : !emBusca && totalItens === 0 ? (
-        <div className="rounded-[22px] border border-brand/10 bg-white p-5 text-sm text-ink/60 shadow-sm">
-          Nenhum cupom cadastrado ainda.
-        </div>
-      ) : emBusca && totalItens === 0 ? (
-        <div className="rounded-[22px] border border-brand/10 bg-white p-5 text-sm text-ink/60 shadow-sm">
-          Nenhum cupom encontrado para <strong>“{buscaAplicada}”</strong>. Tente outro termo ou limpe a pesquisa.
+        <ul className="mt-5 grid gap-4 lg:grid-cols-2" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i} className="h-[260px] animate-pulse rounded-[22px] border border-slate-200 bg-white" />
+          ))}
+        </ul>
+      ) : totalItens === 0 ? (
+        <div className="mt-5 rounded-[22px] border border-slate-200 bg-white p-6 text-sm text-ink/60 shadow-sm">
+          {emBusca
+            ? <>Nenhum cupom encontrado para <strong>“{buscaAplicada}”</strong>. Tente outro termo ou limpe a pesquisa.</>
+            : filtrosAtivos
+              ? "Nenhum cupom com esses filtros."
+              : "Nenhum cupom cadastrado ainda."}
         </div>
       ) : (
         <>
-          <ul className="grid gap-4 lg:grid-cols-2 lg:gap-3">
+          <ul className="mt-5 grid gap-4 lg:grid-cols-2">
             {cuponsVisiveis.map((cupom) => {
               const expirado = cupomExpirado(cupom);
+              const executando = ocupado === cupom.id;
+              const beneficio = beneficioCupom(cupom);
+              const link = cupom.linkResgate || cupom.linkProdutos;
+              const selecionado = Boolean(cuponsSelecionados[cupom.id]);
+
               return (
                 <li
                   key={cupom.id}
-                  className="rounded-[22px] border border-brand/10 bg-white p-4 shadow-sm md:p-3.5"
+                  className={`flex flex-col overflow-hidden rounded-[22px] border bg-white shadow-sm transition ${executando ? "opacity-60" : ""} ${selecionado ? "border-[#7655a4] ring-1 ring-[#7655a4]/40" : "border-slate-200"}`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex gap-4 p-4 sm:p-5">
+                    <div className="relative shrink-0">
+                      <div
+                        className="grid h-[88px] w-[88px] place-items-center rounded-2xl px-2 text-center text-[13px] font-extrabold uppercase leading-tight sm:h-[96px] sm:w-[96px]"
+                        style={{ background: cupom.corLoja, color: corDeTexto(cupom.corLoja) }}
+                      >
+                        <span className="line-clamp-3 break-words">{cupom.loja}</span>
+                      </div>
                       <label
-                        className="mt-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-brand/15 bg-cream/50 transition hover:border-accent"
-                        title="Selecionar cupom para o relatório"
+                        className="absolute -left-1.5 -top-1.5 grid h-7 w-7 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white shadow-sm"
+                        title="Selecionar para o mini relatório"
                       >
                         <input
                           type="checkbox"
-                          checked={Boolean(cuponsSelecionados[cupom.id])}
+                          checked={selecionado}
                           onChange={() => alternarSelecao(cupom)}
-                          className="h-4 w-4 cursor-pointer accent-brand"
+                          className="h-4 w-4 cursor-pointer"
                           aria-label={`Selecionar cupom ${cupom.nomeCupom}`}
                         />
                       </label>
-                      <div className="min-w-0">
-                        <p className="break-words text-base font-bold" style={{ color: cupom.corLoja }}>
-                          CUPOM {cupom.nomeCupom}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="break-words text-[15px] font-bold uppercase leading-snug text-ink">
+                          Cupom {cupom.nomeCupom}
                         </p>
-                        <p className="mt-1 text-sm text-ink/55">{cupom.loja}</p>
+                        {!cupom.ativo ? (
+                          <SeloStatus tom="cinza">Arquivado</SeloStatus>
+                        ) : expirado ? (
+                          <SeloStatus tom="ambar">Vencido</SeloStatus>
+                        ) : (
+                          <SeloStatus tom="verde">Ativo</SeloStatus>
+                        )}
                       </div>
-                    </div>
-                    <div className="flex flex-wrap justify-end gap-2">
-                      {expirado && cupom.ativo && (
-                        <span className="rounded-full bg-ink/10 px-2.5 py-1 text-xs font-medium text-ink/50">
-                          Esgotado
+                      <p className="mt-1 truncate text-sm text-ink/55">
+                        {cupom.loja}
+                        {cupom.descricao ? ` · ${cupom.descricao}` : ""}
+                      </p>
+                      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-ink/60">
+                        Postado em: {formatarDataPublicacao(cupom.publicadoEm)}
+                      </p>
+                      <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-lg font-bold text-ink">{beneficio ?? "Desconto"}</span>
+                        <span className="text-sm text-ink/55">
+                          {cupom.validade ? `até ${formatarValidadeCupom(cupom.validade)}` : "sem validade"}
                         </span>
-                      )}
-                      {!cupom.ativo && (
-                        <span className="rounded-full bg-ink/10 px-2.5 py-1 text-xs font-medium text-ink/50">
-                          Inativo
-                        </span>
-                      )}
+                      </p>
                       {cupom.relampago && (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-300/70">
-                          ⚡ Relâmpago
+                        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
+                          <Zap aria-hidden="true" size={12} /> Relâmpago
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink/60 md:mt-3 md:gap-2">
-                    {cupom.descontoPercentual ? (
-                      <div className="rounded-full bg-discount/25 px-3 py-1 font-medium text-ink">
-                        {cupom.descontoPercentual}% OFF
-                      </div>
-                    ) : null}
-                    {cupom.valorCupom ? (
-                      <div className="rounded-full bg-brand/5 px-3 py-1">{cupom.valorCupom}</div>
-                    ) : null}
-                    {cupom.validade ? (
-                      <div className="rounded-full bg-cream px-3 py-1">
-                        Validade configurada
-                      </div>
+                  <div className="mt-auto grid grid-cols-6 gap-2 border-t border-slate-100 p-3 sm:p-4">
+                    <BotaoAcao Icone={Pencil} label="Editar" href={`/admin/cupons/${cupom.id}/editar`} className="col-span-2" />
+                    <BotaoAcao Icone={Copy} label="Duplicar" onClick={() => void aoDuplicar(cupom)} disabled={executando} className="col-span-2" title="Cria uma cópia desativada e abre para editar" />
+                    {cupom.ativo && !expirado ? (
+                      <BotaoAcao Icone={CircleX} label="Expirar" onClick={() => mudarSituacao(cupom, "vencer")} disabled={executando} className="col-span-2" />
                     ) : (
-                      <div className="rounded-full bg-cream px-3 py-1">Sem validade</div>
+                      <BotaoAcao Icone={RotateCcw} label="Reativar" destaque onClick={() => mudarSituacao(cupom, "reativar")} disabled={executando} className="col-span-2" />
                     )}
-                  </div>
-
-                  {cupom.publicadoEm && (
-                    <p className="mt-3 text-[10px] font-medium uppercase tracking-[0.06em] text-ink/40">
-                      POSTADO EM: {formatarDataPublicacao(cupom.publicadoEm)}
-                    </p>
-                  )}
-
-                  <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-semibold sm:grid-cols-3 md:mt-3">
-                    <Link
-                      href={`/admin/cupons/${cupom.id}/editar`}
-                      className="admin-action-soft rounded-xl border px-3 py-2 text-center"
-                    >
-                      Editar
-                    </Link>
-                    <button type="button" onClick={() => compartilharCupom(cupom)} className="admin-action rounded-xl border px-3 py-2">↗ Compartilhar</button>
-                    <button type="button" onClick={() => copiarCupom(cupom)} className="admin-action-soft rounded-xl border px-3 py-2">Copiar texto</button>
-                    {cupom.ativo && !expirado && <button type="button" disabled={ocupado === cupom.id} onClick={() => mudarSituacao(cupom, "vencer")} className="admin-action-soft rounded-xl border px-3 py-2 disabled:opacity-40">Marcar vencido</button>}
-                    {cupom.ativo && <button type="button" disabled={ocupado === cupom.id} onClick={() => mudarSituacao(cupom, "arquivar")} className="admin-action-soft rounded-xl border px-3 py-2 disabled:opacity-40">Arquivar</button>}
-                    {(!cupom.ativo || expirado) && <button type="button" disabled={ocupado === cupom.id} onClick={() => mudarSituacao(cupom, "reativar")} className="admin-action rounded-xl border px-3 py-2 disabled:opacity-40">Reativar</button>}
-                    <button
-                      onClick={() => aoExcluir(cupom.id)}
-                      className="admin-action-soft rounded-xl border px-3 py-2"
-                    >
-                      Excluir
-                    </button>
+                    <BotaoAcao
+                      Icone={Archive}
+                      label={cupom.ativo ? "Arquivar" : "Arquivado"}
+                      onClick={() => mudarSituacao(cupom, "arquivar")}
+                      disabled={executando || !cupom.ativo}
+                      className="col-span-2"
+                    />
+                    <BotaoAcao
+                      Icone={ExternalLink}
+                      label="Abrir loja"
+                      onClick={() => link && window.open(link, "_blank", "noopener,noreferrer")}
+                      disabled={!link}
+                      title={link ? undefined : "Este cupom não tem link cadastrado"}
+                      className="col-span-2"
+                    />
+                    <BotaoAcao Icone={ClipboardCopy} label="Copiar texto" onClick={() => void copiarCupom(cupom)} className="col-span-2" />
+                    <BotaoAcao Icone={Share2} label="Compartilhar" onClick={() => void compartilharCupom(cupom)} className="col-span-3" />
+                    <BotaoAcao Icone={Trash2} label="Excluir" perigo onClick={() => aoExcluir(cupom)} disabled={executando} className="col-span-3" />
                   </div>
                 </li>
               );
@@ -515,6 +574,20 @@ export default function ListaCuponsPage() {
             carregando={carregando}
           />
         </>
+      )}
+
+      <Link
+        href="/admin/cupons/novo"
+        aria-label="Novo cupom"
+        className="fixed bottom-5 right-5 z-30 grid h-14 w-14 place-items-center rounded-full bg-[#35215d] text-white shadow-lg shadow-black/20 transition hover:bg-[#4a2f7f] sm:hidden"
+      >
+        <Plus aria-hidden="true" size={26} />
+      </Link>
+
+      {aviso && (
+        <p role="status" className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#221333] px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+          {aviso}
+        </p>
       )}
     </div>
   );

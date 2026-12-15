@@ -129,28 +129,65 @@ const CAMPOS_ADMIN_LISTA = [
   "id", "slug", "titulo", "loja", "categoria", "marca", "modelo",
   "preco_antigo", "preco_atual", "preco_pix", "preco_observacao", "cupom", "cupom_descricao",
   "validade_promocao", "link_produto", "oferta_black", "destaque_imperdivel", "destaque_ate", "status", "criado_em", "atualizado_em",
-  "publicado_em"
+  "publicado_em", "imagem_principal", "texto_publicacao"
 ].join(",");
 
 const CAMPOS_ADMIN_BUSCA = [
   CAMPOS_ADMIN_LISTA,
-  "texto_original", "texto_publicacao", "observacoes", "voltagem", "cor",
+  "texto_original", "observacoes", "voltagem", "cor",
   "tamanho", "capacidade"
 ].join(",");
+
+/** Filtros do painel de ofertas. Datas no formato AAAA-MM-DD (horário de Brasília). */
+export type FiltrosOfertasAdmin = {
+  status?: string;
+  loja?: string;
+  categoria?: string;
+  cadastradaDe?: string;
+  cadastradaAte?: string;
+};
+
+function inicioDoDiaBrasilia(data: string) {
+  return new Date(`${data}T00:00:00-03:00`).toISOString();
+}
+
+function fimDoDiaBrasilia(data: string) {
+  return new Date(`${data}T23:59:59.999-03:00`).toISOString();
+}
+
+/** Mesma regra dos filtros, para aplicar na lista completa usada pela pesquisa. */
+export function ofertaPassaNosFiltros(oferta: Oferta, filtros: FiltrosOfertasAdmin) {
+  if (filtros.status && oferta.status !== filtros.status) return false;
+  if (filtros.loja && oferta.loja !== filtros.loja) return false;
+  if (filtros.categoria && oferta.categoria !== filtros.categoria) return false;
+  const criada = Date.parse(oferta.criadoEm);
+  if (filtros.cadastradaDe && criada < Date.parse(inicioDoDiaBrasilia(filtros.cadastradaDe))) return false;
+  if (filtros.cadastradaAte && criada > Date.parse(fimDoDiaBrasilia(filtros.cadastradaAte))) return false;
+  return true;
+}
 
 export async function listarOfertasPaginadas(
   supabase: SupabaseClient,
   pagina = 1,
-  itensPorPagina = 30
+  itensPorPagina = 30,
+  filtros: FiltrosOfertasAdmin = {}
 ): Promise<{ itens: Oferta[]; total: number }> {
   const paginaSegura = Math.max(1, pagina);
   const limiteSeguro = Math.max(1, itensPorPagina);
   const inicio = (paginaSegura - 1) * limiteSeguro;
   const fim = inicio + limiteSeguro - 1;
 
-  const { data, error, count } = await supabase
+  let consulta = supabase
     .from("offers")
-    .select(CAMPOS_ADMIN_LISTA, { count: "exact" })
+    .select(CAMPOS_ADMIN_LISTA, { count: "exact" });
+
+  if (filtros.status) consulta = consulta.eq("status", filtros.status);
+  if (filtros.loja) consulta = consulta.eq("loja", filtros.loja);
+  if (filtros.categoria) consulta = consulta.eq("categoria", filtros.categoria);
+  if (filtros.cadastradaDe) consulta = consulta.gte("criado_em", inicioDoDiaBrasilia(filtros.cadastradaDe));
+  if (filtros.cadastradaAte) consulta = consulta.lte("criado_em", fimDoDiaBrasilia(filtros.cadastradaAte));
+
+  const { data, error, count } = await consulta
     .order("criado_em", { ascending: false })
     .range(inicio, fim);
 
@@ -340,6 +377,22 @@ export async function arquivarOferta(supabase: SupabaseClient, id: string): Prom
   const { error } = await supabase.from("offers")
     .update({
       status: "arquivada",
+      agendado_para: null,
+      destaque_imperdivel: false,
+      destaque_ate: null,
+      atualizado_em: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) throw error;
+  invalidarCacheOfertasResumo();
+}
+
+/** Tira a oferta do ar marcando-a como expirada (o mesmo estado que os avisos
+ * dos visitantes produzem). Ela continua visível em cinza e pode ser republicada. */
+export async function expirarOferta(supabase: SupabaseClient, id: string): Promise<void> {
+  const { error } = await supabase.from("offers")
+    .update({
+      status: "expirada",
       agendado_para: null,
       destaque_imperdivel: false,
       destaque_ate: null,
