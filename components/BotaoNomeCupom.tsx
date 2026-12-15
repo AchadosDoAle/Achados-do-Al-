@@ -1,18 +1,20 @@
 "use client";
 
+import { Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 export default function BotaoNomeCupom({
   nomeCupom,
-  cor,
   linkResgate,
   cupomId,
+  desativado = false,
 }: {
   nomeCupom: string;
-  cor: string;
   linkResgate?: string;
   /** Quando informado, o clique passa por /rc/<id> para entrar nos relatórios. */
   cupomId?: string;
+  /** Cupom esgotado: mostra o código sem ação. */
+  desativado?: boolean;
 }) {
   const [copiado, setCopiado] = useState(false);
   const destino = linkResgate?.trim();
@@ -28,42 +30,38 @@ export default function BotaoNomeCupom({
     }
   }
 
-  const conteudo = (
-    <>
-      <span className="coupon-voucher-code-main">
-        <span className="coupon-voucher-prefix">CUPOM </span>
-        <span className="coupon-voucher-name" style={{ color: cor }}>{nomeCupom}</span>
-      </span>
-      <span className="coupon-voucher-copy-hint">
-        {linkValido ? "ABRIR LINK DE RESGATE ↗" : copiado ? "COPIADO!" : "TOQUE PARA COPIAR"}
-      </span>
-    </>
-  );
-
-  if (linkValido && destino) {
-    return (
+  let acao = null;
+  if (!desativado && linkValido && destino) {
+    acao = (
       <a
         href={cupomId ? `/rc/${cupomId}?d=resgate` : destino}
         target="_blank"
         rel="noopener noreferrer nofollow sponsored"
-        className="coupon-voucher-code font-display"
+        className="cupom-codigo-botao"
         aria-label={`Abrir página para resgatar o cupom ${nomeCupom}`}
-        title="Abrir o link para resgatar o cupom"
       >
-        {conteudo}
+        Resgatar <ExternalLink aria-hidden="true" size={14} strokeWidth={2} />
       </a>
+    );
+  } else if (!desativado) {
+    acao = (
+      <button
+        type="button"
+        onClick={copiarCodigo}
+        className="cupom-codigo-botao"
+        aria-label={`Copiar código do cupom ${nomeCupom}`}
+      >
+        {copiado ? <Check aria-hidden="true" size={14} strokeWidth={2.4} /> : <Copy aria-hidden="true" size={14} strokeWidth={2} />}
+        {copiado ? "Copiado" : "Copiar"}
+      </button>
     );
   }
 
   return (
-    <button
-      type="button"
-      onClick={copiarCodigo}
-      className="coupon-voucher-code font-display"
-      aria-label={`Copiar código do cupom ${nomeCupom}`}
-      title="Toque para copiar o código"
-    >
-      {conteudo}
-    </button>
+    <div className="cupom-codigo">
+      <span className="cupom-codigo-texto text-text">{nomeCupom}</span>
+      {acao}
+      <span className="sr-only" aria-live="polite">{copiado ? "Código copiado" : ""}</span>
+    </div>
   );
 }

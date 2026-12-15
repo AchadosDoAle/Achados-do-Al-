@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Cupom } from "@/lib/types";
 import { beneficioCupom, formatarValidadeCupom, urlCurtaDoCupom } from "@/lib/cupom-share";
@@ -48,10 +48,15 @@ export default function BotaoCompartilharCupom({ cupom }: { cupom: Cupom }) {
     <button
       type="button"
       onClick={aoCompartilhar}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-sm font-semibold text-gold transition hover:bg-gold/20"
+      className="cupom-icone"
+      aria-label={feedback || `Compartilhar cupom ${cupom.nomeCupom}`}
+      title={feedback || "Compartilhar"}
     >
-      <Share2 aria-hidden="true" size={15} strokeWidth={1.9} className="shrink-0" />
-      {feedback || "Compartilhar cupom"}
+      {feedback ? (
+        <Check aria-hidden="true" size={16} strokeWidth={2.2} className="text-trust" />
+      ) : (
+        <Share2 aria-hidden="true" size={16} strokeWidth={1.9} />
+      )}
     </button>
   );
 }

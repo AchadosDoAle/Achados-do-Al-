@@ -1,21 +1,44 @@
 "use client";
 
-import { ClipboardList } from "lucide-react";
+import { Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-export default function TermosCupom({
+const FORMATO_VALIDADE = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function formatarValidade(valor?: string) {
+  if (!valor) return "Não informada";
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? valor : FORMATO_VALIDADE.format(data).replace(",", " às");
+}
+
+/** Informações secundárias do cupom (validade completa, postagem e termos), atrás de um toque. */
+export default function DetalhesCupom({
   nomeCupom,
+  loja,
+  beneficio,
+  validade,
+  publicadoEm,
   descricao,
   observacoes,
 }: {
   nomeCupom: string;
+  loja: string;
+  beneficio: string;
+  validade?: string;
+  publicadoEm?: string;
   descricao?: string;
   observacoes?: string;
 }) {
   const [aberto, setAberto] = useState(false);
   const [montado, setMontado] = useState(false);
-  const temConteudo = Boolean(descricao?.trim() || observacoes?.trim());
 
   useEffect(() => {
     setMontado(true);
@@ -38,8 +61,6 @@ export default function TermosCupom({
     };
   }, [aberto]);
 
-  if (!temConteudo) return null;
-
   const modal = aberto ? (
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -56,7 +77,7 @@ export default function TermosCupom({
         <div className="z-10 flex shrink-0 items-start justify-between gap-4 border-b border-line/10 bg-card/95 px-5 py-4 backdrop-blur sm:px-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-              Termos de uso
+              {loja}
             </p>
             <h2
               id={`termos-${nomeCupom}`}
@@ -70,7 +91,7 @@ export default function TermosCupom({
             type="button"
             onClick={() => setAberto(false)}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-line/10 text-xl text-text transition hover:bg-line/15"
-            aria-label="Fechar termos de uso"
+            aria-label="Fechar detalhes do cupom"
           >
             ×
           </button>
@@ -78,6 +99,19 @@ export default function TermosCupom({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
           <div className="space-y-5 text-sm leading-6 text-text-muted">
+            <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
+              <dt>Desconto</dt>
+              <dd className="font-semibold text-text">{beneficio}</dd>
+              <dt>Validade</dt>
+              <dd className="font-semibold text-text">{formatarValidade(validade)}</dd>
+              {publicadoEm && (
+                <>
+                  <dt>Publicado em</dt>
+                  <dd className="text-text">{publicadoEm}</dd>
+                </>
+              )}
+            </dl>
+
             {descricao?.trim() && (
               <section>
                 <h3 className="mb-2 font-semibold text-text">Descrição</h3>
@@ -114,9 +148,11 @@ export default function TermosCupom({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-line/10 bg-line/5 px-3 py-2 text-sm font-semibold text-text transition hover:bg-line/10"
+        className="cupom-icone"
+        aria-label={`Detalhes e termos do cupom ${nomeCupom}`}
+        title="Detalhes e termos"
       >
-        <ClipboardList aria-hidden="true" size={15} strokeWidth={1.9} className="shrink-0" /> Termos de uso
+        <Info aria-hidden="true" size={16} strokeWidth={1.9} />
       </button>
 
       {montado && modal ? createPortal(modal, document.body) : null}

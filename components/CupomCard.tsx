@@ -1,110 +1,104 @@
-import { Zap } from "lucide-react";
+import { ArrowRight, Zap } from "lucide-react";
 import type { Cupom } from "@/lib/types";
 import { cupomExpirado } from "@/lib/coupons-repo";
 import BotaoNomeCupom from "./BotaoNomeCupom";
 import BotaoCompartilharCupom from "./BotaoCompartilharCupom";
-import TermosCupom from "./TermosCupom";
-import AvisoCupomVencendo from "./AvisoCupomVencendo";
-import ContagemCupomRelampago from "./ContagemCupomRelampago";
+import DetalhesCupom from "./DetalhesCupom";
+import PrazoCupom from "./PrazoCupom";
 import LogoLojaCupom from "./LogoLojaCupom";
 import { formatarDataPublicacao } from "@/lib/datas";
 
-function formatarValidade(valor: string) {
-  const data = new Date(valor);
-  if (Number.isNaN(data.getTime())) return valor;
-
-  return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(data);
+/** "LIMITE DE R$100" vira "Limite de R$100": menos grito no card. */
+function suavizarCaixaAlta(texto: string) {
+  if (texto !== texto.toLocaleUpperCase("pt-BR")) return texto;
+  const minusculo = texto.toLocaleLowerCase("pt-BR").replace(/r\$/g, "R$").replace(/\boff\b/g, "OFF");
+  return minusculo.charAt(0).toLocaleUpperCase("pt-BR") + minusculo.slice(1);
 }
 
 export default function CupomCard({ cupom }: { cupom: Cupom }) {
   const expirado = cupomExpirado(cupom);
   const relampago = Boolean(cupom.relampago && !expirado);
-  const beneficio =
-    cupom.valorCupom?.trim() ||
-    (cupom.descontoPercentual != null ? `${cupom.descontoPercentual}% OFF` : "Consulte as condições");
+  const temPercentual = cupom.descontoPercentual != null;
+  const valorCupom = cupom.valorCupom?.trim();
+  const beneficio = valorCupom || (temPercentual ? `${cupom.descontoPercentual}% OFF` : "Consulte as condições");
+  // Com percentual no canhoto, o valor do cupom (ex.: limite) vira a linha de apoio.
+  const complemento = temPercentual && valorCupom ? suavizarCaixaAlta(valorCupom) : "";
+  const linkProdutos = !expirado && cupom.linkProdutos && /^https?:\/\//i.test(cupom.linkProdutos.trim());
 
   return (
-    <div className="animar-entrada coupon-voucher-entrance">
+    <div className="animar-entrada cupom-sombra">
       <article
-        className={`coupon-voucher coupon-voucher-ticket ${relampago ? "coupon-voucher-flash" : "coupon-voucher-regular"} ${
-          expirado ? "coupon-voucher-expired" : ""
-        }`}
+        className={`cupom ${expirado ? "cupom-esgotado" : ""}`}
+        aria-label={`Cupom ${cupom.nomeCupom} da loja ${cupom.loja}`}
       >
-        <header className="coupon-voucher-head">
-          <p className="coupon-ticket-title">CUPOM LIBERADO!</p>
-          <div className="coupon-ticket">
-            <div className="coupon-ticket-brand">
-              <LogoLojaCupom loja={cupom.loja} />
-              <span className="coupon-ticket-store" title={cupom.loja}>{cupom.loja}</span>
-            </div>
-            <div className="coupon-ticket-discount">
-              {cupom.descontoPercentual != null ? (
-                <>
-                  <strong>{cupom.descontoPercentual}%</strong>
-                  <span>OFF</span>
-                </>
-              ) : (
-                <strong className="coupon-ticket-benefit">{beneficio}</strong>
-              )}
-            </div>
-            {relampago && <span className="coupon-voucher-flash-label inline-flex items-center gap-1"><Zap aria-hidden="true" size={12} strokeWidth={1.9} className="shrink-0" /> RELÂMPAGO</span>}
-          </div>
-          <div className="coupon-ticket-code">
-            {expirado ? (
-              <p className="coupon-voucher-code font-display">
-                <span className="coupon-voucher-prefix">CUPOM </span>
-                <span className="coupon-voucher-name">{cupom.nomeCupom}</span>
-              </p>
+        <div className="cupom-canhoto">
+          <LogoLojaCupom loja={cupom.loja} />
+          <p className="cupom-valor">
+            {temPercentual ? (
+              <>
+                <strong>{cupom.descontoPercentual}%</strong>
+                <span>OFF</span>
+              </>
             ) : (
-              <BotaoNomeCupom nomeCupom={cupom.nomeCupom} cor={cupom.corLoja} linkResgate={cupom.linkResgate} cupomId={cupom.id} />
+              <span className="cupom-valor-texto">{suavizarCaixaAlta(beneficio)}</span>
             )}
-            {expirado && <span className="coupon-voucher-expired-label">ESGOTADO</span>}
-          </div>
-        </header>
-
-        <div className="coupon-voucher-perforation" aria-hidden="true" />
-
-        <div className="coupon-voucher-content">
-          <div>
-            <p className="coupon-voucher-benefit-label">SEU DESCONTO</p>
-            <p className="coupon-voucher-benefit">{beneficio}</p>
-          </div>
-
-          <div className="coupon-voucher-details">
-            {cupom.validade ? (
-              <p>{expirado ? "Expirou em " : "Válido até "}<strong>{formatarValidade(cupom.validade)}</strong></p>
-            ) : (
-              <p>Sem data de validade informada</p>
-            )}
-            {relampago && <ContagemCupomRelampago validade={cupom.validade} />}
-            {!expirado && !relampago && <AvisoCupomVencendo validade={cupom.validade} />}
-            {cupom.publicadoEm && (
-              <p className="coupon-voucher-posted">CUPOM POSTADO EM: {formatarDataPublicacao(cupom.publicadoEm)}</p>
-            )}
-          </div>
+          </p>
         </div>
 
-        <footer className="coupon-voucher-actions">
-          <BotaoCompartilharCupom cupom={cupom} />
-          <TermosCupom nomeCupom={cupom.nomeCupom} descricao={cupom.descricao} observacoes={cupom.observacoes} />
-          {!expirado && cupom.linkProdutos && /^https?:\/\//i.test(cupom.linkProdutos.trim()) && (
+        <div className="cupom-corpo">
+          <div className="min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="truncate font-display text-base font-bold leading-tight text-text" title={cupom.loja}>
+                {cupom.loja}
+              </h3>
+              {relampago && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">
+                  <Zap aria-hidden="true" size={11} strokeWidth={2.2} /> Relâmpago
+                </span>
+              )}
+              {expirado && (
+                <span className="shrink-0 rounded-full bg-line/10 px-2 py-0.5 text-[11px] font-semibold text-text-muted">
+                  Esgotado
+                </span>
+              )}
+            </div>
+            {complemento && <p className="mt-0.5 text-sm text-text-muted">{complemento}</p>}
+          </div>
+
+          <BotaoNomeCupom
+            nomeCupom={cupom.nomeCupom}
+            linkResgate={cupom.linkResgate}
+            cupomId={cupom.id}
+            desativado={expirado}
+          />
+
+          <div className="mt-auto flex items-center justify-between gap-2">
+            <PrazoCupom validade={cupom.validade} relampago={relampago} expirado={expirado} />
+            <div className="-mr-1.5 flex shrink-0 items-center">
+              <BotaoCompartilharCupom cupom={cupom} />
+              <DetalhesCupom
+                nomeCupom={cupom.nomeCupom}
+                loja={cupom.loja}
+                beneficio={beneficio}
+                validade={cupom.validade}
+                publicadoEm={cupom.publicadoEm ? formatarDataPublicacao(cupom.publicadoEm) : undefined}
+                descricao={cupom.descricao}
+                observacoes={cupom.observacoes}
+              />
+            </div>
+          </div>
+
+          {linkProdutos && (
             <a
               href={`/rc/${cupom.id}?d=produtos`}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
-              className="coupon-voucher-products sm:col-span-2"
+              className="-mt-1 inline-flex items-center gap-1 self-start text-sm font-semibold text-gold hover:underline"
             >
-              Ver produtos com esse cupom
+              Ver produtos com esse cupom <ArrowRight aria-hidden="true" size={14} strokeWidth={2} />
             </a>
           )}
-        </footer>
+        </div>
       </article>
     </div>
   );
