@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -113,9 +114,9 @@ export default function TermosCupom({
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded-lg border border-line/10 bg-line/5 px-3 py-2 text-sm font-semibold text-text transition hover:bg-line/10"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line/10 bg-line/5 px-3 py-2 text-sm font-semibold text-text transition hover:bg-line/10"
       >
-        📋 Termos de uso
+        <ClipboardList aria-hidden="true" size={15} strokeWidth={1.9} className="shrink-0" /> Termos de uso
       </button>
 
       {montado && modal ? createPortal(modal, document.body) : null}

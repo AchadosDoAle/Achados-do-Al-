@@ -1,3 +1,4 @@
+import { Link2, ShoppingCart, Store, Tag, Truck, Wallet } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -291,8 +292,8 @@ export default async function PaginaOferta({
 
           {/* Informações */}
           <div className="order-2 md:order-1 md:flex-1">
-            <p className="text-xs font-medium text-text-muted">
-              🏪 {oferta.loja}
+            <p className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+              <Store aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> {oferta.loja}
             </p>
             <h1 className="mt-1 break-words font-display text-[clamp(1.35rem,5.2vw,1.75rem)] font-bold leading-tight text-text">
               {oferta.titulo}
@@ -307,8 +308,8 @@ export default async function PaginaOferta({
 
               {oferta.precoPix != null ? (
                 <div className="mt-2 rounded-xl2 border border-trust/30 bg-trust/10 px-4 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-trust">
-                    💸 Preço no Pix
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-trust">
+                    <Wallet aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> Preço no Pix
                   </p>
                   <p
                     className={`mt-1 break-words font-display text-[clamp(1.65rem,7vw,2.25rem)] font-extrabold leading-tight ${
@@ -364,8 +365,8 @@ export default async function PaginaOferta({
 
             {(oferta.freteGratis || oferta.freteCondicao) && (
               <div className="mt-3 rounded-xl2 border border-trust/20 bg-trust/10 p-3">
-                <p className="text-sm font-semibold text-trust">
-                  🚚 {oferta.freteGratis ? "Frete grátis" : "Condição de frete"}
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-trust">
+                  <Truck aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> {oferta.freteGratis ? "Frete grátis" : "Condição de frete"}
                 </p>
                 {oferta.freteCondicao && (
                   <p className="mt-1 text-sm leading-5 text-text-muted">
@@ -379,8 +380,8 @@ export default async function PaginaOferta({
 
             {(oferta.cupom || oferta.cupomDescricao || oferta.linkCupom) && (
               <div className="mt-5 rounded-xl2 border border-gold/20 bg-gold/10 p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold">
-                  🏷️ Cupom desta oferta
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-gold">
+                  <Tag aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> Cupom desta oferta
                 </p>
 
                 {oferta.cupomDescricao && (
@@ -396,9 +397,9 @@ export default async function PaginaOferta({
                       href={`${linkFinal}?d=cupom`}
                       target="_blank"
                       rel="noopener noreferrer nofollow sponsored"
-                      className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-on-gold hover:bg-gold-light"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-on-gold hover:bg-gold-light"
                     >
-                      🔗 Abrir link do cupom
+                      <Link2 aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> Abrir link do cupom
                     </a>
                   )}
                 </div>
@@ -422,9 +423,9 @@ export default async function PaginaOferta({
                 href={linkFinal}
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
-                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
               >
-                🛒 Acessar oferta
+                <ShoppingCart aria-hidden="true" size={18} strokeWidth={1.9} className="shrink-0" /> Acessar oferta
               </a>
               <BotaoCompartilhar
                 titulo={oferta.titulo}
@@ -453,9 +454,9 @@ export default async function PaginaOferta({
                 href={linkFinal}
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
-                className="flex-1 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
               >
-                🛒 Acessar oferta
+                <ShoppingCart aria-hidden="true" size={18} strokeWidth={1.9} className="shrink-0" /> Acessar oferta
               </a>
               <BotaoCompartilhar
                 titulo={oferta.titulo}

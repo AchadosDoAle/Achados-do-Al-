@@ -5,44 +5,7 @@ import Container from "@/components/Container";
 import Link from "next/link";
 import { CATEGORIAS_ADMIN, CATEGORIA_OUTROS } from "@/lib/mock-data";
 import { slugificar } from "@/lib/texto";
-
-const ICONE_POR_CATEGORIA: Record<string, string> = {
-  Acessórios: "👜",
-  Automotivo: "🚗",
-  Bebês: "🍼",
-  Bebidas: "🥤",
-  Beleza: "💄",
-  Brinquedos: "🧸",
-  Calçados: "👟",
-  Casa: "🏠",
-  Celulares: "📱",
-  Cozinha: "🍳",
-  "Cuidados Pessoais": "🧼",
-  Decoração: "🪴",
-  Eletrodomésticos: "🔌",
-  Eletrônicos: "🔋",
-  Eletroportáteis: "☕",
-  Esporte: "🏃",
-  Ferramentas: "🔧",
-  Games: "🎮",
-  Infantil: "🧒",
-  Informática: "💻",
-  Jardim: "🌿",
-  Livros: "📚",
-  Mercado: "🛒",
-  Moda: "👕",
-  Móveis: "🛋️",
-  Papelaria: "✏️",
-  Perfumaria: "🧴",
-  Pet: "🐾",
-  Relógios: "⌚",
-  Saúde: "🩺",
-  Suplementos: "💪",
-  Tecnologia: "🖥️",
-  "TV e Áudio": "📺",
-  Utilidades: "✨",
-  Viagem: "🧳",
-};
+import CategoryIcon from "@/components/CategoryIcon";
 
 export default function CategoriasPage() {
   const categorias = CATEGORIAS_ADMIN.filter((c) => c !== CATEGORIA_OUTROS);
@@ -64,9 +27,9 @@ export default function CategoriasPage() {
             >
               <span
                 aria-hidden="true"
-                className="category-page-card-emoji shrink-0 text-xl leading-none"
+                className="category-page-card-emoji shrink-0 leading-none text-gold-light"
               >
-                {ICONE_POR_CATEGORIA[categoria] ?? "🏷️"}
+                <CategoryIcon categoria={categoria} size={20} />
               </span>
               <span className="min-w-0 leading-tight">{categoria}</span>
             </Link>

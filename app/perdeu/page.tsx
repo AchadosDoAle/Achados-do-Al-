@@ -1,3 +1,4 @@
+import { Flame } from "lucide-react";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -36,9 +37,9 @@ export default async function PerdeuPage() {
             </p>
             <a
               href="/#ofertas"
-              className="btn-modern mt-5 inline-flex items-center rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-on-gold"
+              className="btn-modern mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-on-gold"
             >
-              🔥 Ver ofertas ativas agora
+              <Flame aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> Ver ofertas ativas agora
             </a>
           </div>
         </section>
