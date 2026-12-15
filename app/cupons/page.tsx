@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Zap } from "lucide-react";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
@@ -24,7 +25,7 @@ const FILTROS: { valor: FiltroPublicoCupom; rotulo: string }[] = [
   { valor: "ativos", rotulo: "Ativos" },
   { valor: "vencidos", rotulo: "Vencidos" },
   { valor: "vence-hoje", rotulo: "Vence hoje" },
-  { valor: "relampago", rotulo: "⚡ Relâmpago" },
+  { valor: "relampago", rotulo: "Relâmpago" },
 ];
 const POR_PAGINA = 30;
 
@@ -124,9 +125,9 @@ export default async function CuponsPage({
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <h1 className="mb-1 flex items-center gap-2 font-display text-xl font-bold text-text">🎟️ Cupons de desconto</h1>
+        <h1 className="mb-1 font-display text-2xl font-bold text-text">Cupons de desconto</h1>
         <p className="mb-5 text-sm text-text-muted">
-          Encontre cupons por código, loja e validade. Os esgotados continuam em cinza.
+          Copie o código e use na finalização da compra. Cupons esgotados ficam em cinza.
         </p>
 
         <section className="mb-6 rounded-2xl border border-line/10 bg-card/80 p-3 sm:p-4" aria-label="Filtros de cupons">
@@ -146,7 +147,7 @@ export default async function CuponsPage({
                 {loja && !lojas.includes(loja) && <option value={loja}>{loja}</option>}
                 {lojas.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
               </select>
-              <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-on-gold">Pesquisar / Filtrar</button>
+              <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-on-gold">Buscar</button>
               {filtrosAtivos && (
                 <Link href="/cupons" className="rounded-xl border border-line/10 bg-bg/80 px-4 py-3 text-center text-sm font-semibold text-text hover:border-line/25">Limpar</Link>
               )}
@@ -184,13 +185,11 @@ export default async function CuponsPage({
             {cuponsRelampago.length > 0 && (
               <section aria-labelledby="cupons-relampago">
                 <div className="mb-3 flex items-center gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-lg ring-1 ring-amber-300/20">⚡</span>
-                  <div>
-                    <h2 id="cupons-relampago" className="font-display text-xl font-bold text-text">CUPONS RELÂMPAGO</h2>
-                    <p className="text-xs text-text-muted">Ofertas rápidas marcadas pelo administrativo.</p>
-                  </div>
+                  <Zap aria-hidden="true" size={18} strokeWidth={2.2} className="text-gold" />
+                  <h2 id="cupons-relampago" className="font-display text-lg font-bold text-text">Cupons relâmpago</h2>
+                  <span className="text-sm text-text-muted">· acabam rápido</span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {cuponsRelampago.map((cupom) => <CupomCard key={cupom.id} cupom={cupom} />)}
                 </div>
               </section>
@@ -200,7 +199,7 @@ export default async function CuponsPage({
                 {cuponsRelampago.length > 0 && (
                   <h2 id="todos-cupons" className="mb-3 font-display text-lg font-bold text-text">Outros cupons</h2>
                 )}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {cuponsRegulares.map((cupom) => <CupomCard key={cupom.id} cupom={cupom} />)}
                 </div>
               </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DOMINIOS: Record<string, string> = {
   adidas: "adidas.com",
@@ -47,15 +47,23 @@ export default function LogoLojaCupom({ loja }: { loja: string }) {
   const chave = chaveLoja(loja);
   const dominio = DOMINIOS[chave] ?? DOMINIOS[chave.replace(/\s+/g, " ")];
   const [falhou, setFalhou] = useState(false);
+  const imagem = useRef<HTMLImageElement>(null);
+
+  // Se a imagem falhou antes da hidratação, o onError não dispara: confere ao montar.
+  useEffect(() => {
+    const img = imagem.current;
+    if (img && img.complete && img.naturalWidth === 0) setFalhou(true);
+  }, []);
   const iniciais = loja.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join("").toLocaleUpperCase("pt-BR");
 
   if (!dominio || falhou) {
-    return <span className="coupon-brand-fallback" aria-label={`Logo de ${loja}`}>{iniciais}</span>;
+    return <span className="cupom-logo-iniciais" aria-label={`Logo de ${loja}`}>{iniciais}</span>;
   }
 
   return (
-    <span className="coupon-brand-logo">
+    <span className="cupom-logo">
       <img
+        ref={imagem}
         src={`https://www.google.com/s2/favicons?domain=${dominio}&sz=128`}
         alt={`Logo ${loja}`}
         loading="lazy"
