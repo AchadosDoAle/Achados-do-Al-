@@ -187,6 +187,11 @@ export default function Footer({
           © {new Date().getFullYear()} Achado do Alê. Ofertas sujeitas a
           disponibilidade e alteração de preço pela loja parceira.
         </p>
+        <p className="mx-auto mt-2 max-w-xl text-[11px] leading-5 text-text-muted/80">
+          As ofertas são capturadas e reescritas por inteligência artificial,
+          que pode cometer erros no nome, no preço ou no link do produto.
+          Confira sempre na loja antes de comprar.
+        </p>
         <p className="mt-2 text-[11px] leading-5 text-text-muted/80">
           Como associado da Amazon, ganho com compras qualificadas.
         </p>
