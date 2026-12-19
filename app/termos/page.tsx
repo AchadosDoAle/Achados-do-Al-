@@ -136,6 +136,15 @@ export default function Page() {
                 expiradas, indisponíveis, suspeitas ou que contrariem a lei,
                 os direitos de terceiros ou as regras editoriais do projeto.
               </p>
+              <p>
+                <strong className="text-text">Uso de inteligência artificial:</strong>{" "}
+                as ofertas são capturadas e reescritas com o auxílio de
+                ferramentas de inteligência artificial. Esse processo pode
+                gerar erros no nome, no preço, nas condições ou no link do
+                produto. Por isso, a informação válida é sempre a exibida na
+                página final da loja. Se encontrar alguma divergência, use o
+                botão de aviso na página da oferta para que possamos corrigir.
+              </p>
             </Secao>
 
             <Secao titulo="3. Compras, vendedores e responsabilidades na contratação">
