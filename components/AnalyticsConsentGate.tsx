@@ -71,7 +71,7 @@ export default function AnalyticsConsentGate({
 
       {carregado && (consentimento === "pendente" || reabrir) && (
         <section role="dialog" aria-label="Preferências de privacidade" aria-modal="false"
-          className="fixed inset-x-0 bottom-0 z-[90] w-full border-t border-[#f5b942]/50 bg-[#101d30] text-white shadow-[0_-10px_40px_rgba(0,0,0,.35)] print:hidden">
+          className="aviso-sobe fixed inset-x-0 bottom-0 z-[90] w-full border-t border-[#f5b942]/50 bg-[#101d30] text-white shadow-[0_-10px_40px_rgba(0,0,0,.35)] print:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="min-w-0 flex-1">
               <h2 className="text-base font-bold">Sua privacidade é importante</h2>
