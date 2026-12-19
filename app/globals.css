@@ -1083,3 +1083,88 @@ textarea {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   TRANSIÇÕES DE PÁGINA E MICROEFEITOS
+   Só opacity/transform (rodam no compositor, leves no celular).
+   ========================================================= */
+
+/* Barra fina no topo enquanto a próxima página carrega. */
+.barra-navegacao {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10000;
+  height: 2.5px;
+  background: linear-gradient(90deg, rgb(var(--c-gold-dark)), rgb(var(--c-gold)), rgb(var(--c-gold-light)));
+  box-shadow: 0 0 10px rgb(var(--c-gold) / 0.55);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  will-change: transform;
+}
+.barra-navegacao[data-visivel="true"] {
+  opacity: 1;
+}
+
+/* Entrada do conteúdo da página nova (o topo e a barra de baixo ficam
+   parados). Blocos que contêm algo "fixed" só fazem fade, porque um
+   transform no pai deslocaria esse elemento durante a animação. */
+@keyframes rota-entrada {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rota-entrada-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+html.rota-entrando main > :not(header):not(nav):not(.fixed) {
+  animation: rota-entrada-fade 320ms ease-out backwards;
+}
+html.rota-entrando main > :not(header):not(nav):not(.fixed):not(:has(.fixed)) {
+  animation: rota-entrada 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Janelas (modal) e avisos que aparecem: fade + leve aproximação. */
+@keyframes fundo-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes caixa-aparece {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sobe-de-baixo {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes surgir-botao {
+  from { opacity: 0; transform: translateY(8px) scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes icone-pop {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.modal-fundo { animation: fundo-aparece 200ms ease-out both; }
+.modal-caixa { animation: caixa-aparece 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.aviso-sobe { animation: sobe-de-baixo 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.botao-surge { animation: surgir-botao 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.icone-pop { animation: icone-pop 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Links de texto (rodapé, páginas institucionais): cor muda suave. */
+:where(main, footer) a:not([class*="transition"]):not(.nav-link-modern):not(.btn-modern):not(.btn-icon-modern) {
+  transition: color 180ms ease, text-decoration-color 180ms ease, opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.rota-entrando main > *,
+  .modal-fundo,
+  .modal-caixa,
+  .aviso-sobe,
+  .botao-surge,
+  .icone-pop {
+    animation: none !important;
+  }
+}

@@ -5,6 +5,7 @@ import AnalyticsConsentGate from "@/components/AnalyticsConsentGate";
 import AppInstallPrompt from "@/components/AppInstallPrompt";
 import LivePublicUpdates from "@/components/LivePublicUpdates";
 import BackToTop from "@/components/BackToTop";
+import TransicaoDePaginas from "@/components/TransicaoDePaginas";
 import { NOME_MARCA, URL_SITE } from "@/lib/seo-brand";
 import "./globals.css";
 
@@ -124,6 +125,7 @@ export default function RootLayout({
             </Script>
           </>
         ) : null}
+        <TransicaoDePaginas />
         <AppInstallPrompt />
         <BackToTop />
         {children}
