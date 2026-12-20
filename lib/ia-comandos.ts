@@ -101,7 +101,7 @@ Categorias: ${CATEGORIAS_ADMIN.join(", ")}`;
 let cliente: Anthropic | null = null;
 function clienteIA() {
   if (!process.env.ANTHROPIC_API_KEY) {
-    throw new ErroComando("A IA ainda não está configurada: falta a variável ANTHROPIC_API_KEY na Vercel.", 503);
+    throw new ErroComando("A IA ainda não está configurada neste ambiente: falta a variável ANTHROPIC_API_KEY na Vercel (marque Production e Preview e faça um novo deploy).", 503);
   }
   cliente ??= new Anthropic();
   return cliente;
