@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BotaoSair from "@/components/admin/BotaoSair";
 import AdminNavigation from "@/components/admin/AdminNavigation";
+import ComandoIA from "@/components/admin/ComandoIA";
 
 export const metadata: Metadata = {
   title: "Painel administrativo | Achados do Alê",
@@ -20,6 +21,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <small>Achados do Alê <span aria-hidden="true">·</span> Central de gestão</small>
             </span>
           </Link>
+          <ComandoIA />
           <div className="admin-topbar-actions">
             <span className="admin-live-indicator"><i /> Ambiente administrativo</span>
             <BotaoSair />

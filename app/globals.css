@@ -1168,3 +1168,69 @@ html.rota-entrando main > :not(header):not(nav):not(.fixed):not(:has(.fixed)) {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   ADMIN — campo fixo de comandos de IA (components/admin/ComandoIA.tsx)
+   Desktop: campo ao lado do título. Celular: botão ✦ que abre o campo
+   logo abaixo do topo; o resultado sobe como folha (bottom sheet).
+   ========================================================= */
+.ia-cmd-desktop{flex:1 1 auto;max-width:560px;min-width:0}
+.ia-cmd-form{position:relative;display:flex;align-items:center;gap:8px;height:44px;border:1px solid #e1dcea;border-radius:14px;background:#faf9fc;padding:0 12px;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.ia-cmd-form:focus-within{border-color:#b9a3d9;background:#fff;box-shadow:0 0 0 4px rgba(92,60,145,.09)}
+.ia-cmd-icone{flex:0 0 auto;color:#6b4a9b}
+.ia-cmd-form input{min-width:0;flex:1;height:100%;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:var(--ad-ink);font-size:14px;outline:none}
+.ia-cmd-form input::placeholder{color:#9aa3b2}
+.ia-cmd-atalho{flex:0 0 auto;border:1px solid #e5e1ec;border-radius:7px;background:#fff;padding:2px 6px;color:#8a93a3;font-family:inherit;font-size:10px;font-weight:700}
+.ia-cmd-girando{flex:0 0 auto;color:#6b4a9b;animation:ia-cmd-giro .8s linear infinite}
+@keyframes ia-cmd-giro{to{transform:rotate(360deg)}}
+.ia-cmd-botao-mobile{display:none}
+.ia-cmd-linha-mobile{display:none}
+.admin-area-portal{--ad-ink:#202a3a;color:var(--ad-ink)}
+.ia-cmd-fundo{position:fixed;inset:0;z-index:99;background:rgba(24,20,36,.18)}
+.ia-cmd-painel{position:fixed;top:86px;left:50%;z-index:100;display:flex;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 110px);flex-direction:column;gap:12px;transform:translateX(-50%);border:1px solid #e5e1ec;border-radius:20px;background:#fff;padding:16px;box-shadow:0 22px 50px rgba(30,24,50,.18);animation:ia-cmd-entra .18s ease-out}
+@keyframes ia-cmd-entra{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+.ia-cmd-painel-topo{display:flex;align-items:center;justify-content:space-between}
+.ia-cmd-painel-topo button{display:grid;width:32px;height:32px;place-items:center;border-radius:10px;color:#6b7280}
+.ia-cmd-painel-topo button:hover{background:#f3f1f7}
+.ia-cmd-selo{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:#f1edf7;padding:4px 10px;color:#50347b;font-size:11px;font-weight:800}
+.ia-cmd-estado{display:flex;align-items:center;gap:10px;padding:6px 2px;color:#4b5563;font-size:14px}
+.ia-cmd-resumo{color:var(--ad-ink);font-size:15px;font-weight:650;line-height:1.45}
+.ia-cmd-pergunta{border-radius:12px;background:#fff7e3;padding:10px 12px;color:#6b4e0e;font-size:13px}
+.ia-cmd-erro{border-radius:12px;background:#fff1f2;padding:10px 12px;color:#be123c;font-size:13px}
+.ia-cmd-ok{border-radius:12px;background:#ecfdf5;padding:10px 12px;color:#047857;font-size:13px;font-weight:600}
+.ia-cmd-vazio{color:#6b7280;font-size:13px}
+.ia-cmd-contagem{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#4b5563;font-size:12px;font-weight:700}
+.ia-cmd-contagem button{color:#5b3a8c;font-weight:700}
+.ia-cmd-lista{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;border:1px solid #eef0f4;border-radius:14px}
+.ia-cmd-lista li+li{border-top:1px solid #f1f2f6}
+.ia-cmd-lista label{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.ia-cmd-lista label:hover{background:#faf9fc}
+.ia-cmd-lista input{width:17px;height:17px;flex:0 0 auto;accent-color:#5b3a8c}
+.ia-cmd-lista img,.ia-cmd-sem-foto{width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:#f3f4f6;object-fit:contain}
+.ia-cmd-item-texto{min-width:0}
+.ia-cmd-item-texto strong{display:block;overflow:hidden;color:var(--ad-ink);font-size:13px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.ia-cmd-item-texto small{display:block;margin-top:2px;color:#8a93a3;font-size:11px}
+.ia-cmd-acoes{display:flex;justify-content:flex-end;gap:10px}
+.ia-cmd-cancelar{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:10px 16px;color:#374151;font-size:14px;font-weight:600}
+.ia-cmd-confirmar{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;border:1px solid;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700}
+.ia-cmd-exemplos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#8a93a3;font-size:11px;font-weight:700}
+.ia-cmd-exemplos button{border:1px solid #e5e1ec;border-radius:999px;background:#faf9fc;padding:5px 10px;color:#50347b;font-size:12px;font-weight:600}
+.ia-cmd-sugestoes{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid #e5e1ec;border-radius:14px;background:#fff;padding:8px;box-shadow:0 16px 34px rgba(30,24,50,.14);animation:ia-cmd-desce .14s ease-out}
+.ia-cmd-sugestoes span{padding:4px 8px 6px;color:#8a93a3;font-size:11px;font-weight:700}
+.ia-cmd-sugestoes button{border-radius:9px;padding:8px 10px;color:#3b2a5c;font-size:13px;font-weight:600;text-align:left}
+.ia-cmd-sugestoes button:hover{background:#f3f1f7}
+@media(max-width:1100px){.ia-cmd-atalho{display:none}}
+@media(max-width:860px){
+  .ia-cmd-desktop{display:none}
+  .ia-cmd-botao-mobile{display:grid;width:40px;height:40px;flex:0 0 40px;margin-left:auto;place-items:center;border:1px solid #e1dcea;border-radius:12px;background:#f6f2fb;color:#5b3a8c}
+  .ia-cmd-botao-mobile[aria-expanded="true"]{background:#5b3a8c;border-color:#5b3a8c;color:#fff}
+  .ia-cmd-linha-mobile{position:absolute;top:100%;left:0;right:0;display:block;border-bottom:1px solid rgba(31,41,55,.08);background:rgba(255,255,255,.98);padding:8px 14px 10px;box-shadow:0 10px 18px rgba(24,32,48,.06);animation:ia-cmd-desce .16s ease-out}
+  .ia-cmd-linha-mobile .ia-cmd-form{height:46px}
+  .ia-cmd-linha-mobile input{font-size:16px} /* 16px evita o zoom automático do iPhone */
+  .ia-cmd-painel{top:auto;bottom:0;left:0;width:100%;max-height:82vh;transform:none;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:ia-cmd-sobe .2s ease-out}
+  .ia-cmd-acoes{position:sticky;bottom:0}
+  .ia-cmd-acoes button{flex:1;justify-content:center;padding:12px 10px;font-size:14px}
+  .ia-cmd-acoes .ia-cmd-cancelar{flex:0 0 34%}
+}
+@keyframes ia-cmd-desce{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes ia-cmd-sobe{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}

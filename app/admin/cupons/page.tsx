@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { EVENTO_IA_ALTEROU } from "@/components/admin/ComandoIA";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -190,6 +191,13 @@ export default function ListaCuponsPage() {
     }
     await carregarPaginaNormal(paginaAtual);
   }
+
+  // Recarrega a lista quando um comando de IA (campo no topo) altera dados.
+  useEffect(() => {
+    const aoAlterar = () => void recarregar();
+    window.addEventListener(EVENTO_IA_ALTEROU, aoAlterar);
+    return () => window.removeEventListener(EVENTO_IA_ALTEROU, aoAlterar);
+  });
 
   useEffect(() => {
     if (!buscaAplicada) void carregarPaginaNormal(paginaAtual);
