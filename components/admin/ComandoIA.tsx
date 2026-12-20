@@ -48,6 +48,7 @@ export default function ComandoIA() {
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const [concluido, setConcluido] = useState("");
+  const [focado, setFocado] = useState(false);
   const campoDesktop = useRef<HTMLInputElement>(null);
   const campoMobile = useRef<HTMLInputElement>(null);
 
@@ -162,6 +163,8 @@ export default function ComandoIA() {
         ref={ref}
         value={comando}
         onChange={(e) => setComando(e.target.value)}
+        onFocus={() => setFocado(true)}
+        onBlur={() => setFocado(false)}
         placeholder="Peça à IA: arquivar ofertas de sexta para trás…"
         autoComplete="off"
         enterKeyHint="send"
@@ -174,6 +177,23 @@ export default function ComandoIA() {
         <kbd className="ia-cmd-atalho" aria-hidden="true">Ctrl K</kbd>
       )}
       <button type="submit" className="sr-only">Enviar comando</button>
+      {focado && !comando && !painelAberto && (
+        <div className="ia-cmd-sugestoes" role="listbox" aria-label="Exemplos de comando">
+          <span>Experimente:</span>
+          {EXEMPLOS.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              role="option"
+              aria-selected="false"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => void enviar(undefined, ex)}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+      )}
     </form>
   );
 

@@ -1215,6 +1215,10 @@ html.rota-entrando main > :not(header):not(nav):not(.fixed):not(:has(.fixed)) {
 .ia-cmd-confirmar{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;border:1px solid;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700}
 .ia-cmd-exemplos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#8a93a3;font-size:11px;font-weight:700}
 .ia-cmd-exemplos button{border:1px solid #e5e1ec;border-radius:999px;background:#faf9fc;padding:5px 10px;color:#50347b;font-size:12px;font-weight:600}
+.ia-cmd-sugestoes{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid #e5e1ec;border-radius:14px;background:#fff;padding:8px;box-shadow:0 16px 34px rgba(30,24,50,.14);animation:ia-cmd-desce .14s ease-out}
+.ia-cmd-sugestoes span{padding:4px 8px 6px;color:#8a93a3;font-size:11px;font-weight:700}
+.ia-cmd-sugestoes button{border-radius:9px;padding:8px 10px;color:#3b2a5c;font-size:13px;font-weight:600;text-align:left}
+.ia-cmd-sugestoes button:hover{background:#f3f1f7}
 @media(max-width:1100px){.ia-cmd-atalho{display:none}}
 @media(max-width:860px){
   .ia-cmd-desktop{display:none}
