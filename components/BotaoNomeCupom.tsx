@@ -51,7 +51,7 @@ export default function BotaoNomeCupom({
         className="cupom-codigo-botao"
         aria-label={`Copiar código do cupom ${nomeCupom}`}
       >
-        {copiado ? <Check aria-hidden="true" size={14} strokeWidth={2.4} /> : <Copy aria-hidden="true" size={14} strokeWidth={2} />}
+        {copiado ? <Check aria-hidden="true" size={14} strokeWidth={2.4} className="icone-pop" /> : <Copy aria-hidden="true" size={14} strokeWidth={2} />}
         {copiado ? "Copiado" : "Copiar"}
       </button>
     );

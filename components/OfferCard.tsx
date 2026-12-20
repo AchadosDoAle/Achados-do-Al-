@@ -43,7 +43,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
         }}
         className={`btn-icon-modern absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm backdrop-blur ${favorito ? "bg-gold text-on-gold" : "bg-bg/70 text-text ring-1 ring-line/10"}`}
       >
-        <Heart aria-hidden="true" size={15} strokeWidth={2} fill={favorito ? "currentColor" : "none"} />
+        <Heart aria-hidden="true" size={15} strokeWidth={2} fill={favorito ? "currentColor" : "none"} className={favorito ? "icone-pop" : undefined} />
       </button>
 
       <Link href={`/oferta/${oferta.slug}`} className="group flex min-h-0 flex-1 flex-col">

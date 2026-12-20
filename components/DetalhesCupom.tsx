@@ -63,12 +63,12 @@ export default function DetalhesCupom({
 
   const modal = aberto ? (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="modal-fundo fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={() => setAberto(false)}
       role="presentation"
     >
       <div
-        className="relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line/10 bg-card shadow-2xl"
+        className="modal-caixa relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line/10 bg-card shadow-2xl"
         onClick={(evento) => evento.stopPropagation()}
         role="dialog"
         aria-modal="true"

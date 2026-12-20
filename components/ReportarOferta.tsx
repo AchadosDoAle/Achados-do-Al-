@@ -59,7 +59,7 @@ export default function ReportarOferta({ ofertaId }: { ofertaId: string }) {
           </button>
         ))}
       </div>
-      {mensagem && <p className="mt-3 rounded-lg bg-bg-secondary px-3 py-2 text-xs leading-5 text-text-muted">{mensagem}</p>}
+      {mensagem && <p className="entrada-suave mt-3 rounded-lg bg-bg-secondary px-3 py-2 text-xs leading-5 text-text-muted">{mensagem}</p>}
     </section>
   );
 }

@@ -53,7 +53,7 @@ export default function BotaoCompartilharCupom({ cupom }: { cupom: Cupom }) {
       title={feedback || "Compartilhar"}
     >
       {feedback ? (
-        <Check aria-hidden="true" size={16} strokeWidth={2.2} className="text-trust" />
+        <Check aria-hidden="true" size={16} strokeWidth={2.2} className="icone-pop text-trust" />
       ) : (
         <Share2 aria-hidden="true" size={16} strokeWidth={1.9} />
       )}

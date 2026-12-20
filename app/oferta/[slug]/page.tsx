@@ -10,6 +10,7 @@ import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import Container from "@/components/Container";
 import ReportarOferta from "@/components/ReportarOferta";
+import AvisoIA from "@/components/AvisoIA";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
@@ -277,6 +278,7 @@ export default async function PaginaOferta({
             ) : null}
             {detalhesProduto ? <div className="mt-4 hidden md:block">{detalhesProduto}</div> : null}
             <div className="mt-4 hidden md:block">
+            <AvisoIA />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
 
             <a
@@ -469,6 +471,7 @@ export default async function PaginaOferta({
             </div>
 
             <div className="md:hidden">
+            <AvisoIA className="mt-5" />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
 
             <a
