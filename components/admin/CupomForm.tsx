@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Campo, classeInput } from "./Campo";
-import { LOJAS, LOJAS_AFILIADAS, LOJA_OUTROS } from "@/lib/mock-data";
+import { LOJAS, LOJAS_AFILIADAS, LOJAS_PARA_SELECAO, LOJA_OUTROS } from "@/lib/mock-data";
 import { Cupom, CupomFormValues, PALETA_CORES_LOJA } from "@/lib/types";
 import { salvarNovoCupom, atualizarCupom } from "@/lib/coupons-repo";
 import { criarClienteNavegador } from "@/lib/supabase/client";
@@ -258,7 +258,7 @@ export default function CupomForm({
                     );
                   }}
                 >
-                  {LOJAS.map((loja) => (
+                  {LOJAS_PARA_SELECAO.map((loja) => (
                     <option key={loja} value={loja}>
                       {loja}
                     </option>

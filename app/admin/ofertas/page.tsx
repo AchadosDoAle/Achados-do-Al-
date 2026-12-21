@@ -48,7 +48,7 @@ import { destaqueImperdivelAtivo, ofertaEstaExpirada } from "@/lib/oferta-status
 import { useBlackFridayAtiva } from "@/lib/black-friday";
 import { textoCorrespondeBusca } from "@/lib/admin-search";
 import { formatarDataPublicacao } from "@/lib/datas";
-import { CATEGORIAS_ADMIN, LOJAS_AFILIADAS } from "@/lib/mock-data";
+import { CATEGORIAS_ADMIN, LOJAS_AFILIADAS_ORDENADAS } from "@/lib/mock-data";
 import { precoPrincipalDaOferta, urlCurtaDaOferta } from "@/lib/oferta-share";
 import type { ResumoAvisosOferta } from "@/app/api/admin/ofertas/avisos/route";
 
@@ -443,7 +443,7 @@ export default function ListaOfertasPage() {
             <CampoFiltro label="Loja">
               <select value={filtros.loja ?? ""} onChange={(e) => mudarFiltro("loja", e.target.value)} className={classeSelectFiltro}>
                 <option value="">Todas as lojas</option>
-                {LOJAS_AFILIADAS.map((loja) => (
+                {LOJAS_AFILIADAS_ORDENADAS.map((loja) => (
                   <option key={loja} value={loja}>{loja}</option>
                 ))}
               </select>

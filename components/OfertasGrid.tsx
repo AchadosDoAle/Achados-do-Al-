@@ -8,6 +8,7 @@ import {
   CATEGORIA_OUTROS,
   LOJAS_AFILIADAS,
   normalizarNomeLoja,
+  ordenarLojas,
 } from "@/lib/mock-data";
 import CategoryChips from "./CategoryChips";
 import OfferCard from "./OfferCard";
@@ -37,15 +38,9 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
   const busca = normalizarBusca(params.get("busca") ?? "");
 
   const lojasComOfertas = useMemo(() => {
-    const lojasPersonalizadas = Array.from(
-      new Set(
-        ofertas
-          .map((oferta) => normalizarNomeLoja(oferta.loja))
-          .filter((loja) => !LOJAS_AFILIADAS.includes(loja))
-      )
-    ).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const lojasDasOfertas = ofertas.map((oferta) => normalizarNomeLoja(oferta.loja));
 
-    return ["Todas", ...LOJAS_AFILIADAS, ...lojasPersonalizadas];
+    return ["Todas", ...ordenarLojas([...LOJAS_AFILIADAS, ...lojasDasOfertas])];
   }, [ofertas]);
 
   const categoriasFiltro = useMemo(() => {

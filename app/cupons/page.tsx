@@ -9,7 +9,7 @@ import CupomCard from "@/components/CupomCard";
 import { criarClientePublico } from "@/lib/supabase/public";
 import { listarCuponsPublicosFiltrados, type FiltroPublicoCupom } from "@/lib/coupons-repo";
 import { obterCuponsPublicosParaBuscaCacheados, obterLojasCuponsPublicasCacheadas } from "@/lib/public-data-cache";
-import { normalizarNomeLoja } from "@/lib/mock-data";
+import { normalizarNomeLoja, ordenarLojas } from "@/lib/mock-data";
 import { cupomCorrespondeBuscaPublica } from "@/lib/busca-cupons";
 
 export const revalidate = 0;
@@ -104,7 +104,8 @@ export default async function CuponsPage({
     }
   }
   const cupons = busca ? encontrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA) : encontrados;
-  const lojas = await lojasDisponiveisPromise;
+  const lojasDisponiveis = await lojasDisponiveisPromise;
+  const lojas = ordenarLojas(loja ? [...lojasDisponiveis, loja] : lojasDisponiveis);
   const gerarLink = (novoFiltro: FiltroPublicoCupom, numeroPagina = 1) => {
     const params = new URLSearchParams();
     if (busca) params.set("busca", busca);
@@ -144,7 +145,6 @@ export default async function CuponsPage({
                 className="min-w-0 rounded-xl border border-line/10 bg-bg px-3 py-3 text-sm text-text outline-none focus:border-gold sm:max-w-[220px]"
               >
                 <option value="">Todas as lojas</option>
-                {loja && !lojas.includes(loja) && <option value={loja}>{loja}</option>}
                 {lojas.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
               </select>
               <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-on-gold">Buscar</button>
