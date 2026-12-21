@@ -1,6 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Cupom, CupomFormValues } from "./types";
-import { normalizarNomeLoja } from "./mock-data";
+import { normalizarNomeLoja, ordenarLojas } from "./mock-data";
 
 function linhaParaCupom(linha: any): Cupom {
   return {
@@ -264,7 +264,7 @@ export async function listarLojasCuponsAdmin(supabase: SupabaseClient): Promise<
     if ((data?.length ?? 0) < lote) break;
     inicio += lote;
   }
-  return [...lojas].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+  return ordenarLojas(lojas);
 }
 
 export async function excluirCupom(supabase: SupabaseClient, id: string) {
@@ -341,7 +341,7 @@ export async function listarLojasCuponsPublicas(supabase: SupabaseClient): Promi
     if ((data?.length ?? 0) < lote) break;
     inicio += lote;
   }
-  return [...lojas].sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+  return ordenarLojas(lojas);
 }
 
 /** Atualizações pontuais sem alterar outras propriedades do cupom. */

@@ -87,6 +87,24 @@ export const LOJAS_AFILIADAS = [
 export const LOJA_OUTROS = "Outros";
 export const LOJAS = [...LOJAS_AFILIADAS, LOJA_OUTROS];
 
+/**
+ * Ordem alfabética para menus com nomes de lojas (sem repetir; "Outros" no final).
+ * Todo menu suspenso de lojas deve passar por aqui. LOJAS_AFILIADAS mantém a
+ * ordem original porque a leitura automática de textos depende dela.
+ */
+export function ordenarLojas(lojas: Iterable<string>): string[] {
+  return Array.from(new Set(lojas)).sort((a, b) => {
+    if (a === LOJA_OUTROS) return b === LOJA_OUTROS ? 0 : 1;
+    if (b === LOJA_OUTROS) return -1;
+    return a.localeCompare(b, "pt-BR", { sensitivity: "base" });
+  });
+}
+
+/** Lojas parceiras em ordem alfabética, prontas para menus de filtro. */
+export const LOJAS_AFILIADAS_ORDENADAS = ordenarLojas(LOJAS_AFILIADAS);
+/** O mesmo, com "Outros" no final, para os formulários do painel. */
+export const LOJAS_PARA_SELECAO = ordenarLojas(LOJAS);
+
 // Mantém compatibilidade com registros antigos que já podem estar no Supabase.
 const ALIASES_LOJAS: Record<string, string> = {
   MercadoLivre: "Mercado Livre",

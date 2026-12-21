@@ -6,9 +6,9 @@ import { Campo, classeInput } from "./Campo";
 import {
   CATEGORIAS_ADMIN,
   CATEGORIA_OUTROS,
-  LOJAS,
   LOJAS_AFILIADAS,
   LOJA_OUTROS,
+  LOJAS_PARA_SELECAO,
 } from "@/lib/mock-data";
 import { Oferta, OfertaFormValues, STATUS_LABEL, StatusOferta } from "@/lib/types";
 import {
@@ -31,13 +31,6 @@ import { garantirTagAmazon } from "@/lib/amazon-affiliate";
 const STATUS_OPCOES_BASE: StatusOferta[] = ["rascunho", "agendada", "publicada", "expirada", "arquivada"];
 const CATEGORIAS_DISPONIVEIS = CATEGORIAS_ADMIN;
 const LOJA_PADRAO = "Mercado Livre";
-// Mantém as lojas em ordem alfabética e "Outros" no final; Mercado Livre segue como padrão.
-const LOJAS_PARA_SELECAO = [
-  ...LOJAS.filter((loja) => loja !== LOJA_OUTROS).sort((a, b) =>
-    a.localeCompare(b, "pt-BR", { sensitivity: "base" })
-  ),
-  LOJA_OUTROS,
-];
 
 function imagemTemUrlValida(url: string): boolean {
   try {
