@@ -220,6 +220,11 @@ export default function ListaCuponsPage() {
     return () => window.clearTimeout(temporizador);
   }, [aviso]);
 
+  // Ao abrir a lista (ex.: depois de publicar), começa sempre do topo.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, []);
+
   function mudarPagina(pagina: number) {
     setPaginaAtual(pagina);
     window.setTimeout(() => {
