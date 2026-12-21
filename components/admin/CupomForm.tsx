@@ -194,7 +194,9 @@ export default function CupomForm({
       } else {
         await salvarNovoCupom(supabase, valoresParaSalvar);
       }
-      router.push("/admin/cupons");
+      // Volta ao topo: sem isso o Next mantém a rolagem do formulário e a lista abre no meio.
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      router.push("/admin/cupons", { scroll: false });
       router.refresh();
     } catch (erro: any) {
       console.error(erro);

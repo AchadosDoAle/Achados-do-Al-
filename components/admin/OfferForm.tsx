@@ -495,7 +495,9 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       } else {
         await salvarNovaOferta(supabase, valoresParaSalvar);
       }
-      router.push("/admin/ofertas");
+      // Volta ao topo: sem isso o Next mantém a rolagem do formulário e a lista abre no meio.
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      router.push("/admin/ofertas", { scroll: false });
       router.refresh();
     } catch (erro) {
       console.error(erro);
