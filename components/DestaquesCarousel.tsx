@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import type { Oferta } from "@/lib/types";
+import { LIMITE_DESTAQUES_IMPERDIVEIS } from "@/lib/oferta-status";
 
 const INTERVALO_SLIDE = 7000;
 const DURACAO_TRANSICAO = 260;
-const MAXIMO_CARDS = 5;
+const MAXIMO_CARDS = LIMITE_DESTAQUES_IMPERDIVEIS;
 type Direcao = 1 | -1;
 type SlideSnapshot = { oferta: Oferta; posicao: number; eraDestaque: boolean };
 type TransicaoSlide = { origem: SlideSnapshot; destino: SlideSnapshot; direcao: Direcao };
@@ -36,6 +37,15 @@ function textoCronometro(restanteMs: number) {
   const minutos = Math.floor((segundos % 3600) / 60);
   const seg = segundos % 60;
   return `${String(horas).padStart(2, "0")}:${String(minutos).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+}
+
+// O título aparece inteiro: nomes longos ganham uma fonte um pouco menor
+// para caber no card sem cortar no meio da linha.
+function classeTamanhoTitulo(titulo: string) {
+  const tamanho = titulo.length;
+  if (tamanho > 150) return "text-[13px] leading-snug sm:text-sm";
+  if (tamanho > 100) return "text-sm leading-snug sm:text-base";
+  return "text-base leading-[1.4] sm:text-lg";
 }
 
 function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false}: {oferta: Oferta; posicao: number; eraDestaque: boolean; agora: number; saindo?: boolean}) {
@@ -83,7 +93,7 @@ function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false}: {ofert
                   <p className="line-clamp-2 self-center text-xs text-text-muted sm:text-sm">{eraDestaque ? "Atualizando as ofertas disponíveis..." : "Um dos achados mais recentes do site"}</p>
                 )}
                 <p className="flex min-w-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted"><Store aria-hidden="true" size={14} strokeWidth={1.75} className="shrink-0" /><span className="truncate">{oferta.loja}</span></p>
-                <h2 className="line-clamp-3 h-full min-w-0 overflow-hidden text-base font-semibold leading-[1.4] text-text sm:text-lg">{oferta.titulo}</h2>
+                <h2 className={`titulo-destaque h-full min-w-0 overflow-y-auto break-words font-semibold text-text ${classeTamanhoTitulo(oferta.titulo)}`}>{oferta.titulo}</h2>
 
                 <div className="flex h-full min-w-0 flex-wrap content-start items-baseline gap-x-3 gap-y-1 overflow-hidden pt-1">
                   {oferta.precoAntigo != null && (

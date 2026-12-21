@@ -1234,3 +1234,13 @@ html.rota-entrando main > :not(header):not(nav):not(.fixed):not(:has(.fixed)) {
 }
 @keyframes ia-cmd-desce{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes ia-cmd-sobe{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+
+/* Título do carrossel da Home: aparece inteiro; se um nome for longo demais
+   para o espaço, rola dentro do card sem barra aparente. */
+.titulo-destaque {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.titulo-destaque::-webkit-scrollbar {
+  display: none;
+}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { destaqueImperdivelAtivo, ofertaEstaExpirada } from "@/lib/oferta-status";
+import { LIMITE_DESTAQUES_IMPERDIVEIS, destaqueImperdivelAtivo, ofertaEstaExpirada } from "@/lib/oferta-status";
 import { NOME_MARCA, NOMES_ALTERNATIVOS, SAME_AS, URL_SITE } from "@/lib/seo-brand";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -39,8 +39,8 @@ export default async function HomePage({
   const ofertasAtivas = ofertas.filter(
     (oferta) => oferta.status === "publicada" && !ofertaEstaExpirada(oferta)
   );
-  const destaques = ofertasAtivas.filter(destaqueImperdivelAtivo).slice(0, 5);
-  const recentes = ofertasAtivas.slice(0, 5);
+  const destaques = ofertasAtivas.filter(destaqueImperdivelAtivo).slice(0, LIMITE_DESTAQUES_IMPERDIVEIS);
+  const recentes = ofertasAtivas.slice(0, LIMITE_DESTAQUES_IMPERDIVEIS);
   // Data no fuso de Brasília, para contar o que entrou "hoje" no site.
   const diaBrasilia = (data: string | number) =>
     new Date(data).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
