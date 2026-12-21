@@ -114,7 +114,7 @@ function ofertaParaLinha(valores: Partial<OfertaFormValues>) {
   };
 }
 
-function gerarSlug(titulo: string) {
+export function gerarSlug(titulo: string) {
   return (
     titulo
       .toLowerCase()
@@ -323,11 +323,12 @@ export async function buscarOfertaPorSlug(
 
 export async function salvarNovaOferta(
   supabase: SupabaseClient,
-  valores: OfertaFormValues
+  valores: OfertaFormValues,
+  slug = gerarSlug(valores.titulo)
 ): Promise<Oferta> {
   const linha = {
     ...ofertaParaLinha(valores),
-    slug: gerarSlug(valores.titulo),
+    slug,
   };
   const { data, error } = await supabase
     .from("offers")
@@ -337,6 +338,16 @@ export async function salvarNovaOferta(
   if (error) throw error;
   invalidarCacheOfertasResumo();
   return linhaParaOferta(data);
+}
+
+/** Usado nas novas tentativas do painel: acha a oferta que uma tentativa anterior já gravou. */
+export async function buscarOfertaPorSlugAdmin(
+  supabase: SupabaseClient,
+  slug: string
+): Promise<Oferta | null> {
+  const { data, error } = await supabase.from("offers").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw error;
+  return data ? linhaParaOferta(data) : null;
 }
 
 export async function atualizarOferta(

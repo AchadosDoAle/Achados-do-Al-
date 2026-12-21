@@ -15,7 +15,10 @@ import {
   salvarNovaOferta,
   atualizarOferta,
   reativarOfertaReportada,
+  gerarSlug,
+  buscarOfertaPorSlugAdmin,
 } from "@/lib/offers-repo";
+import { salvarComTentativas, mensagemErroSalvar } from "@/lib/salvar-com-tentativas";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { linkParecePertencerALoja } from "@/lib/validar-link";
 import { interpretarTextoOferta } from "@/lib/parse-oferta-texto";
@@ -474,8 +477,11 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
           .eq("destaque_imperdivel", true)
           .gt("destaque_ate", new Date().toISOString());
         if (ofertaExistente?.id) consulta = consulta.neq("id", ofertaExistente.id);
-        const { count, error } = await consulta;
-        if (error) throw error;
+        const { count } = await salvarComTentativas(supabase, async () => {
+          const { count, error } = await consulta;
+          if (error) throw error;
+          return { count };
+        });
         setOutrosDestaquesAtivos(count ?? 0);
         if ((count ?? 0) >= LIMITE_DESTAQUES_IMPERDIVEIS) {
           setErros((atual) => ({
@@ -487,13 +493,20 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
         }
       }
       const valoresParaSalvar = normalizarTextosOferta({ ...valores, linkProduto: garantirTagAmazon(valores.linkProduto), status: statusDestino, agendadoPara: statusDestino === "agendada" ? valores.agendadoPara : "" });
+      // Falhas passageiras (login vencido, rede, banco ocupado pelo agente) são
+      // repetidas sozinhas; o slug fixo evita criar a mesma oferta duas vezes.
       if (ofertaExistente) {
-        await atualizarOferta(supabase, ofertaExistente.id, valoresParaSalvar);
+        await salvarComTentativas(supabase, () => atualizarOferta(supabase, ofertaExistente.id, valoresParaSalvar));
         if (ofertaExistente.status === "expirada" && valoresParaSalvar.status === "publicada") {
-          await reativarOfertaReportada(supabase, ofertaExistente.id);
+          await salvarComTentativas(supabase, () => reativarOfertaReportada(supabase, ofertaExistente.id));
         }
       } else {
-        await salvarNovaOferta(supabase, valoresParaSalvar);
+        const slug = gerarSlug(valoresParaSalvar.titulo);
+        await salvarComTentativas(
+          supabase,
+          () => salvarNovaOferta(supabase, valoresParaSalvar, slug),
+          () => buscarOfertaPorSlugAdmin(supabase, slug)
+        );
       }
       // Volta ao topo: sem isso o Next mantém a rolagem do formulário e a lista abre no meio.
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
@@ -501,10 +514,10 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       router.refresh();
     } catch (erro) {
       console.error(erro);
-      const mensagem = erro instanceof Error ? erro.message : "";
+      const mensagem = String((erro as { message?: unknown } | null)?.message ?? "");
       setErroSalvar(/limite de \d+ ofertas imperd|destaques vigentes/i.test(mensagem)
         ? `O limite de ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas imperdíveis foi atingido. Desmarque um destaque vigente para liberar espaço.`
-        : "Não foi possível salvar a oferta. Confira sua conexão e tente de novo.");
+        : mensagemErroSalvar(erro));
     } finally {
       setSalvando(false);
     }
