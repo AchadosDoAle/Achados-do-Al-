@@ -13,6 +13,7 @@ import ReportarOferta from "@/components/ReportarOferta";
 import AvisoIA from "@/components/AvisoIA";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
+import { obterBlackFridayAtiva } from "@/lib/black-friday-servidor";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
 import { formatarDataPublicacao } from "@/lib/datas";
 import {
@@ -90,6 +91,7 @@ export default async function PaginaOferta({
 }) {
   const oferta = await buscar(params.slug);
   if (!oferta || !["publicada", "expirada"].includes(oferta.status)) notFound();
+  const blackFridayAtiva = await obterBlackFridayAtiva();
 
   const expirada = ofertaEstaExpirada(oferta);
   const bebidaAlcoolica = ofertaEhBebidaAlcoolica(oferta);
@@ -239,7 +241,7 @@ export default async function PaginaOferta({
                   -{desconto}%
                 </span>
               ) : null}
-              {!expirada && oferta.ofertaBlack ? (
+              {!expirada && blackFridayAtiva && oferta.ofertaBlack ? (
                 <span
                   className={`absolute left-0 z-10 bg-black py-1.5 pl-4 pr-6 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#f6c843] shadow-lg ${desconto ? "top-14" : "top-3"}`}
                   style={{ clipPath: "polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%)" }}

@@ -20,7 +20,8 @@ import { criarClienteNavegador } from "@/lib/supabase/client";
 import { linkParecePertencerALoja } from "@/lib/validar-link";
 import { interpretarTextoOferta } from "@/lib/parse-oferta-texto";
 import PreviaWhatsApp from "./PreviaWhatsApp";
-import { ofertaEstaExpirada } from "@/lib/oferta-status";
+import { LIMITE_DESTAQUES_IMPERDIVEIS, ofertaEstaExpirada } from "@/lib/oferta-status";
+import { useBlackFridayAtiva } from "@/lib/black-friday";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { garantirTagAmazon } from "@/lib/amazon-affiliate";
 
@@ -135,6 +136,8 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       ? iniciais
       : { ...iniciais, bebidaAlcoolica: false };
   });
+  // A opção "Oferta Black Friday" só aparece quando a Black Friday está ligada no painel.
+  const blackFridayAtiva = useBlackFridayAtiva();
   // Conta os outros destaques com prazo vigente para orientar o administrador.
   const [outrosDestaquesAtivos, setOutrosDestaquesAtivos] = useState<number | null>(null);
   useEffect(() => {
@@ -295,8 +298,8 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
   }
 
   function atualizarDestaqueImperdivel(ativo: boolean) {
-    if (ativo && outrosDestaquesAtivos !== null && outrosDestaquesAtivos >= 5) {
-      setErros((atual) => ({ ...atual, destaqueAte: "O limite de 5 ofertas em destaque já foi atingido." }));
+    if (ativo && outrosDestaquesAtivos !== null && outrosDestaquesAtivos >= LIMITE_DESTAQUES_IMPERDIVEIS) {
+      setErros((atual) => ({ ...atual, destaqueAte: `O limite de ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas em destaque já foi atingido.` }));
       return;
     }
     setValores((atual) => ({
@@ -434,8 +437,8 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       novosErros.imagemPrincipal = "Cole o link completo da imagem (http:// ou https://).";
     }
     if (valores.destaqueImperdivel) {
-      if (outrosDestaquesAtivos !== null && outrosDestaquesAtivos >= 5) {
-        novosErros.destaqueAte = "O carrossel já tem 5 ofertas em destaque. Desmarque uma antes de adicionar outra.";
+      if (outrosDestaquesAtivos !== null && outrosDestaquesAtivos >= LIMITE_DESTAQUES_IMPERDIVEIS) {
+        novosErros.destaqueAte = `O carrossel já tem ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas em destaque. Desmarque uma antes de adicionar outra.`;
       }
       if (!valores.destaqueAte) {
         novosErros.destaqueAte = "Informe até quando a promoção ficará em destaque.";
@@ -474,12 +477,12 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
         const { count, error } = await consulta;
         if (error) throw error;
         setOutrosDestaquesAtivos(count ?? 0);
-        if ((count ?? 0) >= 5) {
+        if ((count ?? 0) >= LIMITE_DESTAQUES_IMPERDIVEIS) {
           setErros((atual) => ({
             ...atual,
-            destaqueAte: "Já existem 5 destaques vigentes. Desmarque um no painel antes de continuar.",
+            destaqueAte: `Já existem ${LIMITE_DESTAQUES_IMPERDIVEIS} destaques vigentes. Desmarque um no painel antes de continuar.`,
           }));
-          setErroSalvar("Limite de 5 ofertas imperdíveis atingido.");
+          setErroSalvar(`Limite de ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas imperdíveis atingido.`);
           return;
         }
       }
@@ -497,8 +500,8 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
     } catch (erro) {
       console.error(erro);
       const mensagem = erro instanceof Error ? erro.message : "";
-      setErroSalvar(/limite de 5|cinco destaques|5 destaques/i.test(mensagem)
-        ? "O limite de 5 ofertas imperdíveis foi atingido. Desmarque um destaque vigente para liberar espaço."
+      setErroSalvar(/limite de \d+ ofertas imperd|destaques vigentes/i.test(mensagem)
+        ? `O limite de ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas imperdíveis foi atingido. Desmarque um destaque vigente para liberar espaço.`
         : "Não foi possível salvar a oferta. Confira sua conexão e tente de novo.");
     } finally {
       setSalvando(false);
@@ -1122,6 +1125,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
               </Campo>
             </div>
 
+            {blackFridayAtiva && (
             <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-zinc-600 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-800 px-4 py-3 text-white shadow-sm transition hover:border-zinc-400">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white">Oferta Black Friday</p>
@@ -1140,6 +1144,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
                 <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5" />
               </span>
             </label>
+            )}
 
             <div className="rounded-2xl border border-gold/25 bg-[#fff9ea] p-4">
               <label className="flex cursor-pointer items-center justify-between gap-4">
@@ -1148,10 +1153,10 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
                   <p className="mt-1 text-xs font-semibold text-[#9a6811]" aria-live="polite">
                     {outrosDestaquesAtivos === null
                       ? "Verificando vagas no carrossel..."
-                      : `${Math.min(5, outrosDestaquesAtivos + (valores.destaqueImperdivel ? 1 : 0))}/5 destaques ocupados`}
+                      : `${Math.min(LIMITE_DESTAQUES_IMPERDIVEIS, outrosDestaquesAtivos + (valores.destaqueImperdivel ? 1 : 0))}/${LIMITE_DESTAQUES_IMPERDIVEIS} destaques ocupados`}
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-ink/55">
-                    Adiciona este produto ao carrossel da Home por até 24 horas. Até 5 ofertas podem ficar em destaque ao mesmo tempo.
+                    Adiciona este produto ao carrossel da Home por até 24 horas. Até {LIMITE_DESTAQUES_IMPERDIVEIS} ofertas podem ficar em destaque ao mesmo tempo.
                   </p>
                 </div>
                 <span className="relative inline-flex h-7 w-12 shrink-0 items-center">

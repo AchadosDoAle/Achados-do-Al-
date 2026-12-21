@@ -45,6 +45,7 @@ import {
   formatarReal,
 } from "@/components/admin/ListaAdminUI";
 import { destaqueImperdivelAtivo, ofertaEstaExpirada } from "@/lib/oferta-status";
+import { useBlackFridayAtiva } from "@/lib/black-friday";
 import { textoCorrespondeBusca } from "@/lib/admin-search";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { CATEGORIAS_ADMIN, LOJAS_AFILIADAS } from "@/lib/mock-data";
@@ -133,6 +134,7 @@ function contarFiltros(filtros: FiltrosOfertasAdmin) {
 export default function ListaOfertasPage() {
   const supabase = criarClienteNavegador();
   const [ofertas, setOfertas] = useState<Oferta[]>([]);
+  const blackFridayAtiva = useBlackFridayAtiva();
   const [resultadosBusca, setResultadosBusca] = useState<Oferta[] | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [acaoEmAndamento, setAcaoEmAndamento] = useState<string | null>(null);
@@ -502,7 +504,7 @@ export default function ListaOfertasPage() {
               return (
                 <li
                   key={oferta.id}
-                  className={`flex flex-col overflow-hidden rounded-[22px] border bg-white shadow-sm transition ${executando ? "opacity-60" : ""} ${oferta.ofertaBlack ? "border-zinc-800 ring-1 ring-zinc-800" : "border-slate-200"}`}
+                  className={`flex flex-col overflow-hidden rounded-[22px] border bg-white shadow-sm transition ${executando ? "opacity-60" : ""} ${blackFridayAtiva && oferta.ofertaBlack ? "border-zinc-800 ring-1 ring-zinc-800" : "border-slate-200"}`}
                 >
                   <div className="flex gap-4 p-4 sm:p-5">
                     <ImagemOuIcone src={oferta.imagemPrincipal} alt="" Icone={Package} />
@@ -535,14 +537,14 @@ export default function ListaOfertasPage() {
                           <span className="text-sm text-ink/45 line-through">{formatarReal(oferta.precoAntigo)}</span>
                         ) : null}
                       </p>
-                      {(oferta.ofertaBlack || destaqueImperdivelAtivo(oferta) || oferta.cupom) && (
+                      {((blackFridayAtiva && oferta.ofertaBlack) || destaqueImperdivelAtivo(oferta) || oferta.cupom) && (
                         <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                           {destaqueImperdivelAtivo(oferta) && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-800 ring-1 ring-amber-200">
                               <Flame aria-hidden="true" size={12} /> Imperdível
                             </span>
                           )}
-                          {oferta.ofertaBlack && (
+                          {blackFridayAtiva && oferta.ofertaBlack && (
                             <span className="rounded-full bg-zinc-900 px-2 py-0.5 text-[#f3c45c]">Oferta Black</span>
                           )}
                           {oferta.cupom && (

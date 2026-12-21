@@ -7,6 +7,7 @@ import { Oferta } from "@/lib/types";
 import { ehFavorito, alternarFavorito } from "@/lib/favoritos";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
+import { useBlackFridayAtiva } from "@/lib/black-friday";
 
 function formatarPreco(valor: number) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -16,6 +17,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
   const [favorito, setFavorito] = useState(false);
   const expirada = ofertaEstaExpirada(oferta);
   const bebidaAlcoolica = ofertaEhBebidaAlcoolica(oferta);
+  const blackFridayAtiva = useBlackFridayAtiva();
 
   useEffect(() => {
     setFavorito(ehFavorito(oferta.id));
@@ -67,7 +69,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
               -{desconto}%
             </span>
           ) : null}
-          {!expirada && oferta.ofertaBlack ? (
+          {!expirada && blackFridayAtiva && oferta.ofertaBlack ? (
             <span
               className={`absolute left-0 z-10 bg-black py-1 pl-3 pr-4 text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#f6c843] shadow-md ${desconto ? "top-12" : "top-2"}`}
               style={{ clipPath: "polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%)" }}
@@ -78,7 +80,8 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-3.5">
-          <span className="line-clamp-2 min-h-[2.35rem] break-words text-[13px] font-medium leading-snug text-text sm:min-h-[2.6rem] sm:text-[13.5px]">{oferta.titulo}</span>
+          {/* Título inteiro, sem corte: o card cresce conforme o tamanho do nome. */}
+          <span className="block break-words text-[13px] font-medium leading-snug text-text sm:text-[13.5px]">{oferta.titulo}</span>
 
           <div className="min-h-[5rem] pt-1">
             {oferta.precoAntigo && (

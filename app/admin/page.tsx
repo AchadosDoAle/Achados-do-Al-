@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { criarClienteNavegador } from "@/lib/supabase/client";
+import ChaveBlackFriday from "@/components/admin/ChaveBlackFriday";
 
 type MetricKey = "ofertasAtivas" | "cuponsAtivos" | "ofertasVencidas" | "cuponsVencidos" | "rascunhos" | "cuponsArquivados";
 type Metrics = Record<MetricKey, number>;
@@ -97,6 +98,8 @@ export default function AdminHomePage() {
           ))}
         </div>
       </section>
+
+      <ChaveBlackFriday />
 
       <section aria-labelledby="admin-shortcuts-title">
         <div className="admin-section-heading"><div><p className="admin-eyebrow">Navegação rápida</p><h2 id="admin-shortcuts-title">O que você deseja fazer?</h2></div></div>

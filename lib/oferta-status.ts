@@ -31,6 +31,10 @@ function dataHoraBrasiliaParaTimestamp(valor?: string) {
   return new Date(`${valor}${complementoSegundos}-03:00`).getTime();
 }
 
+// Quantidade máxima de ofertas imperdíveis ao mesmo tempo (carrossel da Home).
+// O banco tem a mesma regra: supabase/migrations/20261221_dez_destaques_e_black_friday.sql
+export const LIMITE_DESTAQUES_IMPERDIVEIS = 10;
+
 export function destaqueImperdivelAtivo(
   oferta: Pick<Oferta, "destaqueImperdivel" | "destaqueAte">
 ) {
