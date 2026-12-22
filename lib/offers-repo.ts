@@ -1,7 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Oferta, OfertaFormValues } from "./types";
 import { normalizarNomeLoja } from "./mock-data";
-import { LIMITE_DESTAQUES_IMPERDIVEIS, dataPromocaoJaPassou, hojeEmBrasilia } from "./oferta-status";
+import { dataPromocaoJaPassou, hojeEmBrasilia } from "./oferta-status";
 
 // O banco usa snake_case (como no modelo que você pediu); o app usa
 // camelCase. Estas duas funções fazem a conversão nos dois sentidos.
@@ -284,31 +284,31 @@ export async function listarOfertasResumo(supabase: SupabaseClient): Promise<Ofe
   if (ofertasResumoEmAndamento) return ofertasResumoEmAndamento;
 
   ofertasResumoEmAndamento = (async () => {
-    // As imperdíveis vêm numa consulta própria: uma oferta antiga marcada hoje
-    // pode estar fora das 500 mais recentes e sumiria do carrossel da Home.
-    const [recentes, imperdiveis] = await Promise.all([
-      supabase
+    // Busca em lotes até o fim: um limite fixo aqui esconde do site as ofertas
+    // mais antigas que continuam valendo.
+    const TAMANHO_LOTE = 500;
+    // O Map descarta repetidas, caso uma publicação entre um lote e outro desloque a lista.
+    const linhas = new Map<string, any>();
+    let inicio = 0;
+
+    while (true) {
+      const { data, error } = await supabase
         .from("offers")
         .select(CAMPOS_CARD)
         .in("status", ["publicada", "expirada"])
         .order("publicado_em", { ascending: false, nullsFirst: false })
         .order("criado_em", { ascending: false })
-        .limit(500),
-      supabase
-        .from("offers")
-        .select(CAMPOS_CARD)
-        .eq("status", "publicada")
-        .eq("destaque_imperdivel", true)
-        .gt("destaque_ate", new Date().toISOString())
-        .or(`validade_promocao.is.null,validade_promocao.gte.${hojeEmBrasilia()}`)
-        .limit(LIMITE_DESTAQUES_IMPERDIVEIS),
-    ]);
-    if (recentes.error) throw recentes.error;
-    if (imperdiveis.error) throw imperdiveis.error;
-    const linhas: any[] = recentes.data ?? [];
-    const idsRecentes = new Set(linhas.map((linha) => linha.id));
-    const antigas = (imperdiveis.data ?? []).filter((linha: any) => !idsRecentes.has(linha.id));
-    const valor = [...linhas, ...antigas].map(linhaParaOferta);
+        .order("id", { ascending: false })
+        .range(inicio, inicio + TAMANHO_LOTE - 1);
+      if (error) throw error;
+
+      const lote: any[] = data ?? [];
+      for (const linha of lote) linhas.set(linha.id, linha);
+      if (lote.length < TAMANHO_LOTE) break;
+      inicio += TAMANHO_LOTE;
+    }
+
+    const valor = Array.from(linhas.values()).map(linhaParaOferta);
     ofertasResumoCache = { valor, expiraEm: Date.now() + 5_000 };
     return valor;
   })();
