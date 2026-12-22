@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
   if (total >= 3 && oferta.status === "publicada") {
     await supabase
       .from("offers")
-      .update({ status: "expirada", atualizado_em: new Date().toISOString() })
+      .update({ status: "expirada", destaque_imperdivel: false, destaque_ate: null, atualizado_em: new Date().toISOString() })
       .eq("id", offerId)
       .eq("status", "publicada");
     desativada = true;

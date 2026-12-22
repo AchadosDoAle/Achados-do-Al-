@@ -17,13 +17,14 @@ import {
   reativarOfertaReportada,
   gerarSlug,
   buscarOfertaPorSlugAdmin,
+  contarDestaquesOcupados,
 } from "@/lib/offers-repo";
 import { salvarComTentativas, mensagemErroSalvar } from "@/lib/salvar-com-tentativas";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { linkParecePertencerALoja } from "@/lib/validar-link";
 import { interpretarTextoOferta } from "@/lib/parse-oferta-texto";
 import PreviaWhatsApp from "./PreviaWhatsApp";
-import { LIMITE_DESTAQUES_IMPERDIVEIS, ofertaEstaExpirada } from "@/lib/oferta-status";
+import { LIMITE_DESTAQUES_IMPERDIVEIS, dataPromocaoJaPassou, destaqueImperdivelAtivo, ofertaEstaExpirada } from "@/lib/oferta-status";
 import { useBlackFridayAtiva } from "@/lib/black-friday";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { garantirTagAmazon } from "@/lib/amazon-affiliate";
@@ -126,7 +127,12 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
   const router = useRouter();
   const supabase = criarClienteNavegador();
   const [valores, setValores] = useState<OfertaFormValues>(() => {
-    const iniciais = ofertaExistente ?? VALORES_INICIAIS;
+    let iniciais: OfertaFormValues = ofertaExistente ?? VALORES_INICIAIS;
+    // Destaque já encerrado abre desmarcado: não ocupa vaga nem trava o salvamento.
+    if (ofertaExistente?.destaqueImperdivel &&
+        (!destaqueImperdivelAtivo(ofertaExistente) || ofertaEstaExpirada(ofertaExistente))) {
+      iniciais = { ...iniciais, destaqueImperdivel: false, destaqueAte: "" };
+    }
     // Oferta fora da categoria "Bebidas" nunca mantém o aviso 18+.
     return ofertaExistente?.categoria === "Bebidas"
       ? iniciais
@@ -139,13 +145,12 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
   useEffect(() => {
     let montado = true;
     async function consultarDestaques() {
-      let consulta = supabase.from("offers")
-        .select("id", { count: "exact", head: true })
-        .eq("destaque_imperdivel", true)
-        .gt("destaque_ate", new Date().toISOString());
-      if (ofertaExistente?.id) consulta = consulta.neq("id", ofertaExistente.id);
-      const { count, error } = await consulta;
-      if (montado && !error) setOutrosDestaquesAtivos(count ?? 0);
+      try {
+        const ocupados = await contarDestaquesOcupados(supabase, ofertaExistente?.id);
+        if (montado) setOutrosDestaquesAtivos(ocupados);
+      } catch (erro) {
+        console.error(erro);
+      }
     }
     void consultarDestaques();
     return () => { montado = false; };
@@ -436,7 +441,9 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       if (outrosDestaquesAtivos !== null && outrosDestaquesAtivos >= LIMITE_DESTAQUES_IMPERDIVEIS) {
         novosErros.destaqueAte = `O carrossel já tem ${LIMITE_DESTAQUES_IMPERDIVEIS} ofertas em destaque. Desmarque uma antes de adicionar outra.`;
       }
-      if (!valores.destaqueAte) {
+      if (dataPromocaoJaPassou(valores.validadePromocao)) {
+        novosErros.destaqueAte = "A validade da promoção já passou. Atualize a validade para colocar a oferta em destaque.";
+      } else if (!valores.destaqueAte) {
         novosErros.destaqueAte = "Informe até quando a promoção ficará em destaque.";
       } else {
         const validade = new Date(`${valores.destaqueAte}:00-03:00`).getTime();
@@ -465,18 +472,9 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
     setErroSalvar("");
     try {
       if (valores.destaqueImperdivel) {
-        let consulta = supabase.from("offers")
-          .select("id", { count: "exact", head: true })
-          .eq("destaque_imperdivel", true)
-          .gt("destaque_ate", new Date().toISOString());
-        if (ofertaExistente?.id) consulta = consulta.neq("id", ofertaExistente.id);
-        const { count } = await salvarComTentativas(supabase, async () => {
-          const { count, error } = await consulta;
-          if (error) throw error;
-          return { count };
-        });
-        setOutrosDestaquesAtivos(count ?? 0);
-        if ((count ?? 0) >= LIMITE_DESTAQUES_IMPERDIVEIS) {
+        const ocupados = await salvarComTentativas(supabase, () => contarDestaquesOcupados(supabase, ofertaExistente?.id));
+        setOutrosDestaquesAtivos(ocupados);
+        if (ocupados >= LIMITE_DESTAQUES_IMPERDIVEIS) {
           setErros((atual) => ({
             ...atual,
             destaqueAte: `Já existem ${LIMITE_DESTAQUES_IMPERDIVEIS} destaques vigentes. Desmarque um no painel antes de continuar.`,
