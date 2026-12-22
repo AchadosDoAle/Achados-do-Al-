@@ -5,8 +5,11 @@ import type { Oferta } from "@/lib/types";
 import OfferCard from "@/components/OfferCard";
 import { textoCorrespondeBusca } from "@/lib/admin-search";
 
+const ITENS_POR_VEZ = 50;
+
 export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] }) {
   const [pesquisa, setPesquisa] = useState("");
+  const [visiveis, setVisiveis] = useState(ITENS_POR_VEZ);
   const filtradas = useMemo(() => ofertas.filter((oferta) =>
     textoCorrespondeBusca(pesquisa, [
       oferta.titulo, oferta.loja, oferta.categoria, oferta.marca, oferta.modelo,
@@ -25,7 +28,10 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
             id="busca-encerradas"
             type="search"
             value={pesquisa}
-            onChange={(evento) => setPesquisa(evento.target.value)}
+            onChange={(evento) => {
+              setPesquisa(evento.target.value);
+              setVisiveis(ITENS_POR_VEZ);
+            }}
             placeholder="Buscar produto, loja, marca, cupom..."
             className="min-w-0 flex-1 rounded-xl border border-line/15 bg-bg px-4 py-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-gold focus:ring-2 focus:ring-gold/20"
           />
@@ -51,11 +57,21 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
           <button type="button" onClick={() => setPesquisa("")} className="mt-3 text-sm font-semibold text-gold hover:underline">Limpar pesquisa</button>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {filtradas.map((oferta, indice) => (
-            <OfferCard key={oferta.id} oferta={oferta} atraso={indice} />
-          ))}
-        </div>
+        <>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {filtradas.slice(0, visiveis).map((oferta, indice) => (
+              <OfferCard key={oferta.id} oferta={oferta} atraso={indice % ITENS_POR_VEZ} />
+            ))}
+          </div>
+          {filtradas.length > visiveis && (
+            <div className="mt-6 flex justify-center">
+              <button type="button" onClick={() => setVisiveis((total) => total + ITENS_POR_VEZ)}
+                className="chip rounded-full px-5 py-2 text-sm font-medium">
+                Mostrar mais
+              </button>
+            </div>
+          )}
+        </>
       )}
     </>
   );
