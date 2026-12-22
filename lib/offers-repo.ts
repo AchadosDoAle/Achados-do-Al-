@@ -1,7 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Oferta, OfertaFormValues } from "./types";
 import { normalizarNomeLoja } from "./mock-data";
-import { dataPromocaoJaPassou } from "./oferta-status";
+import { LIMITE_DESTAQUES_IMPERDIVEIS, dataPromocaoJaPassou, hojeEmBrasilia } from "./oferta-status";
 
 // O banco usa snake_case (como no modelo que você pediu); o app usa
 // camelCase. Estas duas funções fazem a conversão nos dois sentidos.
@@ -123,6 +123,22 @@ export function gerarSlug(titulo: string) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "") + "-" + Math.random().toString(36).slice(2, 7)
   );
+}
+
+/** Quantas vagas de oferta imperdível estão ocupadas. Expiradas, arquivadas e com a
+ * validade vencida já saíram da Home, então não contam. O gatilho do banco usa a mesma regra. */
+export async function contarDestaquesOcupados(supabase: SupabaseClient, ignorarId?: string): Promise<number> {
+  let consulta = supabase
+    .from("offers")
+    .select("id", { count: "exact", head: true })
+    .eq("destaque_imperdivel", true)
+    .gt("destaque_ate", new Date().toISOString())
+    .not("status", "in", "(expirada,arquivada)")
+    .or(`validade_promocao.is.null,validade_promocao.gte.${hojeEmBrasilia()}`);
+  if (ignorarId) consulta = consulta.neq("id", ignorarId);
+  const { count, error } = await consulta;
+  if (error) throw error;
+  return count ?? 0;
 }
 
 const CAMPOS_ADMIN_LISTA = [
@@ -268,15 +284,31 @@ export async function listarOfertasResumo(supabase: SupabaseClient): Promise<Ofe
   if (ofertasResumoEmAndamento) return ofertasResumoEmAndamento;
 
   ofertasResumoEmAndamento = (async () => {
-    const { data, error } = await supabase
-      .from("offers")
-      .select(CAMPOS_CARD)
-      .in("status", ["publicada", "expirada"])
-      .order("publicado_em", { ascending: false, nullsFirst: false })
-      .order("criado_em", { ascending: false })
-      .limit(500);
-    if (error) throw error;
-    const valor = (data ?? []).map(linhaParaOferta);
+    // As imperdíveis vêm numa consulta própria: uma oferta antiga marcada hoje
+    // pode estar fora das 500 mais recentes e sumiria do carrossel da Home.
+    const [recentes, imperdiveis] = await Promise.all([
+      supabase
+        .from("offers")
+        .select(CAMPOS_CARD)
+        .in("status", ["publicada", "expirada"])
+        .order("publicado_em", { ascending: false, nullsFirst: false })
+        .order("criado_em", { ascending: false })
+        .limit(500),
+      supabase
+        .from("offers")
+        .select(CAMPOS_CARD)
+        .eq("status", "publicada")
+        .eq("destaque_imperdivel", true)
+        .gt("destaque_ate", new Date().toISOString())
+        .or(`validade_promocao.is.null,validade_promocao.gte.${hojeEmBrasilia()}`)
+        .limit(LIMITE_DESTAQUES_IMPERDIVEIS),
+    ]);
+    if (recentes.error) throw recentes.error;
+    if (imperdiveis.error) throw imperdiveis.error;
+    const linhas: any[] = recentes.data ?? [];
+    const idsRecentes = new Set(linhas.map((linha) => linha.id));
+    const antigas = (imperdiveis.data ?? []).filter((linha: any) => !idsRecentes.has(linha.id));
+    const valor = [...linhas, ...antigas].map(linhaParaOferta);
     ofertasResumoCache = { valor, expiraEm: Date.now() + 5_000 };
     return valor;
   })();
@@ -453,6 +485,9 @@ export async function publicarOfertaAgora(
   // data que já passou. Validades futuras continuam intactas.
   if (dataPromocaoJaPassou(oferta.validadePromocao)) {
     atualizacoes.validade_promocao = null;
+    // A vaga de imperdível foi liberada quando a validade venceu; não volta sozinha.
+    atualizacoes.destaque_imperdivel = false;
+    atualizacoes.destaque_ate = null;
   }
 
   const { data, error } = await supabase

@@ -1,6 +1,6 @@
 import { Oferta } from "./types";
 
-function hojeEmBrasilia() {
+export function hojeEmBrasilia() {
   const partes = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
@@ -32,7 +32,7 @@ function dataHoraBrasiliaParaTimestamp(valor?: string) {
 }
 
 // Quantidade máxima de ofertas imperdíveis ao mesmo tempo (carrossel da Home).
-// O banco tem a mesma regra: supabase/migrations/20261221_dez_destaques_e_black_friday.sql
+// O banco tem a mesma regra: supabase/migrations/20261222_liberar_cota_destaques_vencidos.sql
 export const LIMITE_DESTAQUES_IMPERDIVEIS = 10;
 
 export function destaqueImperdivelAtivo(
