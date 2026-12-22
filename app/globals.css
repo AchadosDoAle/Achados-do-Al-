@@ -1001,25 +1001,16 @@ textarea {
   box-shadow: 0 0 0 3px rgb(var(--c-gold) / 0.14);
 }
 
-/* Fundo do topo: uma grade bem sutil, sem manchas de brilho. */
-.hero-surface {
-  background:
-    linear-gradient(rgb(var(--c-line) / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgb(var(--c-line) / 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
-    rgb(var(--c-bg));
+/* Atalhos de loja da home: mesma logo dos cupons, em tamanho menor. */
+.loja-atalho .cupom-logo,
+.loja-atalho .cupom-logo-iniciais {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
 }
-.hero-surface::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent 55%, rgb(var(--c-bg)) 100%);
-}
-
-.highlight-word {
-  position: relative;
-  white-space: nowrap;
-  color: rgb(var(--c-gold));
+.loja-atalho .cupom-logo img {
+  width: 22px;
+  height: 22px;
 }
 
 @keyframes subir-suave {
@@ -1052,14 +1043,6 @@ textarea {
   animation-play-state: paused;
 }
 
-@keyframes pulso-ponto {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-.ponto-ao-vivo {
-  animation: pulso-ponto 1.8s ease-in-out infinite;
-}
-
 .chip {
   border: 1px solid rgb(var(--c-line) / 0.1);
   background: rgb(var(--c-card));
@@ -1078,8 +1061,7 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .entrada-suave,
-  .slide-progress,
-  .ponto-ao-vivo {
+  .slide-progress {
     animation: none !important;
   }
 }

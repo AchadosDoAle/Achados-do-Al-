@@ -6,6 +6,7 @@ import { Heart, Store } from "lucide-react";
 import { Oferta } from "@/lib/types";
 import { ehFavorito, alternarFavorito } from "@/lib/favoritos";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
+import { percentualDesconto } from "@/lib/maiores-descontos";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
 import { useBlackFridayAtiva } from "@/lib/black-friday";
 
@@ -23,14 +24,7 @@ export default function OfferCard({ oferta, atraso = 0 }: { oferta: Oferta; atra
     setFavorito(ehFavorito(oferta.id));
   }, [oferta.id]);
 
-  const precoPrincipal = oferta.precoPix ?? oferta.precoAtual;
-  const desconto =
-    !expirada &&
-    precoPrincipal != null &&
-    oferta.precoAntigo &&
-    oferta.precoAntigo > precoPrincipal
-      ? Math.round(((oferta.precoAntigo - precoPrincipal) / oferta.precoAntigo) * 100)
-      : null;
+  const desconto = expirada ? null : percentualDesconto(oferta);
 
   return (
     <div

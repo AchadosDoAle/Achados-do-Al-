@@ -1,9 +1,58 @@
 import Link from "next/link";
 import Container from "./Container";
 import DestaquesCarousel from "./DestaquesCarousel";
+import LogoLojaCupom from "./LogoLojaCupom";
 import type { Oferta } from "@/lib/types";
+import type { OfertaComDesconto } from "@/lib/maiores-descontos";
 
-type Resumo = { novasHoje: number; lojas: { nome: string; total: number }[] };
+type Resumo = {
+  novasHoje: number;
+  lojas: { nome: string; total: number }[];
+  descontos: OfertaComDesconto[];
+  descontosDeHoje: boolean;
+};
+
+function precoEmReais(valor: number) {
+  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function nomeCurto(loja: string) {
+  return loja.replace(/^Magalu - .*/, "Magalu");
+}
+
+function MaioresDescontos({ itens, deHoje }: { itens: OfertaComDesconto[]; deHoje: boolean }) {
+  return (
+    <section aria-labelledby="titulo-descontos" className="surface-panel flex min-w-0 flex-col rounded-2xl p-3 sm:p-5">
+      <h2 id="titulo-descontos" className="text-sm font-semibold text-text">
+        {deHoje ? "Maiores descontos de hoje" : "Maiores descontos"}
+      </h2>
+      <ul className="mt-2 flex flex-1 flex-col divide-y divide-line/[0.08]">
+        {itens.map(({ oferta, preco, desconto }, indice) => (
+          // No celular ficam só os 3 primeiros, para a lista de ofertas não descer demais.
+          <li key={oferta.id} className={`min-h-0 flex-1 ${indice > 2 ? "hidden lg:block" : ""}`}>
+            <Link href={`/oferta/${oferta.slug}`} className="group flex h-full min-w-0 items-center gap-3 py-2.5 lg:py-2">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-line/[0.12]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={oferta.imagemPrincipal} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-[13px] font-medium leading-snug text-text transition-colors group-hover:text-gold">
+                  {oferta.titulo}
+                </span>
+                <span className="mt-1 flex min-w-0 items-baseline gap-1.5">
+                  <span className="shrink-0 text-[15px] font-bold tabular-nums text-text">{precoEmReais(preco)}</span>
+                  {oferta.precoPix != null ? <span className="shrink-0 text-[11px] font-semibold text-trust">no Pix</span> : null}
+                  <span className="truncate text-[11px] text-text-muted">{nomeCurto(oferta.loja)}</span>
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-bold tabular-nums text-trust">-{desconto}%</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function Hero({
   destaques,
@@ -12,95 +61,60 @@ export default function Hero({
 }: {
   destaques: Oferta[];
   recentes: Oferta[];
-  resumo?: Resumo;
+  resumo: Resumo;
 }) {
+  const temDescontos = resumo.descontos.length >= 3;
+
   return (
-    <section className="hero-surface relative overflow-hidden">
-      <Container className="relative z-[1] grid min-w-0 gap-8 px-4 pb-8 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:pb-14 lg:pt-14">
-        <div className="max-w-[36rem]">
-          <p className="entrada-suave inline-flex items-center gap-2 text-sm text-text-muted">
-            {resumo && resumo.novasHoje > 0 ? (
-              <>
-                <span aria-hidden="true" className="ponto-ao-vivo h-2 w-2 rounded-full bg-trust" />
-                <span>
-                  <strong className="font-semibold text-text">
-                    {resumo.novasHoje === 1 ? "1 oferta nova" : `${resumo.novasHoje} ofertas novas`}
-                  </strong>{" "}
-                  publicadas hoje
-                </span>
-              </>
-            ) : (
-              <>Curadoria diária de promoções e cupons</>
-            )}
+    <Container className="px-4 pb-3 pt-5 sm:pt-7">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-text sm:text-2xl">
+          Promoções e cupons do dia
+        </h1>
+        {resumo.novasHoje > 0 ? (
+          <p className="text-xs text-text-muted sm:pb-0.5 sm:text-sm">
+            {resumo.novasHoje === 1
+              ? "1 oferta publicada hoje"
+              : `${resumo.novasHoje.toLocaleString("pt-BR")} ofertas publicadas hoje`}
           </p>
+        ) : null}
+      </div>
 
-          <h1
-            className="entrada-suave mt-4 font-display text-[2.15rem] font-bold leading-[1.08] tracking-tight text-text sm:text-5xl lg:text-[3rem] xl:text-[3.25rem]"
-            style={{ animationDelay: "60ms" }}
-          >
-            Eu garimpo.{" "}
-            <span className="highlight-word sm:block">Você economiza.</span>
-          </h1>
+      <div className={`entrada-suave mt-4 grid min-w-0 gap-4 ${temDescontos ? "lg:grid-cols-[minmax(0,1fr)_348px]" : ""}`}>
+        <DestaquesCarousel destaques={destaques} recentes={recentes} />
+        {temDescontos ? <MaioresDescontos itens={resumo.descontos} deHoje={resumo.descontosDeHoje} /> : null}
+      </div>
 
-          <p
-            className="entrada-suave mt-4 max-w-lg text-base leading-relaxed text-text-muted md:text-[1.05rem]"
-            style={{ animationDelay: "120ms" }}
-          >
-            Todo dia eu separo as promoções e os cupons que realmente valem a
-            pena. Preço conferido, link direto para a loja e nada de enrolação.
-          </p>
-
-          <div
-            className="entrada-suave mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"
-            style={{ animationDelay: "180ms" }}
-          >
-            <a
-              href="#ofertas"
-              className="btn-modern inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gold px-5 text-sm font-semibold text-on-gold hover:bg-gold-light"
-            >
-              Ver ofertas de hoje
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 5v14M6 13l6 6 6-6" />
-              </svg>
-            </a>
-            <Link
-              href="/cupons"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-text hover:text-gold"
-            >
-              Ver cupons de desconto
-              <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-            </Link>
-          </div>
-
-          {resumo && resumo.lojas.length > 0 ? (
-            <div
-              className="entrada-suave mt-9 border-t border-line/10 pt-5"
-              style={{ animationDelay: "240ms" }}
-            >
-              <p className="text-xs font-medium text-text-muted">Ir direto para a loja</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {resumo.lojas.map((loja) => (
-                  <li key={loja.nome}>
-                    <Link
-                      href={`/?loja=${encodeURIComponent(loja.nome)}#ofertas`}
-                      className="chip inline-flex h-9 items-center gap-2 rounded-full pl-3.5 pr-2 text-sm font-medium"
-                    >
-                      {loja.nome}
-                      <span className="rounded-full bg-line/[0.07] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-text-muted">
-                        {loja.total}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="entrada-suave min-w-0" style={{ animationDelay: "140ms" }}>
-          <DestaquesCarousel destaques={destaques} recentes={recentes} />
-        </div>
-      </Container>
-    </section>
+      {resumo.lojas.length > 0 ? (
+        <nav
+          aria-label="Ofertas por loja"
+          className="entrada-suave mt-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ animationDelay: "80ms" }}
+        >
+          <ul className="flex min-w-max gap-2 lg:min-w-0">
+            {resumo.lojas.map((loja) => (
+              <li key={loja.nome} className="lg:min-w-0 lg:flex-1">
+                <Link
+                  href={`/?loja=${encodeURIComponent(loja.nome)}#ofertas`}
+                  className="loja-atalho chip flex h-14 items-center gap-2.5 rounded-xl px-3"
+                >
+                  <span aria-hidden="true" className="shrink-0">
+                    <LogoLojaCupom loja={nomeCurto(loja.nome)} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-text">
+                      {nomeCurto(loja.nome)}
+                    </span>
+                    <span className="block whitespace-nowrap text-[11px] tabular-nums text-text-muted">
+                      {loja.total === 1 ? "1 oferta" : `${loja.total.toLocaleString("pt-BR")} ofertas`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+    </Container>
   );
 }

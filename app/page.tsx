@@ -11,7 +11,8 @@ import { obterOfertasPublicasCacheadas, obterCuponsPublicosParaBuscaCacheados } 
 import { cupomCorrespondeBuscaPublica } from "@/lib/busca-cupons";
 import CupomCard from "@/components/CupomCard";
 import Container from "@/components/Container";
-import { normalizarNomeLoja } from "@/lib/mock-data";
+import { LOJA_OUTROS, normalizarNomeLoja, ordenarLojas } from "@/lib/mock-data";
+import { maioresDescontos } from "@/lib/maiores-descontos";
 
 export const revalidate = 0;
 
@@ -50,13 +51,26 @@ export default async function HomePage({
     const loja = normalizarNomeLoja(oferta.loja);
     if (loja) contagemLojas.set(loja, (contagemLojas.get(loja) ?? 0) + 1);
   }
+  const ofertasDeHoje = ofertasAtivas.filter(
+    (oferta) => oferta.publicadoEm && diaBrasilia(oferta.publicadoEm) === hoje
+  );
+  // As 6 lojas com mais ofertas, exibidas em ordem alfabética.
+  const lojasComMaisOfertas = Array.from(contagemLojas.keys())
+    .filter((nome) => nome !== LOJA_OUTROS)
+    .sort((a, b) => (contagemLojas.get(b) ?? 0) - (contagemLojas.get(a) ?? 0))
+    .slice(0, 6);
+  // A lista ao lado do carrossel não repete o que já está passando nele.
+  const noCarrossel = destaques.length ? destaques : recentes;
+  const descontosHoje = maioresDescontos(ofertasDeHoje, noCarrossel, 5);
+  const descontosDeHoje = descontosHoje.length === 5;
   const resumo = {
-    novasHoje: ofertasAtivas.filter(
-      (oferta) => oferta.publicadoEm && diaBrasilia(oferta.publicadoEm) === hoje
-    ).length,
-    lojas: Array.from(contagemLojas, ([nome, total]) => ({ nome, total }))
-      .sort((a, b) => b.total - a.total)
-      .slice(0, 4),
+    novasHoje: ofertasDeHoje.length,
+    lojas: ordenarLojas(lojasComMaisOfertas).map((nome) => ({
+      nome,
+      total: contagemLojas.get(nome) ?? 0,
+    })),
+    descontos: descontosDeHoje ? descontosHoje : maioresDescontos(ofertasAtivas, noCarrossel, 5),
+    descontosDeHoje,
   };
 
   const jsonLd = {
