@@ -13,7 +13,10 @@ import {
 import CategoryChips from "./CategoryChips";
 import OfferCard from "./OfferCard";
 import Container from "./Container";
+import { percentualDesconto } from "@/lib/maiores-descontos";
 import { normalizarBusca } from "@/lib/texto";
+
+type Ordem = "padrao" | "menor-preco" | "maior-preco" | "maior-desconto" | "menor-desconto";
 
 const ITENS_POR_PAGINA = 25; // 5 colunas x 5 linhas no desktop
 
@@ -31,7 +34,7 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
   const [soComCupom, setSoComCupom] = useState(false);
   const [soFreteGratis, setSoFreteGratis] = useState(false);
   const [soPix, setSoPix] = useState(false);
-  const [ordemPreco, setOrdemPreco] = useState<"padrao" | "menor" | "maior">("padrao");
+  const [ordem, setOrdem] = useState<Ordem>("padrao");
   const topoRef = useRef<HTMLDivElement>(null);
   // A busca é lida direto da URL a cada renderização, para reagir
   // imediatamente quando alguém pesquisa pelo campo do cabeçalho.
@@ -94,30 +97,33 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
     if (soFreteGratis) resultado = resultado.filter((o) => Boolean(o.freteGratis));
     if (soPix) resultado = resultado.filter((o) => o.precoPix != null);
 
-    if (ordemPreco !== "padrao") {
+    if (ordem !== "padrao") {
       // O menor valor efetivamente anunciado (Pix ou preço atual) é usado na ordenação.
-      const valorOferta = (o: Oferta) => {
+      const precoOferta = (o: Oferta) => {
         const valores = [o.precoPix, o.precoAtual].filter(
           (valor): valor is number => typeof valor === "number" && Number.isFinite(valor) && valor >= 0
         );
         return valores.length ? Math.min(...valores) : null;
       };
+      const valorOferta = ordem.endsWith("desconto") ? percentualDesconto : precoOferta;
+      const crescente = ordem.startsWith("menor");
+      // Ofertas sem preço (ou sem desconto) ficam sempre no fim.
       resultado = [...resultado].sort((a, b) => {
-        const precoA = valorOferta(a);
-        const precoB = valorOferta(b);
-        if (precoA === null) return precoB === null ? 0 : 1;
-        if (precoB === null) return -1;
-        return ordemPreco === "menor" ? precoA - precoB : precoB - precoA;
+        const valorA = valorOferta(a);
+        const valorB = valorOferta(b);
+        if (valorA === null) return valorB === null ? 0 : 1;
+        if (valorB === null) return -1;
+        return crescente ? valorA - valorB : valorB - valorA;
       });
     }
 
     return resultado;
-  }, [ofertas, selecionada, lojaSelecionada, busca, soComCupom, soFreteGratis, soPix, ordemPreco]);
+  }, [ofertas, selecionada, lojaSelecionada, busca, soComCupom, soFreteGratis, soPix, ordem]);
 
   // Sempre que o filtro muda, volta pra primeira página.
   useEffect(() => {
     setPagina(1);
-  }, [selecionada, lojaSelecionada, busca, soComCupom, soFreteGratis, soPix, ordemPreco]);
+  }, [selecionada, lojaSelecionada, busca, soComCupom, soFreteGratis, soPix, ordem]);
 
   const totalPaginas = Math.max(
     1,
@@ -190,17 +196,19 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
             </button>
           ))}
           <label className="relative inline-flex items-center">
-            <span className="sr-only">Ordenar ofertas por preço</span>
+            <span className="sr-only">Ordenar ofertas por preço ou desconto</span>
             <select
-              value={ordemPreco}
-              onChange={(e) => setOrdemPreco(e.target.value as "padrao" | "menor" | "maior")}
-              aria-label="Ordenar ofertas por preço"
-              data-ativo={ordemPreco !== "padrao"}
+              value={ordem}
+              onChange={(e) => setOrdem(e.target.value as Ordem)}
+              aria-label="Ordenar ofertas por preço ou desconto"
+              data-ativo={ordem !== "padrao"}
               className="chip h-8 cursor-pointer appearance-none rounded-full pl-3 pr-8 text-xs font-medium outline-none"
             >
-              <option value="padrao">Preço: padrão</option>
-              <option value="menor">Preço: menor primeiro</option>
-              <option value="maior">Preço: maior primeiro</option>
+              <option value="padrao">Ordenar: padrão</option>
+              <option value="menor-preco">Preço: menor primeiro</option>
+              <option value="maior-preco">Preço: maior primeiro</option>
+              <option value="maior-desconto">Desconto: maior primeiro</option>
+              <option value="menor-desconto">Desconto: menor primeiro</option>
             </select>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute right-3 text-text-muted"><path d="m6 9 6 6 6-6" /></svg>
           </label>
