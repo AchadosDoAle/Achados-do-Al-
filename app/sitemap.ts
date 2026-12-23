@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { criarClientePublico } from "@/lib/supabase/public";
-import { listarOfertasResumo } from "@/lib/offers-repo";
+import { obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { CATEGORIAS_ADMIN, CATEGORIA_OUTROS } from "@/lib/mock-data";
 import { slugificar } from "@/lib/texto";
@@ -25,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const ofertas = await listarOfertasResumo(criarClientePublico());
+    const ofertas = await obterOfertasPublicasCacheadas();
     const paginasOfertas: MetadataRoute.Sitemap = ofertas
       .filter((o) => o.status === "publicada" && !ofertaEstaExpirada(o))
       .map((o) => ({ url: `${URL_SITE}/oferta/${o.slug}`, lastModified: new Date(o.atualizadoEm), changeFrequency: "daily" as const, priority: 0.8 }));
