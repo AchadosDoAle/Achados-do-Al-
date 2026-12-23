@@ -270,20 +270,28 @@ const CAMPOS_CARD = [
 
 // Cache curto e deduplicação de consultas públicas. Os dados continuam
 // sincronizados pelo Realtime, com defasagem máxima local de 5 segundos.
-let ofertasResumoCache: { valor: Oferta[]; expiraEm: number } | null = null;
-let ofertasResumoEmAndamento: Promise<Oferta[]> | null = null;
+export type SituacaoOfertas = "ativas" | "encerradas";
+const ofertasResumoCache = new Map<SituacaoOfertas, { valor: Oferta[]; expiraEm: number }>();
+const ofertasResumoEmAndamento = new Map<SituacaoOfertas, Promise<Oferta[]>>();
 
 function invalidarCacheOfertasResumo() {
-  ofertasResumoCache = null;
+  ofertasResumoCache.clear();
 }
 
-export async function listarOfertasResumo(supabase: SupabaseClient): Promise<Oferta[]> {
-  if (ofertasResumoCache && ofertasResumoCache.expiraEm > Date.now()) {
-    return ofertasResumoCache.valor;
-  }
-  if (ofertasResumoEmAndamento) return ofertasResumoEmAndamento;
+// As encerradas são várias vezes mais numerosas que as ativas e só aparecem em
+// "Já perdeu?"; buscar as duas juntas sobrecarrega o banco.
+export async function listarOfertasResumo(
+  supabase: SupabaseClient,
+  situacao: SituacaoOfertas
+): Promise<Oferta[]> {
+  const emMemoria = ofertasResumoCache.get(situacao);
+  if (emMemoria && emMemoria.expiraEm > Date.now()) return emMemoria.valor;
+  const emAndamento = ofertasResumoEmAndamento.get(situacao);
+  if (emAndamento) return emAndamento;
 
-  ofertasResumoEmAndamento = (async () => {
+  const busca = (async () => {
+    // Mesma regra de ofertaEstaExpirada (lib/oferta-status.ts).
+    const hoje = hojeEmBrasilia();
     // Busca em lotes até o fim: um limite fixo aqui esconde do site as ofertas
     // mais antigas que continuam valendo.
     const TAMANHO_LOTE = 500;
@@ -292,10 +300,11 @@ export async function listarOfertasResumo(supabase: SupabaseClient): Promise<Ofe
     let inicio = 0;
 
     while (true) {
-      const { data, error } = await supabase
-        .from("offers")
-        .select(CAMPOS_CARD)
-        .in("status", ["publicada", "expirada"])
+      const consulta = supabase.from("offers").select(CAMPOS_CARD);
+      const filtrada = situacao === "ativas"
+        ? consulta.eq("status", "publicada").or(`validade_promocao.is.null,validade_promocao.gte.${hoje}`)
+        : consulta.in("status", ["publicada", "expirada"]).or(`status.eq.expirada,validade_promocao.lt.${hoje}`);
+      const { data, error } = await filtrada
         .order("publicado_em", { ascending: false, nullsFirst: false })
         .order("criado_em", { ascending: false })
         .order("id", { ascending: false })
@@ -309,14 +318,15 @@ export async function listarOfertasResumo(supabase: SupabaseClient): Promise<Ofe
     }
 
     const valor = Array.from(linhas.values()).map(linhaParaOferta);
-    ofertasResumoCache = { valor, expiraEm: Date.now() + 5_000 };
+    ofertasResumoCache.set(situacao, { valor, expiraEm: Date.now() + 5_000 });
     return valor;
   })();
+  ofertasResumoEmAndamento.set(situacao, busca);
 
   try {
-    return await ofertasResumoEmAndamento;
+    return await busca;
   } finally {
-    ofertasResumoEmAndamento = null;
+    ofertasResumoEmAndamento.delete(situacao);
   }
 }
 
