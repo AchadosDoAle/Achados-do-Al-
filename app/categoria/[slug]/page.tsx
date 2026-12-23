@@ -5,8 +5,7 @@ import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import Container from "@/components/Container";
 import OfferCard from "@/components/OfferCard";
-import { criarClientePublico } from "@/lib/supabase/public";
-import { listarOfertasResumo } from "@/lib/offers-repo";
+import { obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
 import { CATEGORIAS_ADMIN, CATEGORIA_OUTROS } from "@/lib/mock-data";
 import { slugificar } from "@/lib/texto";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function CategoriaPage({ params }: { params: { slug: string } }) {
   const categoria = categoriaPorSlug(params.slug);
   if (!categoria) notFound();
-  const ofertas = (await listarOfertasResumo(criarClientePublico())).filter(
+  const ofertas = (await obterOfertasPublicasCacheadas()).filter(
     (o) => o.categoria === categoria && o.status === "publicada" && !ofertaEstaExpirada(o)
   );
   return (
