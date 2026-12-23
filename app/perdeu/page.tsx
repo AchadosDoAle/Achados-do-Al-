@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import Container from "@/components/Container";
 import BuscaOfertasEncerradas from "@/components/BuscaOfertasEncerradas";
-import { obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
+import { obterOfertasEncerradasCacheadas } from "@/lib/public-data-cache";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 
 export const revalidate = 0;
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PerdeuPage() {
-  const ofertas = await obterOfertasPublicasCacheadas();
+  const ofertas = await obterOfertasEncerradasCacheadas();
   const expiradas = ofertas.filter((oferta) => ofertaEstaExpirada(oferta));
 
   return (
