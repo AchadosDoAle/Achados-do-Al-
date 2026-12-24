@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ANDROID_PACKAGE, PLAY_STORE_URL, playStoreComOrigem } from "@/lib/app-android";
 
-const ANDROID_PACKAGE = "com.achadodoale.app";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=" + ANDROID_PACKAGE;
 const ANDROID_OPEN_URL =
   "intent://home#Intent;scheme=achadodoale;package=" + ANDROID_PACKAGE +
   ";S.browser_fallback_url=" + encodeURIComponent(PLAY_STORE_URL) + ";end";
@@ -96,7 +95,7 @@ export default function AppInstallPrompt() {
     };
   }, []);
 
-  const isPublicPage = !/^\/(?:admin|login|auth)(?:\/|$)/.test(pathname || "") &&
+  const isPublicPage = !/^\/(?:admin|login|auth|bio)(?:\/|$)/.test(pathname || "") &&
     pathname !== "/app/ios";
   const visible = platform !== "other" && isPublicPage && !dismissed && !standalone;
 
@@ -177,7 +176,7 @@ export default function AppInstallPrompt() {
                 </button>
               ) : (
                 <a
-                  href={installedConfirmed ? ANDROID_OPEN_URL : PLAY_STORE_URL}
+                  href={installedConfirmed ? ANDROID_OPEN_URL : playStoreComOrigem("site-topo")}
                   target={installedConfirmed ? undefined : "_blank"}
                   rel={installedConfirmed ? undefined : "noopener noreferrer"}
                   aria-label={installedConfirmed ? "Abrir Achados do Alê no Android" : "Baixar Achados do Alê na Google Play Store"}

@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import Container from "@/components/Container";
 import ReportarOferta from "@/components/ReportarOferta";
 import AvisoIA from "@/components/AvisoIA";
+import ConviteCanal from "@/components/ConviteCanal";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { obterBlackFridayAtiva } from "@/lib/black-friday-servidor";
@@ -282,15 +283,6 @@ export default async function PaginaOferta({
             <div className="mt-4 hidden md:block">
             <AvisoIA />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
-
-            <a
-              href="/grupo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 block rounded-xl2 bg-trust/15 py-3 text-center text-sm font-medium text-trust"
-            >
-              Entrar no canal do WhatsApp
-            </a>
             </div>
           </div>
 
@@ -441,6 +433,8 @@ export default async function PaginaOferta({
               />
             </div>
 
+            <ConviteCanal expirada={expirada} />
+
             {oferta.textoPublicacao && (
               <div className="mt-5 whitespace-pre-wrap rounded-xl2 bg-card p-4 text-sm text-text-muted ring-1 ring-line/5">
                 {oferta.textoPublicacao}
@@ -475,15 +469,6 @@ export default async function PaginaOferta({
             <div className="md:hidden">
             <AvisoIA className="mt-5" />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
-
-            <a
-              href="/grupo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 block rounded-xl2 bg-trust/15 py-3 text-center text-sm font-medium text-trust"
-            >
-              Entrar no canal do WhatsApp
-            </a>
             </div>
           </div>
         </div>
