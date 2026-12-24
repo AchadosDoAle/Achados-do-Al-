@@ -151,6 +151,28 @@ function tituloPagina(path: string, ofertas: OfertaResumo[]) {
   return path;
 }
 
+const NOMES_ORIGEM: Record<string, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  facebook: "Facebook",
+  whatsapp: "WhatsApp",
+  "site-topo": "Site: topo",
+  "site-menu": "Site: menu do celular",
+  "site-oferta": "Site: página da oferta",
+  "site-rodape": "Site: rodapé",
+};
+
+/** Reconhece os links /grupo/ORIGEM (canal) e /baixar/ORIGEM (aplicativo). */
+function conviteDoCaminho(path: string) {
+  const partes = path.match(/^\/(grupo|baixar)(?:\/([a-z0-9-]+))?$/);
+  if (!partes) return null;
+  const origem = partes[2];
+  return {
+    destino: partes[1] as "grupo" | "baixar",
+    origem: origem ? NOMES_ORIGEM[origem] ?? origem : "Link sem origem",
+  };
+}
+
 type PlataformaMetrica = "site" | "android" | "desconhecida";
 
 function classificarPlataformaClique(item: LinhaClique): PlataformaMetrica {
@@ -194,6 +216,7 @@ export default function RelatoriosPage() {
   const [onlineAgora, setOnlineAgora] = useState(0);
   const [ofertas, setOfertas] = useState<OfertaResumo[]>([]);
   const [pageviews, setPageviews] = useState<Pageview[]>([]);
+  const [convites, setConvites] = useState<Pageview[]>([]);
   const [sessoes, setSessoes] = useState<Sessao[]>([]);
   const [cliques, setCliques] = useState<LinhaClique[]>([]);
   const [publicacoes, setPublicacoes] = useState<{ status: string; enviado_em: string | null }[]>([]);
@@ -257,7 +280,10 @@ export default function RelatoriosPage() {
     ]);
 
     setOfertas((resOfertas.data ?? []) as OfertaResumo[]);
-    setPageviews((resPageviews.data ?? []) as Pageview[]);
+    // Cliques nos links de convite não são páginas vistas; ficam em um quadro próprio.
+    const registros = (resPageviews.data ?? []) as Pageview[];
+    setPageviews(registros.filter((item) => !conviteDoCaminho(item.path)));
+    setConvites(registros.filter((item) => conviteDoCaminho(item.path)));
     setSessoes((resSessoes.data ?? []) as Sessao[]);
     setCliques((resCliques.data ?? []) as unknown as LinhaClique[]);
     setPublicacoes((resPublicacoes.data ?? []) as { status: string; enviado_em: string | null }[]);
@@ -303,6 +329,10 @@ export default function RelatoriosPage() {
   const fontes = contarPor(sessoes, (item) => item.source);
   const dispositivos = contarPor(sessoes, (item) => item.device_type);
   const paginas = contarPor(pageviews, (item) => tituloPagina(item.path, ofertas));
+  const convitesCanal = convites.filter((item) => conviteDoCaminho(item.path)?.destino === "grupo");
+  const convitesApp = convites.filter((item) => conviteDoCaminho(item.path)?.destino === "baixar");
+  const origensCanal = contarPor(convitesCanal, (item) => conviteDoCaminho(item.path)?.origem);
+  const origensApp = contarPor(convitesApp, (item) => conviteDoCaminho(item.path)?.origem);
   const campanhas = contarPor(
     sessoes.filter((item) => item.utm_campaign),
     (item) => item.utm_campaign
@@ -382,6 +412,8 @@ export default function RelatoriosPage() {
       ["Resumo", "Ofertas publicadas", publicadas],
       ["Resumo", "Ofertas expiradas", expiradas],
       ...Object.entries(fontes).map(([item, valor]) => ["Origem dos acessos", item, valor]),
+      ...Object.entries(origensCanal).map(([item, valor]) => ["Cliques para o canal", item, valor]),
+      ...Object.entries(origensApp).map(([item, valor]) => ["Cliques para o aplicativo", item, valor]),
       ...Object.entries(dispositivos).map(([item, valor]) => ["Dispositivos", item, valor]),
       ...Object.entries(paginas).map(([item, valor]) => ["Páginas mais acessadas", item, valor]),
       ...Object.entries(acessosPorDia).map(([item, valor]) => ["Acessos por dia", item, valor]),
@@ -462,6 +494,11 @@ export default function RelatoriosPage() {
           {diagnostico?.message ?? "Verificando configuração..."}
         </p>
       </section>
+
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <ListaContagem titulo="Cliques para o canal, por origem" subtitulo="Quem clicou para abrir o canal. O número de seguidores aparece no WhatsApp." dados={origensCanal} total={convitesCanal.length} limite={12} />
+        <ListaContagem titulo="Cliques para o aplicativo, por origem" subtitulo="Só os links /baixar. As instalações aparecem no Play Console." dados={origensApp} total={convitesApp.length} limite={12} />
+      </div>
 
       <section aria-labelledby="titulo-metricas-plataforma" className="rounded-[22px] border border-brand/10 bg-white p-5 shadow-sm">
         <div className="mb-4">

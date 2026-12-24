@@ -49,6 +49,9 @@ function identificarOrigem(referrer: string, utmSource: string | null) {
   }
 }
 
+// A consulta do Supabase só é enviada quando alguém chama .then(); "void" não envia nada.
+const ignorar = () => {};
+
 export default function AnalyticsTracker() {
   const pathname = usePathname();
   const visitanteId = useRef<string | null>(null);
@@ -84,7 +87,7 @@ export default function AnalyticsTracker() {
     visitanteId.current = visitanteId.current ?? obterVisitanteId();
     dadosUltimaPagina.current = dados;
 
-    void supabase.rpc("track_analytics_visit", {
+    supabase.rpc("track_analytics_visit", {
       p_visitor_id: visitanteId.current,
       p_path: dados.path,
       p_referrer: dados.referrer || null,
@@ -94,7 +97,7 @@ export default function AnalyticsTracker() {
       p_utm_medium: dados.utmMedium,
       p_utm_campaign: dados.utmCampaign,
       p_is_heartbeat: false,
-    });
+    }).then(ignorar, ignorar);
   }, [pathname]);
 
   useEffect(() => {
@@ -104,7 +107,7 @@ export default function AnalyticsTracker() {
       if (!dados || !id) return;
 
       const supabase = criarClienteNavegador();
-      void supabase.rpc("track_analytics_visit", {
+      supabase.rpc("track_analytics_visit", {
         p_visitor_id: id,
         p_path: dados.path,
         p_referrer: dados.referrer || null,
@@ -114,7 +117,7 @@ export default function AnalyticsTracker() {
         p_utm_medium: dados.utmMedium,
         p_utm_campaign: dados.utmCampaign,
         p_is_heartbeat: true,
-      });
+      }).then(ignorar, ignorar);
     }, 30000);
 
     return () => window.clearInterval(intervalo);

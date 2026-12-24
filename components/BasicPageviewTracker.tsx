@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 
+// A consulta do Supabase só é enviada quando alguém chama .then(); "void" não envia nada.
+const ignorar = () => {};
+
 /**
  * Contagem operacional de visualizações do site.
  *
@@ -28,9 +31,9 @@ export default function BasicPageviewTracker() {
     ultimoRegistro.current = path;
 
     const supabase = criarClienteNavegador();
-    void supabase.rpc("track_basic_pageview", {
+    supabase.rpc("track_basic_pageview", {
       p_path: path,
-    });
+    }).then(ignorar, ignorar);
   }, [pathname]);
 
   return null;

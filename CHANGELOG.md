@@ -1,3 +1,13 @@
+## 2026-12-24 — Convites do canal e do app com origem
+
+- Links com origem: `/grupo/ORIGEM` (canal do WhatsApp) e `/baixar/ORIGEM` (Play Store; no iPhone abre `/app/ios`). A origem é livre: letras, números e hífen. `/grupo` continua funcionando.
+- Nova página `/bio` para a bio do Instagram, com canal, aplicativo, cupons e ofertas. Para outras redes, use `/bio/tiktok`, `/bio/facebook` etc.
+- Convite do canal na página da oferta sobe para junto do preço.
+- Relatórios: cliques para o canal e para o aplicativo, separados por origem. Eles não entram na contagem de visualizações.
+- Correção: as visualizações e sessões do site não eram enviadas ao Supabase.
+- Correção: cliques repetidos na mesma oferta ou cupom, vindos da mesma página, eram contados uma vez só.
+- Sem SQL e sem novas variáveis na Vercel.
+
 ## 2026-11-08 — Estado estável da miniatura no WhatsApp
 
 - **Estado confirmado como funcionando:** commit `12515e7f7d6559c1ac828c575b01f790b58619b1`.

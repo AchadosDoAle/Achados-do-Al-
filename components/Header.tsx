@@ -98,7 +98,7 @@ export default function Header() {
               );
             })}
             <a
-              href="/grupo"
+              href="/grupo/site-topo"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-modern rounded-full bg-gold px-4 py-2 font-semibold text-on-gold hover:bg-gold-light"

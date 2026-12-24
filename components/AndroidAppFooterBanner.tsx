@@ -2,14 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { ANDROID_PACKAGE, PLAY_STORE_URL, playStoreComOrigem } from "@/lib/app-android";
 
 /**
  * Banner exibido DEPOIS do rodapé, apenas em aparelhos móveis.
  * Não é pop-up, não usa position: fixed e não abre o app automaticamente.
  * A versão para iOS continua inativa enquanto não existir um link oficial.
  */
-const ANDROID_PACKAGE = "com.achadodoale.app";
-const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 const IOS_APP = { enabled: false, appStoreUrl: "" };
 
 type Detection = "hidden" | "checking" | "installed" | "not-found" | "unknown" | "ios";
@@ -84,7 +83,7 @@ export default function AndroidAppFooterBanner() {
     ? IOS_APP.appStoreUrl
     : isInstalled
       ? APP_OPEN_URL
-      : PLAY_STORE_URL;
+      : playStoreComOrigem("site-rodape");
   const label = isIOS
     ? "Ver app"
     : isInstalled

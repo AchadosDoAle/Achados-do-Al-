@@ -9,7 +9,6 @@ const ITENS = [
   { href: "/categorias", label: "Categorias", Icone: LayoutGrid },
   { href: "/cupons", label: "Cupons", Icone: Ticket },
   { href: "/favoritos", label: "Favoritos", Icone: Heart },
-  { href: "/grupo", label: "Canal", Icone: Send },
 ];
 
 export default function BottomNav() {
@@ -44,6 +43,14 @@ export default function BottomNav() {
           </Link>
         );
       })}
+      {/* <a> comum: o <Link> abriria o redirecionamento antes do clique e contaria a mais. */}
+      <a
+        href="/grupo/site-menu"
+        className="nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] leading-tight text-text-muted sm:text-[11px]"
+      >
+        <Send aria-hidden="true" size={21} strokeWidth={1.75} />
+        Canal
+      </a>
     </nav>
   );
 }

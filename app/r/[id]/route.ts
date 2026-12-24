@@ -4,6 +4,8 @@ import { garantirTagAmazon } from "@/lib/amazon-affiliate";
 import { registrarCliqueWeb } from "@/lib/registrar-clique";
 
 export const dynamic = "force-dynamic";
+// Sem isto o Next guarda a gravação em cache e só o primeiro clique igual é contado.
+export const fetchCache = "force-no-store";
 
 // /r/<id>            → link do produto (padrão)
 // /r/<id>?d=cupom    → link do cupom da oferta
