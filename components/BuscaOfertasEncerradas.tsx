@@ -19,7 +19,7 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
 
   return (
     <>
-      <div className="mt-5 rounded-2xl border border-line/10 bg-card/70 p-3 sm:p-4">
+      <div className="mt-4">
         <label htmlFor="busca-encerradas" className="mb-2 block text-sm font-semibold text-text">
           Pesquisar promoções encerradas
         </label>
@@ -33,7 +33,7 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
               setVisiveis(ITENS_POR_VEZ);
             }}
             placeholder="Buscar produto, loja, marca, cupom..."
-            className="min-w-0 flex-1 rounded-xl border border-line/15 bg-bg px-4 py-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-gold focus:ring-2 focus:ring-gold/20"
+            className="search-field h-[46px] min-w-0 flex-1 rounded-lg px-4 text-base text-text placeholder:text-text-muted"
           />
           {pesquisa && (
             <button type="button" onClick={() => setPesquisa("")}
@@ -48,25 +48,25 @@ export default function BuscaOfertasEncerradas({ ofertas }: { ofertas: Oferta[] 
       </div>
 
       {ofertas.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-line/10 bg-card/70 p-6 text-center">
-          <p className="text-sm text-text-muted">Nenhuma promoção encerrada por enquanto. Melhor ainda: você chegou cedo. 😄</p>
+        <div className="mt-6 rounded-xl bg-card p-6 text-center">
+          <p className="text-sm text-text-muted">Nenhuma promoção encerrada por enquanto. Melhor ainda: você chegou cedo.</p>
         </div>
       ) : filtradas.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-line/10 bg-card/70 p-6 text-center">
+        <div className="mt-6 rounded-xl bg-card p-6 text-center">
           <p className="text-sm text-text-muted">Nenhuma oferta encerrada corresponde à sua pesquisa.</p>
           <button type="button" onClick={() => setPesquisa("")} className="mt-3 text-sm font-semibold text-gold hover:underline">Limpar pesquisa</button>
         </div>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {filtradas.slice(0, visiveis).map((oferta, indice) => (
-              <OfferCard key={oferta.id} oferta={oferta} atraso={indice % ITENS_POR_VEZ} />
+          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {filtradas.slice(0, visiveis).map((oferta) => (
+              <OfferCard key={oferta.id} oferta={oferta} />
             ))}
           </div>
           {filtradas.length > visiveis && (
             <div className="mt-6 flex justify-center">
               <button type="button" onClick={() => setVisiveis((total) => total + ITENS_POR_VEZ)}
-                className="chip rounded-full px-5 py-2 text-sm font-medium">
+                className="chip min-h-11 rounded-lg px-5 text-[15px] font-semibold">
                 Mostrar mais
               </button>
             </div>

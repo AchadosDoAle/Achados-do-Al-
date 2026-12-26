@@ -34,8 +34,8 @@ export default function BottomNav() {
             key={item.label}
             href={item.href}
             aria-current={ativo ? "page" : undefined}
-            className={`nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] leading-tight sm:text-[11px] ${
-              ativo ? "bg-gold/10 font-semibold text-gold" : "text-text-muted"
+            className={`nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-xs leading-tight ${
+              ativo ? "font-bold text-gold" : "text-text-muted"
             }`}
           >
             <item.Icone aria-hidden="true" size={21} strokeWidth={ativo ? 2.2 : 1.75} />
@@ -46,7 +46,7 @@ export default function BottomNav() {
       {/* <a> comum: o <Link> abriria o redirecionamento antes do clique e contaria a mais. */}
       <a
         href="/grupo/site-menu"
-        className="nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] leading-tight text-text-muted sm:text-[11px]"
+        className="nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-xs leading-tight text-text-muted"
       >
         <Send aria-hidden="true" size={21} strokeWidth={1.75} />
         Canal

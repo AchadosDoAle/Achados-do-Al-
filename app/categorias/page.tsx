@@ -13,21 +13,20 @@ export default function CategoriasPage() {
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
-      <Container className="p-4">
-        <h1 className="font-display text-2xl font-bold text-text">Categorias</h1>
-        <p className="mt-2 text-sm text-text-muted">Explore promoções por assunto.</p>
+      <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
+        <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">Categorias</h1>
+        <p className="mt-1.5 text-base text-text-muted">Explore promoções por assunto.</p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {categorias.map((categoria, index) => (
+          {categorias.map((categoria) => (
             <Link
               key={categoria}
               href={`/categoria/${slugificar(categoria)}`}
-              className="category-page-card group flex min-h-[52px] items-center gap-2.5 rounded-xl2 bg-card p-4 font-semibold text-text ring-1 ring-line/5"
-              style={{ animationDelay: `${Math.min(index * 24, 480)}ms` }}
+              className="category-page-card flex min-h-[60px] items-center gap-2.5 rounded-[10px] bg-card px-3 py-3 text-[15px] font-semibold md:gap-3 md:px-4 md:text-base text-text"
             >
               <span
                 aria-hidden="true"
-                className="category-page-card-emoji shrink-0 leading-none text-gold-light"
+                className="category-page-card-emoji shrink-0 leading-none"
               >
                 <CategoryIcon categoria={categoria} size={20} />
               </span>

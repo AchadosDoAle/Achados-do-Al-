@@ -20,7 +20,7 @@ export default function AplicativoIOSPage() {
           <span aria-hidden="true">←</span> Voltar ao Achados do Alê
         </Link>
 
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.23em] text-gold">Aplicativo para iPhone</p>
+        <p className="mb-3 text-[15px] font-semibold text-gold">Aplicativo para iPhone</p>
         <h1 id="titulo-ios" className="font-display text-5xl font-extrabold tracking-tight text-white sm:text-7xl">
           EM BREVE!
         </h1>

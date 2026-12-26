@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2, Tag } from "lucide-react";
+import { Copy, Share2 } from "lucide-react";
 import { useState } from "react";
 
 export function BotaoCopiarCupom({ cupom }: { cupom: string }) {
@@ -15,10 +15,10 @@ export function BotaoCopiarCupom({ cupom }: { cupom: string }) {
   return (
     <button
       onClick={copiar}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-trust/15 px-4 py-2 text-sm font-medium text-trust"
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gold px-4 text-[15px] font-bold text-gold hover:bg-gold/10"
     >
-      <Tag aria-hidden="true" size={15} strokeWidth={1.9} className="shrink-0" />
-      {copiado ? "Cupom copiado!" : `Copiar cupom ${cupom}`}
+      <Copy aria-hidden="true" size={17} strokeWidth={1.9} className="shrink-0" />
+      {copiado ? "Cupom copiado!" : "Copiar cupom"}
     </button>
   );
 }
@@ -80,7 +80,7 @@ export function BotaoCompartilhar({
   return (
     <button
       onClick={compartilhar}
-      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-card px-4 py-3 text-sm font-medium text-text ring-1 ring-line/10 hover:ring-gold/40"
+      className="inline-flex min-h-14 flex-[1_1_150px] items-center justify-center gap-2 rounded-lg border border-line/15 bg-card px-5 text-base font-semibold text-text hover:border-line/30"
     >
       <Share2 aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" />
       {feedback || "Compartilhar"}

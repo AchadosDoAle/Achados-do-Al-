@@ -61,27 +61,17 @@ export default function CategoryChips({
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2" ref={menuRef}>
-      <button
-        type="button"
-        onClick={() => selecionar("Todos")}
-        data-ativo={selecionada === "Todos"}
-        className="chip flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium"
-      >
-        Todos
-      </button>
-
-      <div className="relative min-w-0">
+    <div className="min-w-0 max-md:flex-1" ref={menuRef}>
         <button
           type="button"
           aria-haspopup="true"
           aria-expanded={aberto}
           onClick={() => setAberto((atual) => !atual)}
           data-ativo={selecionada !== "Todos"}
-          className="chip flex h-9 max-w-[230px] items-center gap-2 rounded-full px-4 text-sm font-medium sm:max-w-none"
+          className="chip flex h-11 w-full items-center justify-between gap-2 rounded-lg px-3.5 text-[15px] font-semibold"
         >
           <span className="truncate">
-            {selecionada === "Todos" ? "Categorias" : selecionada}
+            {selecionada === "Todos" ? "Todas as categorias" : selecionada}
           </span>
           <svg
             aria-hidden="true"
@@ -100,7 +90,7 @@ export default function CategoryChips({
         </button>
 
         {aberto && (
-          <div className="entrada-suave absolute left-0 top-[calc(100%+8px)] z-40 w-[min(92vw,680px)] rounded-2xl border border-line/10 bg-bg-secondary p-3 shadow-2xl shadow-black/20">
+          <div className="entrada-suave absolute left-0 top-[52px] z-40 w-full max-w-[720px] rounded-xl border border-line/10 bg-bg-secondary p-3 shadow-2xl shadow-black/20">
             <div className="mb-3 flex items-center gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-line/10">
               <Search aria-hidden="true" size={16} className="shrink-0 text-text-muted" />
               <input
@@ -113,6 +103,15 @@ export default function CategoryChips({
             </div>
 
             <div className="max-h-[55vh] overflow-y-auto pr-1">
+              {!busca.trim() && (
+                <button
+                  type="button"
+                  onClick={() => selecionar("Todos")}
+                  className="mb-2 min-h-11 w-full rounded-lg px-3 text-left text-sm font-bold text-gold-light hover:bg-line/5"
+                >
+                  Ver todas as categorias
+                </button>
+              )}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                 {opcoesFiltradas.map((categoria) => {
                   const ativa = categoria === selecionada;
@@ -156,7 +155,6 @@ export default function CategoryChips({
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }

@@ -39,11 +39,10 @@ export default async function CategoriaPage({ params }: { params: { slug: string
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
-      <Container className="p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-gold">Categoria</p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-text">Promoções de {categoria}</h1>
-        <p className="mt-2 text-sm text-text-muted">Achadinhos e ofertas selecionados nesta categoria.</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
+        <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">Promoções de {categoria}</h1>
+        <p className="mt-1.5 text-base text-text-muted">Achadinhos e ofertas selecionados nesta categoria.</p>
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {ofertas.map((oferta) => <OfferCard key={oferta.id} oferta={oferta} />)}
         </div>
         {ofertas.length === 0 && <p className="mt-6 text-sm text-text-muted">Nenhuma oferta publicada nesta categoria agora.</p>}

@@ -59,19 +59,19 @@ export default function FavoritosPage() {
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
-      <Container className="p-4">
-        <h1 className="mb-4 font-display text-xl font-bold text-text">
+      <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
+        <h1 className="mb-5 font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">
           Seus favoritos
         </h1>
         {carregando ? (
-          <p className="text-sm text-text-muted">Carregando...</p>
+          <p className="text-base text-text-muted">Carregando...</p>
         ) : ofertas.length === 0 ? (
-          <p className="text-sm text-text-muted">
+          <p className="text-base text-text-muted">
             Toque no coração ♡ de uma oferta para guardá-la aqui. Os
             favoritos ficam salvos só neste navegador.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {ofertas.map((oferta) => (
               <OfferCard key={oferta.id} oferta={oferta} />
             ))}
