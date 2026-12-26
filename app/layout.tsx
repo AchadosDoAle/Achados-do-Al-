@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Baloo_2, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import AnalyticsConsentGate from "@/components/AnalyticsConsentGate";
 import AppInstallPrompt from "@/components/AppInstallPrompt";
 import LivePublicUpdates from "@/components/LivePublicUpdates";
@@ -9,15 +9,17 @@ import TransicaoDePaginas from "@/components/TransicaoDePaginas";
 import { NOME_MARCA, URL_SITE } from "@/lib/seo-brand";
 import "./globals.css";
 
-const baloo = Baloo_2({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+// Fontes guardadas no projeto: baixá-las do Google a cada build derrubava a publicação
+// de vez em quando, porque ele às vezes responde com um endereço que o Next.js não entende.
+const baloo = localFont({
+  src: "./fonts/baloo-2-latin.woff2",
+  weight: "600 700",
   variable: "--font-display",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "400 600",
   variable: "--font-body",
 });
 
