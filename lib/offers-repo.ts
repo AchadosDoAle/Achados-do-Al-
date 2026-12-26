@@ -143,7 +143,7 @@ export async function contarDestaquesOcupados(supabase: SupabaseClient, ignorarI
 
 const CAMPOS_ADMIN_LISTA = [
   "id", "slug", "titulo", "loja", "categoria", "marca", "modelo",
-  "preco_antigo", "preco_atual", "preco_pix", "preco_observacao", "cupom", "cupom_descricao",
+  "preco_antigo", "preco_atual", "preco_pix", "preco_observacao", "cupom", "cupom_descricao", "link_cupom",
   "validade_promocao", "link_produto", "oferta_black", "destaque_imperdivel", "destaque_ate", "status", "criado_em", "atualizado_em",
   "publicado_em", "imagem_principal", "texto_publicacao"
 ].join(",");

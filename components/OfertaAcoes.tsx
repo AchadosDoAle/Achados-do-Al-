@@ -2,6 +2,7 @@
 
 import { Copy, Share2 } from "lucide-react";
 import { useState } from "react";
+import { textoComResgateShopee } from "@/lib/cupom-shopee";
 
 export function BotaoCopiarCupom({ cupom }: { cupom: string }) {
   const [copiado, setCopiado] = useState(false);
@@ -30,6 +31,7 @@ export function BotaoCompartilhar({
   preco,
   precoPix,
   url,
+  linkCupom,
 }: {
   titulo: string;
   loja: string;
@@ -37,6 +39,7 @@ export function BotaoCompartilhar({
   preco?: number;
   precoPix?: boolean;
   url: string;
+  linkCupom?: string;
 }) {
   const [feedback, setFeedback] = useState("");
 
@@ -56,7 +59,7 @@ export function BotaoCompartilhar({
     linhas.push(`🏪 ${loja}`);
     linhas.push("");
     linhas.push(`🔗 ${url}`);
-    return linhas.join("\n");
+    return textoComResgateShopee(linhas.join("\n"), { loja, linkCupom, linkProduto: url });
   }
 
   async function compartilhar() {

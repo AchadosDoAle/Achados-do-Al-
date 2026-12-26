@@ -28,6 +28,8 @@ import { LIMITE_DESTAQUES_IMPERDIVEIS, dataPromocaoJaPassou, destaqueImperdivelA
 import { useBlackFridayAtiva } from "@/lib/black-friday";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { garantirTagAmazon } from "@/lib/amazon-affiliate";
+import { ROTULO_RESGATE_SHOPEE, ehLojaShopee, resgateShopeeAtivo, textoComResgateShopee } from "@/lib/cupom-shopee";
+import { LINK_RESGATE_SHOPEE_INICIAL, obterLinkResgateShopee } from "@/lib/cupom-shopee-config";
 
 const STATUS_OPCOES_BASE: StatusOferta[] = ["rascunho", "agendada", "publicada", "expirada", "arquivada"];
 const CATEGORIAS_DISPONIVEIS = CATEGORIAS_ADMIN;
@@ -44,6 +46,9 @@ function imagemTemUrlValida(url: string): boolean {
 
 const classeCard = "rounded-[22px] border border-brand/10 bg-white p-5 shadow-sm";
 const paraCaixaAlta = (valor: string) => valor.toLocaleUpperCase("pt-BR");
+const BENEFICIOS_FRETE = ["MELI+", "AMAZON PRIME", "SHOPEE"] as const;
+type BeneficioFrete = (typeof BENEFICIOS_FRETE)[number];
+const ehBeneficioFrete = (condicao: string) => (BENEFICIOS_FRETE as readonly string[]).includes(condicao);
 
 function datetimeLocalBrasilia(data: Date) {
   const partes = new Intl.DateTimeFormat("en-CA", {
@@ -118,8 +123,9 @@ function normalizarTextosOferta(valores: OfertaFormValues): OfertaFormValues {
     capacidade: paraCaixaAlta(valores.capacidade || ""),
     observacoes: paraCaixaAlta(valores.observacoes || ""),
     precoObservacao: paraCaixaAlta(valores.precoObservacao || ""),
-    // O texto da publicação é mantido exatamente como foi colado/editado.
-    textoPublicacao: valores.textoPublicacao || "",
+    // O texto da publicação é mantido como foi colado/editado; só o link de
+    // resgate da Shopee entra (ou sai) conforme a chave do cadastro.
+    textoPublicacao: textoComResgateShopee(valores.textoPublicacao || "", valores),
   };
 }
 
@@ -157,6 +163,18 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
     // A consulta é necessária só ao abrir o formulário ou trocar a oferta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ofertaExistente?.id]);
+
+  const [linkResgatePadrao, setLinkResgatePadrao] = useState(LINK_RESGATE_SHOPEE_INICIAL);
+  useEffect(() => {
+    let montado = true;
+    void obterLinkResgateShopee(supabase).then((link) => { if (montado) setLinkResgatePadrao(link); });
+    return () => { montado = false; };
+    // O link padrão só precisa ser lido ao abrir o formulário.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const lojaEhShopee = ehLojaShopee(valores.loja);
+  const resgateAtivo = resgateShopeeAtivo(valores);
+  const textoFinal = textoComResgateShopee(valores.textoPublicacao ?? "", valores);
 
   const statusOpcoes = STATUS_OPCOES_BASE.includes(valores.status)
     ? STATUS_OPCOES_BASE
@@ -204,6 +222,10 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
       // manualmente quando a categoria selecionada no menu for "Bebidas".
       if (campo === "categoria" && valor !== "Bebidas") {
         proximo.bebidaAlcoolica = false;
+      }
+      // O resgate da Shopee não acompanha a oferta quando ela muda de loja.
+      if (campo === "loja" && resgateShopeeAtivo(atual) && !ehLojaShopee(proximo.loja)) {
+        proximo.linkCupom = "";
       }
       return proximo;
     });
@@ -267,7 +289,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
     }));
   }
 
-  function selecionarBeneficioFrete(beneficio: "MELI+" | "AMAZON PRIME") {
+  function selecionarBeneficioFrete(beneficio: BeneficioFrete) {
     setValores((atual) => ({
       ...atual,
       freteGratis: true,
@@ -278,7 +300,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
   function limparBeneficioFrete() {
     setValores((atual) => {
       const condicaoAtual = paraCaixaAlta((atual.freteCondicao || "").trim());
-      const veioDeBeneficio = condicaoAtual === "MELI+" || condicaoAtual === "AMAZON PRIME";
+      const veioDeBeneficio = ehBeneficioFrete(condicaoAtual);
       return {
         ...atual,
         freteCondicao: veioDeBeneficio ? "" : atual.freteCondicao,
@@ -289,7 +311,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
   function atualizarFreteGratis(ativo: boolean) {
     setValores((atual) => {
       const condicaoAtual = paraCaixaAlta((atual.freteCondicao || "").trim());
-      const veioDeBeneficio = condicaoAtual === "MELI+" || condicaoAtual === "AMAZON PRIME";
+      const veioDeBeneficio = ehBeneficioFrete(condicaoAtual);
       return {
         ...atual,
         freteGratis: ativo,
@@ -328,23 +350,29 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
     );
     setCamposParaRevisar(naoReconhecidos);
 
-    setValores((atual) => ({
-      ...atual,
-      ...(!ofertaExistente
-        ? {
-            categoria: resultado.valores.categoria ?? "",
-            marca: resultado.valores.marca ?? "",
-            modelo: resultado.valores.modelo ?? "",
-          }
-        : {}),
-      ...resultado.valores,
-      // O reconhecimento do texto não marca produtos como alcoólicos.
-      // Preserva a escolha manual somente se a categoria continuar em "Bebidas".
-      bebidaAlcoolica: String(resultado.valores.categoria ?? atual.categoria ?? "") === "Bebidas"
-        ? atual.bebidaAlcoolica
-        : false,
-      textoPublicacao: texto,
-    }));
+    setValores((atual) => {
+      // Texto novo em oferta nova: o link de cupom do texto anterior não vale mais.
+      const textoMudou = texto !== (atual.textoPublicacao ?? "").trim();
+      const linkCupomAtual = !ofertaExistente && textoMudou ? "" : atual.linkCupom;
+      return {
+        ...atual,
+        linkCupom: linkCupomAtual || (resultado.usarLinkResgatePadrao ? linkResgatePadrao : ""),
+        ...(!ofertaExistente
+          ? {
+              categoria: resultado.valores.categoria ?? "",
+              marca: resultado.valores.marca ?? "",
+              modelo: resultado.valores.modelo ?? "",
+            }
+          : {}),
+        ...resultado.valores,
+        // O reconhecimento do texto não marca produtos como alcoólicos.
+        // Preserva a escolha manual somente se a categoria continuar em "Bebidas".
+        bebidaAlcoolica: String(resultado.valores.categoria ?? atual.categoria ?? "") === "Bebidas"
+          ? atual.bebidaAlcoolica
+          : false,
+        textoPublicacao: texto,
+      };
+    });
 
     if (resultado.valores.loja) {
       if (LOJAS_AFILIADAS.includes(resultado.valores.loja)) {
@@ -697,8 +725,8 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
               <span className="rounded-full bg-brand/5 px-2.5 py-1 text-[10px] font-semibold text-brand">AO LADO PARA GANHAR TEMPO</span>
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
-              {valores.textoPublicacao ? (
-                <PreviaWhatsApp texto={valores.textoPublicacao} />
+              {textoFinal ? (
+                <PreviaWhatsApp texto={textoFinal} />
               ) : (
                 <div className="flex h-full min-h-[260px] items-center justify-center rounded-xl border border-dashed border-ink/10 bg-cream/35 px-5 text-center text-sm text-ink/45">
                   Cole uma promoção à esquerda. A prévia aparece aqui sem ocupar outra linha da tela.
@@ -1051,6 +1079,30 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
               <Campo rotulo="Cupom"><input className={`${classeInput} uppercase`} value={valores.cupom} onChange={(e) => atualizarCampo("cupom", e.target.value)} /></Campo>
               <Campo rotulo="Link do cupom"><input type="url" className={classeInput} value={valores.linkCupom} onChange={(e) => atualizarCampo("linkCupom", e.target.value)} /></Campo>
             </div>
+            <label className={`flex items-center justify-between gap-4 rounded-2xl bg-cream px-4 py-3 ${lojaEhShopee ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink">{ROTULO_RESGATE_SHOPEE}</span>
+                <span className="mt-0.5 block text-xs leading-5 text-ink/55">
+                  {!lojaEhShopee
+                    ? "Disponível quando a loja da oferta é Shopee."
+                    : resgateAtivo
+                      ? "Ligado: o link do cupom aparece na página da oferta e no texto, depois do link do produto."
+                      : "Ligue para usar o link padrão. Ele liga sozinho quando o texto colado traz cupom para resgatar."}
+                </span>
+              </span>
+              <span className="relative inline-flex h-[31px] w-[51px] shrink-0 items-center">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="peer sr-only"
+                  checked={resgateAtivo}
+                  disabled={!lojaEhShopee}
+                  onChange={(e) => atualizarCampo("linkCupom", e.target.checked ? linkResgatePadrao : "")}
+                />
+                <span className="absolute inset-0 rounded-full bg-[#dcdce0] transition-colors peer-checked:bg-[#34C759] peer-focus-visible:ring-4 peer-focus-visible:ring-brand/25" />
+                <span className="absolute left-0.5 h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,.25)] transition-transform peer-checked:translate-x-5" />
+              </span>
+            </label>
             <Campo rotulo="Descrição do cupom"><textarea className={`${classeInput} uppercase`} rows={2} value={valores.cupomDescricao} onChange={(e) => atualizarCampo("cupomDescricao", e.target.value)} /></Campo>
             <div className="rounded-2xl bg-cream p-3 sm:p-4">
               <label className="flex items-center gap-2 text-sm font-medium text-ink">
@@ -1068,8 +1120,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
                     <p className="text-sm font-semibold text-ink">Benefício de frete grátis</p>
                     <p className="mt-0.5 text-xs text-ink/50">Opcional. Escolha somente se a oferta exigir um destes benefícios.</p>
                   </div>
-                  {(paraCaixaAlta((valores.freteCondicao || "").trim()) === "MELI+" ||
-                    paraCaixaAlta((valores.freteCondicao || "").trim()) === "AMAZON PRIME") && (
+                  {ehBeneficioFrete(paraCaixaAlta((valores.freteCondicao || "").trim())) && (
                     <button
                       type="button"
                       onClick={limparBeneficioFrete}
@@ -1080,28 +1131,19 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
                   )}
                 </div>
 
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-3 text-sm font-semibold text-ink transition hover:border-brand/25 hover:bg-brand/[0.025]">
-                    <input
-                      type="radio"
-                      name="beneficioFreteGratis"
-                      value="MELI+"
-                      checked={paraCaixaAlta((valores.freteCondicao || "").trim()) === "MELI+"}
-                      onChange={() => selecionarBeneficioFrete("MELI+")}
-                    />
-                    <span className="min-w-0 break-words">MELI+</span>
-                  </label>
-
-                  <label className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-3 text-sm font-semibold text-ink transition hover:border-brand/25 hover:bg-brand/[0.025]">
-                    <input
-                      type="radio"
-                      name="beneficioFreteGratis"
-                      value="AMAZON PRIME"
-                      checked={paraCaixaAlta((valores.freteCondicao || "").trim()) === "AMAZON PRIME"}
-                      onChange={() => selecionarBeneficioFrete("AMAZON PRIME")}
-                    />
-                    <span className="min-w-0 break-words">AMAZON PRIME</span>
-                  </label>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {BENEFICIOS_FRETE.map((beneficio) => (
+                    <label key={beneficio} className="flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-ink/10 bg-white px-3 py-3 text-sm font-semibold text-ink transition hover:border-brand/25 hover:bg-brand/[0.025]">
+                      <input
+                        type="radio"
+                        name="beneficioFreteGratis"
+                        value={beneficio}
+                        checked={paraCaixaAlta((valores.freteCondicao || "").trim()) === beneficio}
+                        onChange={() => selecionarBeneficioFrete(beneficio)}
+                      />
+                      <span className="min-w-0 break-words">{beneficio}</span>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -1111,7 +1153,7 @@ export default function OfferForm({ ofertaExistente }: { ofertaExistente?: Ofert
                     className={`${classeInput} uppercase`}
                     value={valores.freteCondicao ?? ""}
                     onChange={(e) => atualizarCampo("freteCondicao", e.target.value)}
-                    placeholder="Ex.: acima de R$ 79, MELI+ ou AMAZON PRIME"
+                    placeholder="Ex.: acima de R$ 79, MELI+, AMAZON PRIME ou SHOPEE"
                   />
                 </Campo>
               </div>

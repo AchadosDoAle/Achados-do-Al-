@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Ticket } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -18,6 +18,7 @@ import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { obterBlackFridayAtiva } from "@/lib/black-friday-servidor";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
 import { formatarDataPublicacao } from "@/lib/datas";
+import { ROTULO_RESGATE_SHOPEE, resgateShopeeAtivo } from "@/lib/cupom-shopee";
 import {
   descricaoSocialDaOferta,
   imagensSociaisDaOferta,
@@ -97,6 +98,7 @@ export default async function PaginaOferta({
 
   const expirada = ofertaEstaExpirada(oferta);
   const bebidaAlcoolica = ofertaEhBebidaAlcoolica(oferta);
+  const resgateShopee = resgateShopeeAtivo(oferta);
 
   // Quando existe preço à vista no Pix, ele é o menor preço efetivo da oferta
   // e por isso é usado como referência para o percentual de desconto.
@@ -298,12 +300,12 @@ export default async function PaginaOferta({
               <div className="mt-5 rounded-[10px] border-[1.5px] border-dashed border-gold px-4 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm text-text-muted">{oferta.cupom ? "Use este cupom no carrinho" : "Cupom desta oferta"}</p>
+                    <p className="text-sm text-text-muted">{oferta.cupom ? "Use este cupom no carrinho" : resgateShopee ? "Ative o cupom antes de comprar" : "Cupom desta oferta"}</p>
                     {oferta.cupom ? <p className="break-words text-xl font-bold leading-snug text-text">{oferta.cupom}</p> : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {oferta.cupom && <BotaoCopiarCupom cupom={oferta.cupom} />}
-                    {oferta.linkCupom && (
+                    {oferta.linkCupom && !resgateShopee && (
                       <a
                         href={`${linkFinal}?d=cupom`}
                         target="_blank"
@@ -315,6 +317,17 @@ export default async function PaginaOferta({
                     )}
                   </div>
                 </div>
+                {resgateShopee && (
+                  <a
+                    href={`${linkFinal}?d=cupom`}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow sponsored"
+                    className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-gold underline decoration-2 underline-offset-4 hover:no-underline"
+                  >
+                    <Ticket aria-hidden="true" size={18} strokeWidth={1.9} className="shrink-0" />
+                    {ROTULO_RESGATE_SHOPEE}
+                  </a>
+                )}
                 {oferta.cupomDescricao && (
                   <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-text">{oferta.cupomDescricao}</p>
                 )}
@@ -337,6 +350,7 @@ export default async function PaginaOferta({
                 preco={precoPrincipalDaOferta(oferta)}
                 precoPix={precoPrincipalEhPix(oferta)}
                 url={urlCurtaDaOferta(oferta.slug, oferta.atualizadoEm)}
+                linkCupom={oferta.linkCupom}
               />
             </div>
 

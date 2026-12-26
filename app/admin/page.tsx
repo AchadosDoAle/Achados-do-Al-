@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import ChaveBlackFriday from "@/components/admin/ChaveBlackFriday";
+import LinkResgateShopee from "@/components/admin/LinkResgateShopee";
 
 type MetricKey = "ofertasAtivas" | "cuponsAtivos" | "ofertasVencidas" | "cuponsVencidos" | "rascunhos" | "cuponsArquivados";
 type Metrics = Record<MetricKey, number>;
@@ -98,6 +99,8 @@ export default function AdminHomePage() {
           ))}
         </div>
       </section>
+
+      <LinkResgateShopee />
 
       <ChaveBlackFriday />
 
