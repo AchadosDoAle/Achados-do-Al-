@@ -8,6 +8,8 @@ import { garantirTagAmazon } from "@/lib/amazon-affiliate";
 import { salvarNovaOferta } from "@/lib/offers-repo";
 import { codigoCurtoDaOferta } from "@/lib/oferta-share";
 import { URL_SITE } from "@/lib/seo-brand";
+import { detectarResgateShopee, ehLojaShopee, textoComResgateShopee } from "@/lib/cupom-shopee";
+import { obterLinkResgateShopee } from "@/lib/cupom-shopee-config";
 import type { OfertaFormValues } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -28,6 +30,9 @@ export const dynamic = "force-dynamic";
  *   status?      "publicada" (padrão) ou "rascunho"
  * }
  * Resposta 200: { ok, duplicada, id, slug, codigo, urlCurta, categoria, oferta: <linha completa do banco> }
+ * Shopee: quando o texto traz o link de resgate de cupom, ou manda resgatar cupons, a oferta é gravada com link_cupom
+ * e o texto ganha esse link depois do link do produto. Para postar no canal, use oferta.texto_publicacao da resposta,
+ * e não o texto enviado.
  * Erros: 401 sem login/sem permissão · 400 corpo inválido · 422 faltou dado (campo "erro" explica) · 500 falha ao gravar.
  */
 
@@ -101,7 +106,14 @@ export async function POST(req: Request) {
     imagemPrincipal = texto(corpo.imagemUrl);
   }
 
-  // 4) Grava (mesma função do formulário).
+  // 4) Resgate de cupom da Shopee: link do texto ou, se ele só manda resgatar, o link padrão do painel.
+  let linkCupom = lido.linkCupom;
+  if (ehLojaShopee(loja) && !linkCupom) {
+    const resgate = detectarResgateShopee(textoOferta);
+    linkCupom = resgate.link ?? (resgate.pedeResgate ? await obterLinkResgateShopee(supabase) : undefined);
+  }
+
+  // 5) Grava (mesma função do formulário).
   const status = corpo.status === "rascunho" ? "rascunho" : "publicada";
   const valores = {
     ...lido,
@@ -109,6 +121,7 @@ export async function POST(req: Request) {
     loja,
     categoria,
     linkProduto,
+    linkCupom,
     marca: caixaAlta(lido.marca),
     modelo: caixaAlta(lido.modelo),
     cupom: caixaAlta(lido.cupom),
@@ -120,7 +133,7 @@ export async function POST(req: Request) {
     capacidade: caixaAlta(lido.capacidade),
     precoObservacao: caixaAlta(lido.precoObservacao),
     textoOriginal: textoOferta,
-    textoPublicacao: textoOferta,
+    textoPublicacao: textoComResgateShopee(textoOferta, { loja, linkCupom, linkProduto }),
     imagemPrincipal,
     bebidaAlcoolica: categoria === "Bebidas" && corpo.bebidaAlcoolica === true,
     destaqueImperdivel: false,

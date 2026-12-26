@@ -50,6 +50,7 @@ import { textoCorrespondeBusca } from "@/lib/admin-search";
 import { formatarDataPublicacao } from "@/lib/datas";
 import { CATEGORIAS_ADMIN, LOJAS_AFILIADAS_ORDENADAS } from "@/lib/mock-data";
 import { precoPrincipalDaOferta, urlCurtaDaOferta } from "@/lib/oferta-share";
+import { resgateShopeeAtivo, textoComResgateShopee } from "@/lib/cupom-shopee";
 import type { ResumoAvisosOferta } from "@/app/api/admin/ofertas/avisos/route";
 
 const ITENS_POR_PAGINA = 30;
@@ -114,9 +115,9 @@ function ofertaCorrespondeBusca(oferta: Oferta, termo: string) {
 }
 
 function textoDaPublicacao(oferta: Oferta) {
-  if (oferta.textoPublicacao?.trim()) return oferta.textoPublicacao.trim();
+  if (oferta.textoPublicacao?.trim()) return textoComResgateShopee(oferta.textoPublicacao.trim(), oferta);
   const preco = precoPrincipalDaOferta(oferta);
-  return [
+  const texto = [
     oferta.titulo,
     oferta.precoAntigo ? `De ${formatarReal(oferta.precoAntigo)}` : "",
     preco != null ? `Por ${formatarReal(preco)}` : "",
@@ -125,6 +126,7 @@ function textoDaPublicacao(oferta: Oferta) {
   ]
     .filter(Boolean)
     .join("\n");
+  return textoComResgateShopee(texto, oferta);
 }
 
 function contarFiltros(filtros: FiltrosOfertasAdmin) {
@@ -363,7 +365,9 @@ export default function ListaOfertasPage() {
     const url = urlCurtaDaOferta(oferta.slug, oferta.atualizadoEm);
     try {
       if (navigator.share) {
-        await navigator.share({ title: oferta.titulo, text: textoDaPublicacao(oferta), url });
+        const text = textoDaPublicacao(oferta);
+        // O celular cola a "url" no fim do texto; com resgate da Shopee, o link do cupom precisa ser o último.
+        await navigator.share(resgateShopeeAtivo(oferta) ? { title: oferta.titulo, text } : { title: oferta.titulo, text, url });
       } else {
         await navigator.clipboard.writeText(url);
         setAviso("Link da oferta copiado.");

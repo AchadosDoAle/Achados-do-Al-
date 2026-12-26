@@ -5,10 +5,13 @@ import {
 } from "./mock-data";
 import { OfertaFormValues } from "./types";
 import { detectarLojaDeclarada } from "./detectar-loja-declarada";
+import { detectarResgateShopee, ehLojaShopee } from "./cupom-shopee";
 
 export type ResultadoLeituraOferta = {
   valores: Partial<OfertaFormValues>;
   camposDetectados: string[];
+  /** Oferta da Shopee que manda resgatar cupom, mas sem o link no texto: usar o link padrão. */
+  usarLinkResgatePadrao: boolean;
 };
 
 /** Normaliza Markdown/WhatsApp sem alterar o texto original. */
@@ -532,6 +535,10 @@ function detectarCupomOferta(texto: string) {
     "EXCLUSIVO",
     "PROMOCAO",
     "PROMOÇÃO",
+    // "CUPOM: RESGATE OS CUPONS NA PÁGINA" é uma instrução, não um código.
+    "RESGATE",
+    "RESGATAR",
+    "AQUI",
   ]);
 
   for (const regex of regexes) {
@@ -639,7 +646,11 @@ export function interpretarTextoOferta(textoOriginal: string): ResultadoLeituraO
   const urls = Array.from(texto.matchAll(/https?:\/\/[^\s)\]}]+/gi)).map((m) =>
     m[0].replace(/[.,;]+$/, "")
   );
-  const linkProduto = urls.find((url) => !/achadosdoale\.com\/grupo/i.test(url));
+  const resgateShopee = ehLojaShopee(loja) ? detectarResgateShopee(texto) : undefined;
+  if (resgateShopee?.link) valores.linkCupom = resgateShopee.link;
+  if (resgateShopee?.pedeResgate) detectados.push("resgate de cupom da Shopee");
+  // O link de resgate pode vir antes do link do produto e não pode ocupar o lugar dele.
+  const linkProduto = urls.find((url) => !/achadosdoale\.com\/grupo/i.test(url) && url !== resgateShopee?.link);
   if (linkProduto) {
     valores.linkProduto = linkProduto;
     detectados.push("link do produto");
@@ -710,5 +721,9 @@ export function interpretarTextoOferta(textoOriginal: string): ResultadoLeituraO
 
   valores.textoPublicacao = textoOriginal;
 
-  return { valores, camposDetectados: detectados };
+  return {
+    valores,
+    camposDetectados: detectados,
+    usarLinkResgatePadrao: Boolean(resgateShopee?.pedeResgate && !resgateShopee.link),
+  };
 }

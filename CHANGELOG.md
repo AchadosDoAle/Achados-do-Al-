@@ -1,3 +1,11 @@
+## 2026-12-26 — Resgate de cupom da Shopee
+
+- Cadastro de ofertas: chave "Resgate de cupom na Shopee" na seção de cupom e opção SHOPEE no benefício de frete grátis.
+- A chave liga sozinha quando o texto da Shopee traz o link de resgate ou manda resgatar cupons. Vale também para ofertas que chegam por `/api/admin/ofertas/importar`.
+- O link aparece na página da oferta e no texto da publicação e do botão Compartilhar, sempre depois do link do produto.
+- Home do painel: campo para trocar o link padrão. Exige o SQL `20261226_link_resgate_shopee.sql`; sem ele, o site usa o link inicial.
+- Correção: "CUPOM: RESGATE OS CUPONS NA PÁGINA" não vira mais o código de cupom "RESGATE".
+
 ## 2026-12-24 — Convites do canal e do app com origem
 
 - Links com origem: `/grupo/ORIGEM` (canal do WhatsApp) e `/baixar/ORIGEM` (Play Store; no iPhone abre `/app/ios`). A origem é livre: letras, números e hífen. `/grupo` continua funcionando.
