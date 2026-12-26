@@ -41,7 +41,8 @@ export default async function HomePage({
     (oferta) => oferta.status === "publicada" && !ofertaEstaExpirada(oferta)
   );
   const destaques = ofertasAtivas.filter(destaqueImperdivelAtivo).slice(0, LIMITE_DESTAQUES_IMPERDIVEIS);
-  const recentes = ofertasAtivas.slice(0, LIMITE_DESTAQUES_IMPERDIVEIS);
+  // Sobra para completar o carrossel mesmo quando os destaques também estão entre as mais recentes.
+  const recentes = ofertasAtivas.slice(0, LIMITE_DESTAQUES_IMPERDIVEIS * 2);
   // Data no fuso de Brasília, para contar o que entrou "hoje" no site.
   const diaBrasilia = (data: string | number) =>
     new Date(data).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -60,7 +61,11 @@ export default async function HomePage({
     .sort((a, b) => (contagemLojas.get(b) ?? 0) - (contagemLojas.get(a) ?? 0))
     .slice(0, 6);
   // A lista ao lado do carrossel não repete o que já está passando nele.
-  const noCarrossel = destaques.length ? destaques : recentes;
+  const idsDestaques = new Set(destaques.map((oferta) => oferta.id));
+  const noCarrossel = [
+    ...destaques,
+    ...recentes.filter((oferta) => !idsDestaques.has(oferta.id)),
+  ].slice(0, LIMITE_DESTAQUES_IMPERDIVEIS);
   const descontosHoje = maioresDescontos(ofertasDeHoje, noCarrossel, 5);
   const descontosDeHoje = descontosHoje.length === 5;
   const resumo = {

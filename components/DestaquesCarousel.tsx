@@ -152,14 +152,20 @@ export default function DestaquesCarousel({
       return item.destaqueImperdivel && Number.isFinite(validade) && (agora === 0 || validade > agora);
     })
     .slice(0, MAXIMO_CARDS);
-  const mostrandoDestaques = destaquesVigentes.length > 0;
-  const slides = mostrandoDestaques ? destaquesVigentes : recentes.slice(0, MAXIMO_CARDS);
+  // Imperdíveis vigentes ficam fixos na frente; o resto dos 10 cards é completado
+  // com as ofertas mais recentes que ainda não estão no carrossel.
+  const idsDestaque = new Set(destaquesVigentes.map((item) => item.id));
+  const slides = [
+    ...destaquesVigentes,
+    ...recentes.filter((item) => !idsDestaque.has(item.id)),
+  ].slice(0, MAXIMO_CARDS);
+  const ehDestaque = (item: Oferta | undefined) => Boolean(item && idsDestaque.has(item.id));
   const total = slides.length;
   const posicao = total > 0 ? indice % total : 0;
   const oferta = slides[posicao];
 
-  const atualRef = useRef({ slides, posicao, mostrandoDestaques });
-  atualRef.current = { slides, posicao, mostrandoDestaques };
+  const atualRef = useRef({ slides, posicao, idsDestaque });
+  atualRef.current = { slides, posicao, idsDestaque };
 
   const finalizarTransicao = useCallback(() => {
     const movimento = transicaoRef.current;
@@ -187,8 +193,8 @@ export default function DestaquesCarousel({
       return;
     }
     const movimento: TransicaoSlide = {
-      origem: { oferta: atual.slides[atual.posicao], posicao: atual.posicao, eraDestaque: atual.mostrandoDestaques },
-      destino: { oferta: atual.slides[proximoIndice], posicao: proximoIndice, eraDestaque: atual.mostrandoDestaques },
+      origem: { oferta: atual.slides[atual.posicao], posicao: atual.posicao, eraDestaque: atual.idsDestaque.has(atual.slides[atual.posicao]?.id ?? "") },
+      destino: { oferta: atual.slides[proximoIndice], posicao: proximoIndice, eraDestaque: atual.idsDestaque.has(atual.slides[proximoIndice]?.id ?? "") },
       direcao: sentido,
     };
     transicaoAtiva.current = true;
@@ -260,7 +266,7 @@ export default function DestaquesCarousel({
                 </div>
               ) : (
                 <div className="h-full w-full">
-                  <SlideCard oferta={oferta} posicao={posicao} eraDestaque={mostrandoDestaques} agora={agora} />
+                  <SlideCard oferta={oferta} posicao={posicao} eraDestaque={ehDestaque(oferta)} agora={agora} />
                 </div>
               )}
             </div>
