@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { autenticarAdminPorBearer } from "@/lib/admin-bearer";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 import { interpretarTextoOferta } from "@/lib/parse-oferta-texto";
 import { CATEGORIAS_ADMIN } from "@/lib/mock-data";
 import { garantirTagAmazon } from "@/lib/amazon-affiliate";
@@ -89,8 +90,9 @@ export async function POST(req: Request) {
     if (!extensao || !bytes.length || bytes.length > LIMITE_IMAGEM) {
       return recusa(422, "Foto inválida: use JPG, PNG, WEBP, AVIF ou GIF de até 8 MB.", { campos: ["imagem"] });
     }
-    const nome = `produtos/${crypto.randomUUID()}.${extensao}`;
-    const { error } = await supabase.storage.from("ofertas").upload(nome, bytes, { contentType: mime, cacheControl: "3600", upsert: false });
+    const foto = await reduzirImagem({ bytes, tipo: mime, extensao });
+    const nome = `produtos/${crypto.randomUUID()}.${foto.extensao}`;
+    const { error } = await supabase.storage.from("ofertas").upload(nome, foto.bytes, { contentType: foto.tipo, cacheControl: "3600", upsert: false });
     if (error) { console.error("importar: upload da foto falhou", error); return recusa(500, "Falha ao enviar a foto ao armazenamento."); }
     const { data } = supabase.storage.from("ofertas").getPublicUrl(nome);
     imagemPrincipal = data.publicUrl || "";

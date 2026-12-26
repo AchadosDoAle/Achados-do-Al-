@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { usuarioEhAdmin } from "@/lib/admin-auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 
 export const runtime = "nodejs";
 
@@ -621,11 +622,16 @@ export async function POST(req: Request) {
       : imagem.tipo.includes("svg")
       ? "svg"
       : "jpg";
-    const nomeArquivo = `${crypto.randomUUID()}-auto.${extensao}`;
+    const foto = await reduzirImagem({
+      bytes: Buffer.from(imagem.bytes),
+      tipo: imagem.tipo,
+      extensao,
+    });
+    const nomeArquivo = `${crypto.randomUUID()}-auto.${foto.extensao}`;
 
     const supabase = criarClienteAdmin();
-    const { error } = await supabase.storage.from("ofertas").upload(nomeArquivo, imagem.bytes, {
-      contentType: imagem.tipo,
+    const { error } = await supabase.storage.from("ofertas").upload(nomeArquivo, foto.bytes, {
+      contentType: foto.tipo,
       upsert: false,
     });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { usuarioEhAdmin } from "@/lib/admin-auth";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 
 export const runtime = "nodejs";
 const LIMITE_BYTES = 8 * 1024 * 1024;
@@ -29,9 +30,14 @@ export async function POST(req: Request) {
     }
 
     const supabase = criarClienteAdmin();
-    const nome = `produtos/${crypto.randomUUID()}.${extensao}`;
-    const { error } = await supabase.storage.from("ofertas").upload(nome, arquivo, {
-      contentType: arquivo.type,
+    const foto = await reduzirImagem({
+      bytes: Buffer.from(await arquivo.arrayBuffer()),
+      tipo: arquivo.type,
+      extensao,
+    });
+    const nome = `produtos/${crypto.randomUUID()}.${foto.extensao}`;
+    const { error } = await supabase.storage.from("ofertas").upload(nome, foto.bytes, {
+      contentType: foto.tipo,
       cacheControl: "3600",
       upsert: false,
     });
