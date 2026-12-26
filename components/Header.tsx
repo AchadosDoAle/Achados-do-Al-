@@ -5,20 +5,18 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Container from "./Container";
 import ThemeToggle from "./ThemeToggle";
-import { Heart, History, House, LayoutGrid, Ticket, type LucideIcon } from "lucide-react";
 
-// Mesmos ícones de traço do menu inferior (mobile), para o topo ficar no mesmo padrão.
-const ITENS_MENU: { href: string; label: string; Icone: LucideIcon; ativo: (pathname: string) => boolean }[] = [
-  { href: "/", label: "Início", Icone: House, ativo: () => false },
+const ITENS_MENU: { href: string; label: string; ativo: (pathname: string) => boolean }[] = [
+  { href: "/", label: "Início", ativo: () => false },
   {
     href: "/categorias",
     label: "Categorias",
-    Icone: LayoutGrid,
+   
     ativo: (p) => p === "/categorias" || p.startsWith("/categoria/"),
   },
-  { href: "/cupons", label: "Cupons", Icone: Ticket, ativo: (p) => p === "/cupons" },
-  { href: "/favoritos", label: "Favoritos", Icone: Heart, ativo: (p) => p === "/favoritos" },
-  { href: "/perdeu", label: "Já perdeu?", Icone: History, ativo: (p) => p === "/perdeu" },
+  { href: "/cupons", label: "Cupons", ativo: (p) => p === "/cupons" },
+  { href: "/favoritos", label: "Favoritos", ativo: (p) => p === "/favoritos" },
+  { href: "/perdeu", label: "Já perdeu?", ativo: (p) => p === "/perdeu" },
 ];
 
 function CampoBusca({ className }: { className: string }) {
@@ -53,7 +51,7 @@ function CampoBusca({ className }: { className: string }) {
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Buscar produtos, lojas ou cupons"
         aria-label="Buscar produtos, lojas ou cupons"
-        className="w-full bg-transparent text-sm text-text outline-none placeholder:text-text-muted/80 [&::-webkit-search-cancel-button]:hidden"
+        className="w-full min-w-0 bg-transparent text-base md:text-[15px] text-text outline-none placeholder:text-text-muted/80 [&::-webkit-search-cancel-button]:hidden"
       />
     </form>
   );
@@ -63,72 +61,69 @@ export default function Header() {
   const pathname = usePathname();
 
   return (
-    <header className="site-header sticky top-[var(--app-top-prompt-height,0px)] z-20 md:top-0">
-      <Container className="px-3 py-2.5 sm:px-4 sm:py-3">
-        <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icon.png"
-              alt="Achado do Alê"
-              className="h-8 w-8 rounded-lg object-cover ring-1 ring-line/10 sm:h-9 sm:w-9"
-            />
-            <span className="whitespace-nowrap font-display text-base font-bold tracking-tight text-text sm:text-lg">
-              Achado<span className="text-gold"> do Alê</span>
-            </span>
-          </Link>
+    <>
+      <header className="site-header sticky top-[var(--app-top-prompt-height,0px)] z-20 border-b border-line/10 md:top-0 md:border-b-0">
+        <Container className="px-4 py-2.5 md:px-5 md:pb-2 md:pt-3.5">
+          <div className="flex items-center gap-2 md:gap-7">
+            <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icon.png"
+                alt=""
+                className="h-9 w-9 rounded-lg object-cover ring-1 ring-line/10 md:h-11 md:w-11"
+              />
+              <span className="whitespace-nowrap font-display text-lg font-bold text-text md:text-xl">
+                Achado do Alê
+              </span>
+            </Link>
 
-          <Suspense fallback={<div className="hidden flex-1 md:block" />}>
-            <CampoBusca className="search-field hidden h-10 flex-1 items-center gap-2.5 rounded-full px-4 md:flex md:max-w-sm lg:max-w-md" />
-          </Suspense>
+            <Suspense fallback={<div className="hidden flex-1 md:block" />}>
+              <CampoBusca className="search-field hidden h-[50px] flex-1 items-center gap-2.5 rounded-lg px-4 md:flex" />
+            </Suspense>
 
-          <nav className="hidden items-center gap-5 text-sm font-medium text-text-muted md:flex lg:gap-4 xl:gap-6">
-            {ITENS_MENU.map(({ href, label, Icone, ativo }) => {
-              const estaAtivo = ativo(pathname);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={estaAtivo ? "page" : undefined}
-                  className={`nav-link-modern inline-flex items-center gap-1.5 whitespace-nowrap ${estaAtivo ? "nav-link-active" : ""}`}
-                >
-                  <Icone aria-hidden="true" size={16} strokeWidth={estaAtivo ? 2.2 : 1.85} className="hidden shrink-0 lg:block" />
-                  {label}
-                </Link>
-              );
-            })}
             <a
               href="/grupo/site-topo"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-modern rounded-full bg-gold px-4 py-2 font-semibold text-on-gold hover:bg-gold-light"
+              className="btn-modern hidden h-[50px] shrink-0 items-center rounded-lg bg-gold px-5 text-[15px] font-bold text-on-gold hover:bg-gold-light md:inline-flex"
             >
               Entrar no canal
             </a>
+
+            <Link href="/perdeu" className="ml-auto flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-text md:hidden">
+              Já perdeu?
+            </Link>
             <ThemeToggle />
-          </nav>
-          <ThemeToggle className="md:hidden" />
-        </div>
+          </div>
 
-        <Suspense fallback={<div className="mt-3 h-11 md:hidden" />}>
-          <CampoBusca className="search-field mt-2.5 flex h-10 items-center gap-2.5 rounded-full px-4 sm:mt-3 md:hidden" />
-        </Suspense>
+          <Suspense fallback={<div className="mt-2 h-[46px] md:hidden" />}>
+            <CampoBusca className="search-field mt-2 flex h-[46px] items-center gap-2.5 rounded-lg px-3.5 md:hidden" />
+          </Suspense>
+        </Container>
+      </header>
 
-        <div className="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
-          <Link
-            href="/#ofertas"
-            className="chip shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
-          >
-            Ofertas de agora
-          </Link>
-          <Link
-            href="/perdeu"
-            className="chip shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold"
-          >
-            Já perdeu?
-          </Link>
-        </div>
-      </Container>
-    </header>
+      {/* Fora do cabeçalho fixo: ao rolar, só a busca acompanha a página. */}
+      <nav aria-label="Seções do site" className="hidden border-b border-line/10 md:block">
+        <Container className="flex gap-8 px-5 text-[15px]">
+          {ITENS_MENU.map(({ href, label, ativo }) => {
+            const estaAtivo = ativo(pathname);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={estaAtivo ? "page" : undefined}
+                className={`flex min-h-11 items-center border-b-[3px] pt-[3px] transition-colors ${
+                  estaAtivo
+                    ? "border-gold font-bold text-text"
+                    : "border-transparent font-medium text-text-muted hover:text-text"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </Container>
+      </nav>
+    </>
   );
 }

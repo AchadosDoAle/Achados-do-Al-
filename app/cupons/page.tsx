@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Zap } from "lucide-react";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
@@ -125,31 +124,31 @@ export default async function CuponsPage({
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
-      <Container className="p-4">
-        <h1 className="mb-1 font-display text-2xl font-bold text-text">Cupons de desconto</h1>
-        <p className="mb-5 text-sm text-text-muted">
-          Copie o código e use na finalização da compra. Cupons esgotados ficam em cinza.
+      <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
+        <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">Cupons de desconto</h1>
+        <p className="mb-5 mt-1.5 text-base text-text-muted">
+          Copie o código e use ao finalizar a compra. Cupons esgotados ficam em cinza.
         </p>
 
-        <section className="mb-6 rounded-2xl border border-line/10 bg-card/80 p-3 sm:p-4" aria-label="Filtros de cupons">
+        <section className="mb-6" aria-label="Filtros de cupons">
           <form action="/cupons" method="get" role="search" className="flex flex-col gap-3">
             <input type="hidden" name="filtro" value={filtro} />
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="search" name="busca" defaultValue={busca} aria-label="Pesquisar cupons"
                 placeholder="Buscar cupom, loja ou desconto..."
-                className="min-w-0 flex-1 rounded-xl border border-line/10 bg-bg/70 px-4 py-3 text-sm text-text outline-none focus:border-gold"
+                className="search-field h-[46px] w-full min-w-0 rounded-lg px-4 sm:w-auto sm:flex-1 text-base text-text"
               />
               <select
                 name="loja" aria-label="Filtrar cupons por loja" defaultValue={loja}
-                className="min-w-0 rounded-xl border border-line/10 bg-bg px-3 py-3 text-sm text-text outline-none focus:border-gold sm:max-w-[220px]"
+                className="chip h-[46px] shrink-0 rounded-lg px-3 text-[15px] font-semibold sm:max-w-[220px]"
               >
                 <option value="">Todas as lojas</option>
                 {lojas.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
               </select>
-              <button type="submit" className="rounded-xl bg-gold px-5 py-3 text-sm font-bold text-on-gold">Buscar</button>
+              <button type="submit" className="h-[46px] rounded-lg bg-gold px-6 text-[15px] font-bold text-on-gold">Buscar</button>
               {filtrosAtivos && (
-                <Link href="/cupons" className="rounded-xl border border-line/10 bg-bg/80 px-4 py-3 text-center text-sm font-semibold text-text hover:border-line/25">Limpar</Link>
+                <Link href="/cupons" className="inline-flex h-[46px] items-center justify-center rounded-lg px-3 text-[15px] font-semibold text-gold underline underline-offset-4">Limpar</Link>
               )}
             </div>
           </form>
@@ -159,7 +158,7 @@ export default async function CuponsPage({
                 key={item.valor}
                 href={gerarLink(item.valor)}
                 aria-current={filtro === item.valor ? "page" : undefined}
-                className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
+                className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 text-[15px] font-semibold transition-colors duration-150 ${
                   filtro === item.valor
                     ? "border-gold bg-gold text-on-gold"
                     : "border-line/10 bg-line/[0.04] text-text-muted hover:border-gold/40 hover:text-text"
@@ -171,7 +170,7 @@ export default async function CuponsPage({
           </nav>
         </section>
 
-        <p className="mb-4 text-sm text-text-muted" role="status">
+        <p className="mb-4 text-[15px] text-text-muted" role="status">
           {total} {total === 1 ? "cupom encontrado" : "cupons encontrados"}
           {filtrosAtivos ? " com os filtros selecionados." : "."}
         </p>
@@ -184,11 +183,7 @@ export default async function CuponsPage({
           <div className="space-y-8">
             {cuponsRelampago.length > 0 && (
               <section aria-labelledby="cupons-relampago">
-                <div className="mb-3 flex items-center gap-2">
-                  <Zap aria-hidden="true" size={18} strokeWidth={2.2} className="text-gold" />
-                  <h2 id="cupons-relampago" className="font-display text-lg font-bold text-text">Cupons relâmpago</h2>
-                  <span className="text-sm text-text-muted">· acabam rápido</span>
-                </div>
+                <h2 id="cupons-relampago" className="mb-3.5 font-display text-[21px] font-bold text-text">Relâmpago, acabam rápido</h2>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {cuponsRelampago.map((cupom) => <CupomCard key={cupom.id} cupom={cupom} />)}
                 </div>
@@ -197,7 +192,7 @@ export default async function CuponsPage({
             {cuponsRegulares.length > 0 && (
               <section aria-labelledby="todos-cupons">
                 {cuponsRelampago.length > 0 && (
-                  <h2 id="todos-cupons" className="mb-3 font-display text-lg font-bold text-text">Outros cupons</h2>
+                  <h2 id="todos-cupons" className="mb-3.5 font-display text-[21px] font-bold text-text">Outros cupons</h2>
                 )}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {cuponsRegulares.map((cupom) => <CupomCard key={cupom.id} cupom={cupom} />)}
@@ -209,9 +204,9 @@ export default async function CuponsPage({
 
         {totalPaginas > 1 && (
           <nav aria-label="Paginação dos cupons" className="mt-7 flex flex-wrap items-center justify-center gap-3 text-sm">
-            {pagina > 1 ? <Link href={gerarLink(filtro, pagina - 1)} className="rounded-xl bg-card px-4 py-2 font-semibold text-text">← Anterior</Link> : <span className="px-4 py-2 text-text-muted/50">← Anterior</span>}
+            {pagina > 1 ? <Link href={gerarLink(filtro, pagina - 1)} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Anterior</Link> : <span className="px-4 py-2 text-text-muted/50">Anterior</span>}
             <span className="text-text-muted">Página {pagina} de {totalPaginas}</span>
-            {pagina < totalPaginas ? <Link href={gerarLink(filtro, pagina + 1)} className="rounded-xl bg-card px-4 py-2 font-semibold text-text">Próxima →</Link> : <span className="px-4 py-2 text-text-muted/50">Próxima →</span>}
+            {pagina < totalPaginas ? <Link href={gerarLink(filtro, pagina + 1)} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Próxima</Link> : <span className="px-4 py-2 text-text-muted/50">Próxima</span>}
           </nav>
         )}
       </Container>

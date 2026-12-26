@@ -129,7 +129,7 @@ export default function ExcluirContaPage() {
       <main>
         <Container className="px-4 py-8 sm:py-12">
           <article className="mx-auto max-w-2xl rounded-2xl border border-line/10 bg-card p-5 shadow-lg sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-gold">Sua conta, suas escolhas</p>
+            <p className="text-[15px] font-semibold text-gold">Sua conta, suas escolhas</p>
             <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Excluir minha conta</h1>
             <p className="mt-4 text-sm leading-7 text-text-muted">
               Você pode solicitar a exclusão definitiva da conta de cliente do Achados do Alê.
@@ -173,9 +173,9 @@ export default function ExcluirContaPage() {
             ) : (
               <div className="mt-6 space-y-5">
                 <section className="rounded-xl border border-line/10 bg-bg-secondary/60 p-4">
-                  <p className="text-xs uppercase tracking-wide text-text-muted">Conta identificada</p>
+                  <p className="text-xs text-text-muted">Conta identificada</p>
                   <p className="mt-1 break-all font-semibold">{usuario.email || "Conta Google"}</p>
-                  <button type="button" onClick={sairDaConta} disabled={ocupado} className="mt-2 text-xs font-semibold text-gold underline disabled:opacity-60">Não é minha conta / Trocar conta</button>
+                  <button type="button" onClick={sairDaConta} disabled={ocupado} className="mt-2 text-[15px] font-semibold text-gold underline disabled:opacity-60">Não é minha conta / Trocar conta</button>
                 </section>
                 <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-text-muted">
                   <input type="checkbox" checked={aceite} onChange={e => setAceite(e.target.checked)} disabled={ocupado} className="mt-1 h-4 w-4 accent-[#f5b942]" />

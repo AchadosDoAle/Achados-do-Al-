@@ -36,8 +36,8 @@ export default function Page() {
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-line/5 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+        <article className="mx-auto max-w-4xl rounded-xl bg-card p-5 sm:p-8">
+          <p className="text-[15px] font-semibold text-gold">
             Regras de utilização e transparência
           </p>
           <h1 className="mt-2 font-display text-2xl font-bold text-text sm:text-3xl">

@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 type Motivo = "promocao_vencida" | "produto_acabou" | "preco_divergente";
 
 const OPCOES: Array<{ motivo: Motivo; label: string }> = [
-  { motivo: "promocao_vencida", label: "PROMOÇÃO VENCIDA" },
-  { motivo: "produto_acabou", label: "ACABOU" },
-  { motivo: "preco_divergente", label: "NÃO ESTÁ ESSE PREÇO" },
+  { motivo: "promocao_vencida", label: "Promoção vencida" },
+  { motivo: "produto_acabou", label: "Produto acabou" },
+  { motivo: "preco_divergente", label: "Preço diferente" },
 ];
 
 export default function ReportarOferta({ ofertaId }: { ofertaId: string }) {
@@ -46,20 +46,20 @@ export default function ReportarOferta({ ofertaId }: { ofertaId: string }) {
   }
 
   return (
-    <section className="mt-5 rounded-xl2 border border-danger/20 bg-danger/5 p-4">
-      <p className="text-sm font-semibold text-text">Encontrou algum problema com a promoção?</p>
-      <p className="mt-1 text-xs leading-5 text-text-muted">
+    <section className="mt-6 border-t border-line/[0.12] pt-5">
+      <p className="text-base font-bold text-text">Encontrou algum problema com a promoção?</p>
+      <p className="mt-1 text-sm leading-5 text-text-muted">
         Avise a gente se a promoção acabou, venceu ou se o preço anunciado não estiver mais disponível.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {OPCOES.map((opcao) => (
           <button key={opcao.motivo} type="button" onClick={() => reportar(opcao.motivo)} disabled={Boolean(enviando)}
-            className="rounded-lg border border-danger/25 bg-bg-secondary px-3 py-2 text-xs font-semibold text-text transition hover:border-danger/50 hover:bg-danger/10 disabled:opacity-50">
-            {enviando === opcao.motivo ? "ENVIANDO..." : opcao.label}
+            className="min-h-11 rounded-lg border border-line/15 bg-card px-3 text-sm font-semibold text-text transition-colors hover:border-danger/60 disabled:opacity-50">
+            {enviando === opcao.motivo ? "Enviando..." : opcao.label}
           </button>
         ))}
       </div>
-      {mensagem && <p className="entrada-suave mt-3 rounded-lg bg-bg-secondary px-3 py-2 text-xs leading-5 text-text-muted">{mensagem}</p>}
+      {mensagem && <p className="entrada-suave mt-3 rounded-lg bg-bg-secondary px-3 py-2 text-sm leading-5 text-text-muted">{mensagem}</p>}
     </section>
   );
 }

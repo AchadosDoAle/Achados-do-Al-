@@ -71,8 +71,8 @@ export default function Footer({
     <footer className="mt-6 border-t border-line/5 bg-bg-secondary px-4 py-7 text-center">
       <Container>
         {destacarInstagramProjeto && instagramProjeto && (
-          <div className="mx-auto mb-6 max-w-xl rounded-2xl border border-line/10 bg-line/[0.04] px-4 py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+          <div className="mx-auto mb-7 max-w-xl px-4">
+            <p className="text-[15px] font-semibold text-gold">
               Acompanhe o Achado do Alê
             </p>
             <p className="mt-1 text-sm text-text-muted">
@@ -84,7 +84,7 @@ export default function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Acompanhar Achados do Alê no Instagram"
-                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <InstagramIcon className="h-5 w-5 shrink-0" />
                 <span>Instagram</span>
@@ -94,7 +94,7 @@ export default function Footer({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Acompanhar Achados do Alê no canal do WhatsApp"
-                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <WhatsAppIcon className="h-5 w-5 shrink-0" />
                 <span>WhatsApp</span>
@@ -116,7 +116,7 @@ export default function Footer({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-modern rounded-full border border-line/10 bg-line/5 px-3 py-1.5 text-xs font-medium text-text-muted hover:border-gold/40 hover:text-gold"
+                className="btn-modern rounded-lg border border-line/10 bg-line/5 px-3 py-1.5 text-xs font-medium text-text-muted hover:border-gold/40 hover:text-gold"
               >
                 {link.nome}
               </a>
@@ -201,7 +201,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="Portfólio profissional de Alexandre do Nascimento"
               title="Portfólio — anascimento.dev"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <PortfolioIcon />
             </a>
@@ -211,7 +211,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="Instagram de Alexandre do Nascimento"
               title="Instagram de Alexandre do Nascimento"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <InstagramIcon />
             </a>
@@ -221,7 +221,7 @@ export default function Footer({
               rel="noopener noreferrer"
               aria-label="LinkedIn de Alexandre do Nascimento"
               title="LinkedIn de Alexandre do Nascimento"
-              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-full border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
+              className="btn-icon-modern inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line/10 bg-line/5 text-text-muted hover:border-gold/40 hover:text-gold"
             >
               <LinkedinIcon />
             </a>

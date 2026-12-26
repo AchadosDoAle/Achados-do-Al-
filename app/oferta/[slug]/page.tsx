@@ -1,4 +1,4 @@
-import { Link2, ShoppingCart, Store, Tag, Truck, Wallet } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -10,6 +10,7 @@ import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import Container from "@/components/Container";
 import ReportarOferta from "@/components/ReportarOferta";
+import EtiquetaPreco from "@/components/EtiquetaPreco";
 import AvisoIA from "@/components/AvisoIA";
 import ConviteCanal from "@/components/ConviteCanal";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
@@ -121,19 +122,14 @@ export default async function PaginaOferta({
     ["Capacidade", oferta.capacidade],
   ].filter((item): item is [string, string] => Boolean(item[1]?.trim()));
 
-  const detalhesProduto = caracteristicas.length > 0 ? (
-    <div className="rounded-xl2 bg-card p-4 ring-1 ring-line/5">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-text-muted">Detalhes do produto</p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
-        {caracteristicas.map(([rotulo, valor]) => (
-          <div key={rotulo} className="min-w-0">
-            <dt className="text-[10px] font-semibold uppercase tracking-wide text-text-muted/70">{rotulo}</dt>
-            <dd className="mt-0.5 break-words text-sm font-semibold text-text">{valor}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  ) : null;
+  const detalhes: [string, string][] = [
+    ...(oferta.freteGratis || oferta.freteCondicao
+      ? [["Frete", [oferta.freteGratis ? "Grátis" : "", oferta.freteCondicao ?? ""].filter(Boolean).join(". ")] as [string, string]]
+      : []),
+    ...(oferta.validadePromocao ? [["Validade", `Até ${formatarData(oferta.validadePromocao)}`] as [string, string]] : []),
+    ...caracteristicas,
+    ...(oferta.publicadoEm ? [["Publicada em", formatarDataPublicacao(oferta.publicadoEm)] as [string, string]] : []),
+  ];
 
   const precoEstruturado = oferta.precoPix ?? oferta.precoAtual;
   const imagemEstruturada = oferta.imagemPrincipal
@@ -195,233 +191,144 @@ export default async function PaginaOferta({
       />
       <Header />
 
-      <Container className="px-3 py-4 sm:p-4">
+      <Container className="px-4 pb-10 pt-3 md:px-5 md:pt-5">
         <Link
           href="/"
-          className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-text-muted hover:text-gold"
+          className="inline-flex min-h-11 items-center gap-1 text-[15px] text-text-muted hover:text-text"
         >
-          ← Voltar para o início
+          <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.9} /> Voltar para o início
         </Link>
 
         {expirada && (
-          <div className="mb-5 rounded-xl2 border border-line/10 bg-line/5 p-4">
-            <p className="font-display text-base font-bold text-text-muted">OFERTA ESGOTADA</p>
-            <p className="mt-1 text-sm text-text-muted">O preço ou a disponibilidade podem ter mudado. A página continua disponível para consulta.</p>
+          <div className="mb-5 mt-1 rounded-xl border border-line/15 p-4">
+            <p className="text-lg font-bold text-text">Oferta esgotada</p>
+            <p className="mt-1 text-[15px] text-text-muted">O preço ou a disponibilidade podem ter mudado. A página continua disponível para consulta.</p>
           </div>
         )}
 
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
-          {/* Imagem */}
-          <div className="order-1 mx-auto w-full max-w-[500px] shrink-0 md:order-2">
+        <div className="mt-2 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12">
+          <div className="min-w-0">
             <a
               href={linkFinal}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
               aria-label={`Comprar ${oferta.titulo} na loja ${oferta.loja}`}
-              title={`Clique para comprar na ${oferta.loja}`}
-              className="group block cursor-pointer rounded-xl2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              className="relative block aspect-square w-full overflow-hidden rounded-xl bg-white"
             >
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl2 bg-white ring-1 ring-black/5 md:h-[500px] md:w-[500px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={oferta.imagemPrincipal || "/icon.png"}
                 alt={oferta.titulo}
-                className={`h-full w-full ${
-                  oferta.imagemPrincipal
-                    ? "object-contain"
-                    : "object-contain p-16 opacity-70"
-                } ${expirada ? "grayscale opacity-60" : ""}`}
+                className={`h-full w-full object-contain ${oferta.imagemPrincipal ? "p-3 md:p-6" : "p-16 opacity-70"} ${expirada ? "opacity-60 grayscale" : ""}`}
               />
               {bebidaAlcoolica ? (
-                <span className="absolute bottom-3 right-3 z-10 rounded-full border border-line/20 bg-[#4b1f24]/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white shadow-md backdrop-blur-sm">
-                  18+ · Bebida alcoólica
-                </span>
-              ) : null}
-              {!expirada && desconto ? (
-                <span className="absolute right-3 top-3 z-10 rounded-full bg-gold px-3 py-1 text-sm font-bold text-on-gold shadow-md">
-                  -{desconto}%
+                <span className="absolute bottom-3 right-3 rounded-md bg-[#4b1f24] px-2.5 py-1.5 text-xs font-bold leading-none text-white">
+                  18+ Bebida alcoólica
                 </span>
               ) : null}
               {!expirada && blackFridayAtiva && oferta.ofertaBlack ? (
                 <span
-                  className={`absolute left-0 z-10 bg-black py-1.5 pl-4 pr-6 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#f6c843] shadow-lg ${desconto ? "top-14" : "top-3"}`}
+                  className="absolute left-0 top-3 bg-black py-2 pl-4 pr-7 text-sm font-extrabold leading-none text-[#f6c843]"
                   style={{ clipPath: "polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%)" }}
                 >
-                  OFERTA BLACK
+                  Oferta Black
                 </span>
               ) : null}
-            </div>
             </a>
             {bebidaAlcoolica ? (
               <div
                 role="note"
                 aria-label="Aviso para maiores de 18 anos: bebida alcoólica"
-                className="mt-3 overflow-hidden rounded-xl2 border border-amber-400/35 bg-gradient-to-br from-[#302719] to-[#211d19] p-4 text-white shadow-sm"
+                className="mt-3 flex items-start gap-3 rounded-xl bg-[#302719] p-4 text-white"
               >
-                <div className="flex items-start gap-3">
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-300/30 bg-amber-300/10 text-lg font-black text-amber-200"
-                    aria-hidden="true"
-                  >
-                    18+
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-200/90">
-                      Conteúdo exclusivo para adultos
-                    </p>
-                    <p className="mt-1 text-sm font-extrabold uppercase leading-snug tracking-wide text-white">
-                      Venda e fornecimento proibidos para menores de 18 anos
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-white/75">
-                      A comercialização ou entrega de bebidas alcoólicas a menores de idade é proibida por lei.
-                    </p>
-                  </div>
+                <span className="numero-estreito text-3xl leading-none text-amber-200" aria-hidden="true">18+</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-bold leading-snug">Venda e fornecimento proibidos para menores de 18 anos</p>
+                  <p className="mt-1 text-sm leading-relaxed text-white/80">
+                    A comercialização ou entrega de bebidas alcoólicas a menores de idade é proibida por lei.
+                  </p>
                 </div>
               </div>
             ) : null}
-            {detalhesProduto ? <div className="mt-4 hidden md:block">{detalhesProduto}</div> : null}
-            <div className="mt-4 hidden md:block">
-            <AvisoIA />
-            {!expirada && <ReportarOferta ofertaId={oferta.id} />}
-            </div>
           </div>
 
-          {/* Informações */}
-          <div className="order-2 md:order-1 md:flex-1">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
-              <Store aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> {oferta.loja}
-            </p>
-            <h1 className="mt-1 break-words font-display text-[clamp(1.35rem,5.2vw,1.75rem)] font-bold leading-tight text-text">
+          <div className="min-w-0">
+            <p className="text-base text-text-muted">{oferta.loja}</p>
+            <h1 className="mt-1.5 break-words text-[clamp(1.4rem,5.4vw,2rem)] font-bold leading-[1.15] text-text">
               {oferta.titulo}
             </h1>
 
-            <div className="mt-4">
-              {oferta.precoAntigo && (
-                <span className="block text-base text-text-muted line-through">
-                  {formatarPreco(oferta.precoAntigo)}
-                </span>
-              )}
-
-              {oferta.precoPix != null ? (
-                <div className="mt-2 rounded-xl2 border border-trust/30 bg-trust/10 px-4 py-4">
-                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-trust">
-                    <Wallet aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> Preço no Pix
-                  </p>
-                  <p
-                    className={`mt-1 break-words font-display text-[clamp(1.65rem,7vw,2.25rem)] font-extrabold leading-tight ${
-                      expirada ? "text-text-muted" : "text-trust"
-                    }`}
-                  >
-                    {expirada ? "ESGOTADO · " : ""}{formatarPreco(oferta.precoPix)}
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">Melhor preço à vista</p>
-                </div>
-              ) : oferta.precoAtual != null ? (
-                <p
-                  className={`mt-2 break-words font-display text-[clamp(1.55rem,6.5vw,1.9rem)] font-bold leading-tight ${
-                    expirada ? "text-text-muted" : "text-gold"
-                  }`}
-                >
-                  {expirada ? "ESGOTADO · " : ""}{formatarPreco(oferta.precoAtual)}
-                </p>
-              ) : (
-                <p className="mt-2 text-base font-semibold text-text-muted">
-                  Consulte o preço atualizado no site da loja
-                </p>
-              )}
-
-              {oferta.precoPix != null && oferta.precoAtual != null && (
-                <p className="mt-3 text-sm text-text-muted">
-                  {oferta.ofereceParcelamento ? "Preço total parcelado" : "Preço atual"}: {" "}
-                  <span className="font-semibold text-text">{formatarPreco(oferta.precoAtual)}</span>
-                </p>
-              )}
-
-              {oferta.ofereceParcelamento && oferta.parcelas && oferta.valorParcela && (
-                <p className="mt-2 text-sm text-text-muted">
-                  {oferta.parcelas}x de {formatarPreco(oferta.valorParcela)}{" "}
-                  <span
-                    className={
-                      oferta.parcelamentoSemJuros
-                        ? "font-semibold text-trust"
-                        : "font-semibold text-text-muted"
-                    }
-                  >
-                    {oferta.parcelamentoSemJuros ? "sem juros" : "com juros"}
-                  </span>
-                </p>
-              )}
-
-              {oferta.precoObservacao && (
-                <p className="mt-2 rounded-lg bg-line/[0.04] px-3 py-2 text-xs font-medium text-text-muted ring-1 ring-line/[0.05]">
-                  ℹ️ {oferta.precoObservacao}
-                </p>
-              )}
-            </div>
-
-            {(oferta.freteGratis || oferta.freteCondicao) && (
-              <div className="mt-3 rounded-xl2 border border-trust/20 bg-trust/10 p-3">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-trust">
-                  <Truck aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> {oferta.freteGratis ? "Frete grátis" : "Condição de frete"}
-                </p>
-                {oferta.freteCondicao && (
-                  <p className="mt-1 text-sm leading-5 text-text-muted">
-                    {oferta.freteCondicao}
-                  </p>
-                )}
-              </div>
+            {oferta.precoAntigo ? (
+              <p className="mt-4 text-base text-text-muted">
+                De <s>{formatarPreco(oferta.precoAntigo)}</s>
+                {desconto && !expirada ? `, ${desconto}% a menos` : ""}
+              </p>
+            ) : null}
+            {precoParaDesconto != null ? (
+              // No computador a etiqueta avança sobre a borda da foto.
+              <EtiquetaPreco
+                valor={precoParaDesconto}
+                pix={oferta.precoPix != null}
+                esgotada={expirada}
+                className={`relative md:-ml-[96px] md:max-w-none ${oferta.precoAntigo ? "mt-2" : "mt-5"}`}
+              />
+            ) : (
+              <p className="mt-4 text-lg font-bold text-text">Consulte o preço atualizado no site da loja</p>
             )}
 
-            {detalhesProduto ? <div className="mt-4 md:hidden">{detalhesProduto}</div> : null}
+            {oferta.precoPix != null && oferta.precoAtual != null ? (
+              <p className="mt-3 text-base text-text">
+                {oferta.ofereceParcelamento ? "Ou" : "Sem Pix:"} {formatarPreco(oferta.precoAtual)}
+                {oferta.ofereceParcelamento ? " parcelado" : ""}
+              </p>
+            ) : null}
+            {oferta.ofereceParcelamento && oferta.parcelas && oferta.valorParcela ? (
+              <p className="mt-1.5 text-base text-text">
+                {oferta.parcelas}x de {formatarPreco(oferta.valorParcela)}{" "}
+                <b className={oferta.parcelamentoSemJuros ? "font-bold text-trust" : "font-bold text-text-muted"}>
+                  {oferta.parcelamentoSemJuros ? "sem juros" : "com juros"}
+                </b>
+              </p>
+            ) : null}
+            {oferta.precoObservacao ? (
+              <p className="mt-2 text-[15px] text-text-muted">{oferta.precoObservacao}</p>
+            ) : null}
 
             {(oferta.cupom || oferta.cupomDescricao || oferta.linkCupom) && (
-              <div className="mt-5 rounded-xl2 border border-gold/20 bg-gold/10 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-gold">
-                  <Tag aria-hidden="true" size={14} strokeWidth={1.9} className="shrink-0" /> Cupom desta oferta
-                </p>
-
-                {oferta.cupomDescricao && (
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-text">
-                    {oferta.cupomDescricao}
-                  </p>
-                )}
-
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {oferta.cupom && <BotaoCopiarCupom cupom={oferta.cupom} />}
-                  {oferta.linkCupom && (
-                    <a
-                      href={`${linkFinal}?d=cupom`}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow sponsored"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-on-gold hover:bg-gold-light"
-                    >
-                      <Link2 aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> Abrir link do cupom
-                    </a>
-                  )}
+              <div className="mt-5 rounded-[10px] border-[1.5px] border-dashed border-gold px-4 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm text-text-muted">{oferta.cupom ? "Use este cupom no carrinho" : "Cupom desta oferta"}</p>
+                    {oferta.cupom ? <p className="break-words text-xl font-bold leading-snug text-text">{oferta.cupom}</p> : null}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {oferta.cupom && <BotaoCopiarCupom cupom={oferta.cupom} />}
+                    {oferta.linkCupom && (
+                      <a
+                        href={`${linkFinal}?d=cupom`}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow sponsored"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-gold px-4 text-[15px] font-bold text-gold hover:bg-gold/10"
+                      >
+                        Abrir link do cupom
+                      </a>
+                    )}
+                  </div>
                 </div>
-
-                {oferta.linkCupom && (
-                  <p className="mt-2 break-all text-xs text-text-muted">
-                    Link do cupom: {oferta.linkCupom}
-                  </p>
+                {oferta.cupomDescricao && (
+                  <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-text">{oferta.cupomDescricao}</p>
                 )}
               </div>
             )}
 
-            {oferta.validadePromocao && (
-              <p className="mt-3 text-xs text-text-muted">
-                ⏳ Promoção válida até {formatarData(oferta.validadePromocao)}
-              </p>
-            )}
-
-            <div className="mt-6 hidden gap-2 md:flex">
+            <div className="mt-5 flex flex-wrap gap-3">
               <a
                 href={linkFinal}
                 target="_blank"
                 rel="noopener noreferrer nofollow sponsored"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
+                className="btn-modern inline-flex min-h-14 flex-[1_1_220px] items-center justify-center rounded-lg bg-gold px-6 text-lg font-bold text-on-gold hover:bg-gold-light"
               >
-                <ShoppingCart aria-hidden="true" size={18} strokeWidth={1.9} className="shrink-0" /> Acessar oferta
+                Acessar oferta
               </a>
               <BotaoCompartilhar
                 titulo={oferta.titulo}
@@ -433,43 +340,24 @@ export default async function PaginaOferta({
               />
             </div>
 
-            <ConviteCanal expirada={expirada} />
+            {detalhes.length > 0 ? (
+              <dl className="mt-6 divide-y divide-line/[0.12] border-y border-line/[0.12] text-[15px]">
+                {detalhes.map(([rotulo, valor]) => (
+                  <div key={rotulo} className="flex gap-4 py-3">
+                    <dt className="w-28 shrink-0 text-text-muted">{rotulo}</dt>
+                    <dd className="min-w-0 break-words text-text">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
 
             {oferta.textoPublicacao && (
-              <div className="mt-5 whitespace-pre-wrap rounded-xl2 bg-card p-4 text-sm text-text-muted ring-1 ring-line/5">
-                {oferta.textoPublicacao}
-              </div>
+              <p className="mt-5 max-w-[70ch] whitespace-pre-wrap text-[15px] leading-relaxed text-text-muted">{oferta.textoPublicacao}</p>
             )}
 
-            {oferta.publicadoEm && (
-              <p className="mt-4 text-[10px] font-medium uppercase tracking-[0.08em] text-text-muted/55">
-                OFERTA POSTADA EM: {formatarDataPublicacao(oferta.publicadoEm)}
-              </p>
-            )}
-
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row md:hidden">
-              <a
-                href={linkFinal}
-                target="_blank"
-                rel="noopener noreferrer nofollow sponsored"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl2 bg-gold py-3 text-center font-semibold text-on-gold hover:bg-gold-light"
-              >
-                <ShoppingCart aria-hidden="true" size={18} strokeWidth={1.9} className="shrink-0" /> Acessar oferta
-              </a>
-              <BotaoCompartilhar
-                titulo={oferta.titulo}
-                loja={oferta.loja}
-                precoAntigo={oferta.precoAntigo}
-                preco={precoPrincipalDaOferta(oferta)}
-                precoPix={precoPrincipalEhPix(oferta)}
-                url={urlCurtaDaOferta(oferta.slug, oferta.atualizadoEm)}
-              />
-            </div>
-
-            <div className="md:hidden">
+            <ConviteCanal expirada={expirada} />
             <AvisoIA className="mt-5" />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
-            </div>
           </div>
         </div>
       </Container>
@@ -478,6 +366,7 @@ export default async function PaginaOferta({
         href={linkFinal}
         expirada={expirada}
         preco={oferta.precoPix ?? oferta.precoAtual}
+        pix={oferta.precoPix != null}
       />
       <Footer />
       <BottomNav />

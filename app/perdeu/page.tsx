@@ -1,5 +1,5 @@
-import { Flame } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
@@ -24,32 +24,24 @@ export default async function PerdeuPage() {
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
-      <Container className="px-4 py-6">
-        <section className="archive-hero overflow-hidden rounded-[28px] border border-gold/15 bg-gradient-to-br from-card via-bg-secondary to-bg p-5 sm:p-7">
-          <div className="relative z-10 max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">⏳ Arquivo de achadinhos</p>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-text sm:text-4xl">
-              Veja o que já perdeu!
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-text-muted sm:text-base">
-              Aqui ficam as promoções que já venceram ou esgotaram. É um ótimo jeito de saber o tipo de oferta que aparece por aqui — e algumas delas podem voltar.
-            </p>
-            <a
-              href="/#ofertas"
-              className="btn-modern mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-on-gold"
-            >
-              <Flame aria-hidden="true" size={16} strokeWidth={1.9} className="shrink-0" /> Ver ofertas ativas agora
-            </a>
-          </div>
-        </section>
+      <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
+        <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">
+          Veja o que já perdeu!
+        </h1>
+        <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-text-muted">
+          Aqui ficam as promoções que já venceram ou esgotaram. É um ótimo jeito de saber o tipo de oferta que aparece por aqui, e algumas delas podem voltar.
+        </p>
+        <Link
+          href="/#ofertas"
+          className="btn-modern mt-5 inline-flex h-[50px] items-center rounded-lg bg-gold px-6 text-base font-bold text-on-gold hover:bg-gold-light"
+        >
+          Ver ofertas ativas agora
+        </Link>
 
-        <div className="mt-7 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Histórico</p>
-            <h2 className="mt-1 font-display text-xl font-bold text-text">Promoções encerradas</h2>
-          </div>
-          <span className="rounded-full border border-line/10 bg-line/5 px-3 py-1 text-xs font-semibold text-text-muted">
-            {expiradas.length} {expiradas.length === 1 ? "oferta" : "ofertas"}
+        <div className="mt-9 flex items-baseline justify-between gap-4">
+          <h2 className="font-display text-[21px] font-bold leading-tight text-text md:text-[26px]">Promoções encerradas</h2>
+          <span className="text-[15px] text-text-muted">
+            {expiradas.length.toLocaleString("pt-BR")} {expiradas.length === 1 ? "oferta" : "ofertas"}
           </span>
         </div>
 

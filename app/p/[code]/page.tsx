@@ -85,7 +85,7 @@ export default async function PaginaLinkCurto({
           alt={oferta.titulo}
           className="mx-auto h-36 w-36 rounded-xl object-contain bg-white p-2"
         />
-        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-gold">
+        <p className="mt-4 text-[15px] font-semibold text-gold">
           Achado do Alê
         </p>
         <h1 className="mt-2 font-display text-xl font-bold">{oferta.titulo}</h1>
@@ -94,7 +94,7 @@ export default async function PaginaLinkCurto({
             {formatarPrecoSocial(preco)}{precoPrincipalEhPix(oferta) ? " no Pix" : ""}
           </p>
         ) : null}
-        <p className="mt-2 text-sm text-text-muted">🏪 {oferta.loja}</p>
+        <p className="mt-2 text-sm text-text-muted">{oferta.loja}</p>
         <p className="mt-4 text-sm text-text-muted">Abrindo a promoção…</p>
         <Link
           href={destino}

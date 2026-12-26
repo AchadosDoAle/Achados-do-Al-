@@ -36,7 +36,7 @@ async function ofertasRecentes(): Promise<Oferta[]> {
 }
 
 const LINHA =
-  "flex min-h-[60px] items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "flex min-h-[60px] items-center gap-3 rounded-[10px] px-4 py-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 /**
  * Página única para a bio das redes. /bio vale para o Instagram; para as outras,
@@ -93,7 +93,7 @@ export default async function BioPage({ params }: { params: { origem?: string[] 
                 const preco = oferta.precoPix ?? oferta.precoAtual;
                 return (
                   <li key={oferta.id}>
-                    <Link href={`/oferta/${oferta.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-line/10 hover:ring-gold/40">
+                    <Link href={`/oferta/${oferta.slug}`} className="flex h-full flex-col overflow-hidden rounded-[10px] bg-card ring-1 ring-line/10 hover:ring-gold/40">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={oferta.imagemPrincipal} alt="" loading="lazy" decoding="async" className="aspect-square w-full bg-white object-contain p-2" />
                       <span className="flex flex-1 flex-col p-3">

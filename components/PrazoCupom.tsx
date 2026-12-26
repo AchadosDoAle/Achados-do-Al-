@@ -50,10 +50,10 @@ export default function PrazoCupom({
     return () => window.clearInterval(intervalo);
   }, [fim, temFim, expirado, relampago]);
 
-  const base = "flex min-w-0 items-center gap-1.5 text-xs";
+  const base = "flex min-w-0 items-center gap-1.5 text-sm";
 
   if (!temFim) {
-    return <p className={`${base} text-text-muted`}>{relampago ? "Relâmpago · prazo não informado" : "Sem validade informada"}</p>;
+    return <p className={`${base} text-text-muted`}>{relampago ? "Prazo não informado" : "Sem validade informada"}</p>;
   }
 
   const dataFormatada = FORMATO_VALIDADE.format(new Date(fim)).replace(",", " às");
@@ -65,10 +65,10 @@ export default function PrazoCupom({
   if (relampago && restante !== null) {
     const urgente = restante <= 600000;
     return (
-      <p className={`${base} whitespace-nowrap font-semibold ${urgente ? "text-danger" : "text-gold"}`} role="timer">
+      <p className={`${base} font-semibold leading-tight ${urgente ? "text-danger" : "text-text"}`} role="timer">
         <Zap aria-hidden="true" size={13} strokeWidth={2.2} className="shrink-0" />
         <span>
-          Termina em <span className="font-mono tabular-nums">{formatarTempo(restante)}</span>
+          Termina em <span className="whitespace-nowrap tabular-nums">{formatarTempo(restante)}</span>
         </span>
       </p>
     );
@@ -86,7 +86,7 @@ export default function PrazoCupom({
   return (
     <p className={`${base} text-text-muted`}>
       <Clock aria-hidden="true" size={13} strokeWidth={2} className="shrink-0" />
-      <span className="truncate">Até {dataFormatada}</span>
+      <span className="leading-tight">Até {dataFormatada}</span>
     </p>
   );
 }

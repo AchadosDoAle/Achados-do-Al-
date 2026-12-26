@@ -75,17 +75,17 @@ export default async function PaginaCupomCompartilhado({
       {podeRedirecionar && <RedirecionarCupom destino={destino} />}
 
       <div className="w-full max-w-md overflow-hidden rounded-xl2 bg-card ring-1 ring-line/10">
-        <div className="bg-gold px-5 py-3 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-on-gold">
-          Cupom liberado · Achado do Alê
+        <div className="bg-gold px-5 py-3 text-center text-xs font-extrabold text-on-gold">
+          Cupom liberado
         </div>
         <div className="p-6 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">🏪 {cupom.loja}</p>
+          <p className="text-xs font-semibold text-text-muted">{cupom.loja}</p>
           <h1 className="mt-3 break-words font-display text-3xl font-extrabold text-gold">
             {cupom.nomeCupom}
           </h1>
           {beneficio && <p className="mt-3 text-xl font-bold text-trust">{beneficio}</p>}
           <p className="mt-3 text-sm text-text-muted">
-            ⏰ Validade: {formatarValidadeCupom(cupom.validade)}
+            Validade: {formatarValidadeCupom(cupom.validade)}
           </p>
 
           {expirado ? (
@@ -110,8 +110,8 @@ export default async function PaginaCupomCompartilhado({
           )}
 
           {cupom.publicadoEm && (
-            <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.07em] text-text-muted/50">
-              CUPOM POSTADO EM: {formatarDataPublicacao(cupom.publicadoEm)}
+            <p className="mt-5 text-sm text-text-muted">
+              Cupom publicado em {formatarDataPublicacao(cupom.publicadoEm)}
             </p>
           )}
 

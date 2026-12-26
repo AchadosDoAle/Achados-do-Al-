@@ -57,9 +57,9 @@ export default function Page() {
     <main className="min-h-screen bg-bg pb-bottom-nav">
       <Header />
       <Container className="p-4">
-        <article className="mx-auto max-w-4xl rounded-xl2 bg-card p-5 ring-1 ring-line/5 sm:p-7">
+        <article className="mx-auto max-w-4xl rounded-xl bg-card p-5 sm:p-7">
           <div className="border-b border-line/10 pb-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <p className="text-[15px] font-semibold text-gold">
               Privacidade e proteção de dados
             </p>
             <h1 className="mt-2 font-display text-2xl font-bold text-text sm:text-3xl">
@@ -85,7 +85,7 @@ export default function Page() {
           </div>
 
           <nav aria-label="Índice da Política de Privacidade" className="mt-6 rounded-xl border border-line/10 bg-bg-secondary/40 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">Nesta política</p>
+            <p className="text-xs font-semibold text-text-muted">Nesta política</p>
             <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
               {secoes.map(([id, label]) => (
                 <a key={id} href={`#${id}`} className="text-sm text-text-muted transition hover:text-gold">

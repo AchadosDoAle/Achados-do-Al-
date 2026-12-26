@@ -128,8 +128,8 @@ export default async function HomePage({
       />
       <Header />
       {busca ? (
-        <Container className="px-4 pt-5">
-          <h1 className="font-display text-xl font-bold text-text">
+        <Container className="px-4 pt-5 md:px-5 md:pt-7">
+          <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">
             Resultados para “{busca}”
           </h1>
           <p className="mt-1 text-sm text-text-muted">
@@ -141,15 +141,15 @@ export default async function HomePage({
             </h2>
             {cuponsEncontrados.length ? (
               <>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {cuponsEncontrados.slice(0, 30).map((cupom) => (
                     <CupomCard key={cupom.id} cupom={cupom} />
                   ))}
                 </div>
                 {cuponsEncontrados.length > 30 && (
                   <Link href={`/cupons?busca=${encodeURIComponent(busca)}`}
-                    className="mt-4 inline-flex rounded-full bg-gold px-4 py-2 text-sm font-semibold text-on-gold">
-                    Ver todos os {cuponsEncontrados.length} cupons encontrados →
+                    className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-gold px-5 text-[15px] font-bold text-on-gold">
+                    Ver todos os {cuponsEncontrados.length} cupons encontrados
                   </Link>
                 )}
               </>

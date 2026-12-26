@@ -11,16 +11,27 @@ import "./globals.css";
 
 // Fontes guardadas no projeto: baixá-las do Google a cada build derrubava a publicação
 // de vez em quando, porque ele às vezes responde com um endereço que o Next.js não entende.
+const archivo = localFont({
+  src: "./fonts/archivo-latin.woff2",
+  weight: "100 900",
+  variable: "--font-archivo",
+  // Eixo de largura: preços estreitos, títulos largos (ver .preco e .font-display).
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
+
+// Baloo e Inter ficaram só no painel e no login; sem preload, o site público não as baixa.
 const baloo = localFont({
   src: "./fonts/baloo-2-latin.woff2",
   weight: "600 700",
-  variable: "--font-display",
+  variable: "--font-baloo",
+  preload: false,
 });
 
 const inter = localFont({
   src: "./fonts/inter-latin.woff2",
   weight: "400 600",
-  variable: "--font-body",
+  variable: "--font-inter",
+  preload: false,
 });
 
 const GA_ID = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-NEQW6KW18Q").trim();
@@ -90,7 +101,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${baloo.variable} ${inter.variable}`}
+      className={`${archivo.variable} ${baloo.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans">

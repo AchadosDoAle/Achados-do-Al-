@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --font-display: "Baloo 2", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
 
   /* Tema escuro (padrão): azul-marinho + amarelo. Canais RGB para o Tailwind. */
   --c-bg: 7 17 31;
@@ -36,11 +36,119 @@
   --c-gold-dark: 76 29 149;
   --c-line: 44 30 84;
   --c-on-gold: 255 255 255;
-  --c-trust: 18 140 98;
-  --c-danger: 214 54 72;
+  --c-trust: 12 116 80;
+  --c-danger: 194 42 62;
   --shadow-card: 0 1px 2px rgb(44 30 84 / 0.05), 0 1px 0 rgb(44 30 84 / 0.02);
   --shadow-card-hover: 0 14px 30px rgb(44 30 84 / 0.10);
   color-scheme: light;
+}
+
+/* O painel e o login seguem com as fontes deles. */
+.admin-area,
+.admin-area-portal,
+.fonte-painel {
+  --font-display: var(--font-baloo), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
+/* Títulos: a mesma família do texto, mais larga, perto das letras do logo. */
+.font-display {
+  font-stretch: 112%;
+}
+html:not(:has(.admin-area, .fonte-painel)) .font-display {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* =========================================================
+   PREÇO E ETIQUETA
+   ========================================================= */
+.preco {
+  position: relative;
+  display: inline-flex;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.preco-visual {
+  display: inline-flex;
+  align-items: flex-start;
+}
+.preco-cifrao,
+.preco-centavos {
+  font-size: 0.6em;
+  line-height: 1;
+}
+.preco-cifrao { margin: 0.08em 0.22em 0 0; }
+.preco-centavos { margin: 0.05em 0 0 0.08em; }
+
+.numero-estreito {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.selo-cupom {
+  border: 1.5px dashed rgb(var(--c-gold));
+  border-radius: 6px;
+  padding: 3px 9px;
+  color: rgb(var(--c-text));
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* A etiqueta pendurada na caixa do logo: cantos cortados do lado do furo.
+   O furo é transparente e deixa ver o que está atrás. */
+.etiqueta {
+  --alt: 92px;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--alt);
+  align-items: center;
+  gap: 12px;
+  padding: 10px calc(var(--alt) * 0.2) 10px calc(var(--alt) * 0.54);
+  background: radial-gradient(
+    circle at calc(var(--alt) * 0.28) 50%,
+    transparent calc(var(--alt) * 0.065),
+    rgb(var(--c-gold)) calc(var(--alt) * 0.065 + 0.7px)
+  );
+  clip-path: polygon(
+    calc(var(--alt) * 0.23) 0, 100% 0, 100% 100%, calc(var(--alt) * 0.23) 100%,
+    0 calc(100% - var(--alt) * 0.23), 0 calc(var(--alt) * 0.23)
+  );
+  color: rgb(var(--c-on-gold));
+  font-size: calc(var(--alt) * 0.62);
+}
+.etiqueta .preco-cifrao { font-size: 0.42em; margin-top: 0.1em; }
+.etiqueta .preco-centavos { font-size: 0.46em; }
+.etiqueta[data-longo="true"] { font-size: calc(var(--alt) * 0.52); }
+.etiqueta-nota {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.etiqueta-esgotada { filter: grayscale(1); opacity: 0.6; }
+@media (min-width: 768px) {
+  .etiqueta { --alt: 124px; }
+}
+
+/* Balança uma vez, presa pelo furo, quando o carrossel troca de oferta. */
+@keyframes etiqueta-balanca {
+  0% { transform: rotate(-3.5deg); }
+  35% { transform: rotate(2.2deg); }
+  65% { transform: rotate(-1deg); }
+  100% { transform: none; }
+}
+.etiqueta-balanca {
+  transform-origin: calc(var(--alt) * 0.28) 50%;
+  animation: etiqueta-balanca 720ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .etiqueta-balanca { animation: none !important; }
 }
 
 html {
@@ -73,21 +181,6 @@ body {
   .pb-bottom-nav {
     padding-bottom: 0;
   }
-}
-
-@keyframes entrada-card {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animar-entrada {
-  animation: entrada-card 0.45s ease-out both;
 }
 
 @media print {
@@ -208,36 +301,6 @@ body {
   background: rgb(var(--c-gold) / 0.08);
 }
 
-.offer-card-modern {
-  box-shadow: var(--shadow-card);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
-}
-
-.offer-card-modern:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.offer-card-modern:active {
-  transform: translateY(-1px);
-}
-
-.archive-hero {
-  position: relative;
-}
-
-.archive-hero::after {
-  content: "";
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  right: -70px;
-  top: -100px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgb(var(--c-gold) / 0.14), transparent 68%);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -251,8 +314,7 @@ body {
   :where(button):not(:disabled):hover,
   .btn-modern:hover,
   .btn-icon-modern:hover,
-  .admin-btn-modern:hover,
-  .offer-card-modern:hover {
+  .admin-btn-modern:hover {
     transform: none;
   }
 }
@@ -314,83 +376,17 @@ body {
 }
 
 /* =========================================================
-   PÁGINA DE CATEGORIAS — ícones + microinterações
+   PÁGINA DE CATEGORIAS
    ========================================================= */
-@keyframes category-card-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .category-page-card {
-  position: relative;
-  overflow: hidden;
-  animation: category-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition:
-    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 190ms ease,
-    background-color 190ms ease,
-    color 190ms ease;
+  transition: background-color 160ms ease, color 160ms ease;
 }
-
-.category-page-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgb(var(--c-gold) / 0.09), transparent 68%);
-  transform: translateX(-115%);
-  transition: transform 420ms ease;
-}
-
 .category-page-card:hover {
-  transform: translateY(-3px) scale(1.012);
-  box-shadow: var(--shadow-card-hover), 0 0 0 1px rgb(var(--c-gold) / 0.28);
-  background-color: rgb(var(--c-card));
+  background-color: rgb(var(--c-gold));
+  color: rgb(var(--c-on-gold));
 }
-
-.category-page-card:hover::after {
-  transform: translateX(115%);
-}
-
-.category-page-card:active {
-  transform: translateY(-1px) scale(0.985);
-}
-
-.category-page-card-emoji {
-  display: inline-block;
-  transform-origin: center;
-  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), filter 190ms ease;
-}
-
-.category-page-card:hover .category-page-card-emoji {
-  transform: scale(1.16) rotate(-5deg);
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .category-page-card,
-  .category-page-card:hover,
-  .category-page-card:active,
-  .category-page-card-emoji,
-  .category-page-card:hover .category-page-card-emoji {
-    animation: none !important;
-    transform: none !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .category-page-card::after {
-    display: none;
-  }
-}
-
-
-
+.category-page-card-emoji { color: rgb(var(--c-gold-light)); }
+.category-page-card:hover .category-page-card-emoji { color: inherit; }
 
 /* =========================================================
    CUPONS — bilhete com canhoto, picote e recortes laterais.
@@ -410,7 +406,7 @@ body {
 }
 
 .cupom {
-  --stub: 104px;
+  --stub: 112px;
   --furo: 10px;
   display: grid;
   grid-template-columns: var(--stub) minmax(0, 1fr);
@@ -427,6 +423,10 @@ body {
     radial-gradient(circle var(--furo) at var(--stub) 100%, #0000 calc(100% - 0.5px), #000 100%) bottom / 100% 51% no-repeat;
 }
 
+@media (max-width: 420px) {
+  .cupom { --stub: 94px; }
+}
+
 .cupom-canhoto {
   display: flex;
   flex-direction: column;
@@ -435,60 +435,35 @@ body {
   gap: 10px;
   padding: 16px 8px;
   border-radius: 14px 0 0 14px;
-  background: rgb(var(--c-gold) / 0.12);
+  background: rgb(var(--c-gold));
+  color: rgb(var(--c-on-gold));
   text-align: center;
 }
 
-.cupom-logo,
-.cupom-logo-iniciais {
-  display: flex;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgb(var(--c-line) / 0.10);
-}
-.cupom-logo img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  color: transparent; /* esconde o texto alternativo se a imagem falhar */
-  font-size: 0;
-}
-.cupom-logo-iniciais {
-  background: rgb(var(--c-gold) / 0.18);
-  color: rgb(var(--c-gold));
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 800;
-}
-
 .cupom-valor {
-  color: rgb(var(--c-gold));
-  font-family: var(--font-display);
   line-height: 0.9;
 }
 .cupom-valor strong {
   display: block;
-  font-size: 38px;
+  font-size: 54px;
+  font-stretch: 75%;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 420px) {
+  .cupom-valor strong { font-size: 46px; }
 }
 .cupom-valor span {
   display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
 }
 .cupom-valor .cupom-valor-texto {
   margin: 0;
-  letter-spacing: 0;
-  font-size: 16px;
+  font-size: 20px;
+  font-stretch: 80%;
   font-weight: 800;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -501,16 +476,6 @@ body {
   flex-direction: column;
   gap: 10px;
   padding: 14px 14px 12px 16px;
-}
-/* Picote entre o canhoto e o corpo */
-.cupom-corpo::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--furo) + 4px);
-  bottom: calc(var(--furo) + 4px);
-  left: -1px;
-  width: 2px;
-  background: repeating-linear-gradient(to bottom, rgb(var(--c-line) / 0.22) 0 5px, transparent 5px 10px);
 }
 
 .cupom-codigo {
@@ -528,10 +493,10 @@ body {
   flex: 1;
   align-items: center;
   padding: 8px 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-size: 16px;
+  font-stretch: 80%;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 .cupom-codigo-botao {
@@ -550,10 +515,10 @@ body {
 
 .cupom-icone {
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 8px;
   color: rgb(var(--c-text-muted));
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -569,8 +534,8 @@ body {
 .cupom-esgotado .cupom-codigo-texto { text-decoration: line-through; }
 
 @media (max-width: 380px) {
-  .cupom { --stub: 88px; }
-  .cupom-valor strong { font-size: 32px; }
+  .cupom { --stub: 96px; }
+  .cupom-valor strong { font-size: 46px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -616,13 +581,6 @@ textarea {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
-  .offer-card-modern {
-    max-width: none;
-  }
-
-  .offer-card-modern .offer-card-price {
-    overflow-wrap: anywhere;
-  }
 }
 
 @media (max-width: 380px) {
@@ -630,7 +588,7 @@ textarea {
     min-width: 0;
     padding-left: 5px;
     padding-right: 5px;
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -680,7 +638,7 @@ textarea {
   font-family: var(--font-display), sans-serif;
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: -.015em;
 }
 .not-found-brand img { border-radius: 13px; object-fit: cover; }
 .not-found-brand strong { color: var(--nf-gold); }
@@ -783,8 +741,8 @@ textarea {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(43px, 5.3vw, 68px);
   font-weight: 700;
-  letter-spacing: -.055em;
-  line-height: .99;
+  letter-spacing: -.02em;
+  line-height: 1.02;
 }
 .not-found-copy h1 em { color: var(--nf-gold); font-style: normal; }
 .not-found-copy p {
@@ -985,7 +943,7 @@ textarea {
 }
 
 .site-header {
-  background: rgb(var(--c-bg) / 0.86);
+  background: rgb(var(--c-bg) / 0.94);
   backdrop-filter: saturate(160%) blur(12px);
   -webkit-backdrop-filter: saturate(160%) blur(12px);
   border-bottom: 1px solid rgb(var(--c-line) / 0.07);
@@ -999,18 +957,6 @@ textarea {
 .search-field:focus-within {
   border-color: rgb(var(--c-gold) / 0.55);
   box-shadow: 0 0 0 3px rgb(var(--c-gold) / 0.14);
-}
-
-/* Atalhos de loja da home: mesma logo dos cupons, em tamanho menor. */
-.loja-atalho .cupom-logo,
-.loja-atalho .cupom-logo-iniciais {
-  width: 32px;
-  height: 32px;
-  font-size: 12px;
-}
-.loja-atalho .cupom-logo img {
-  width: 22px;
-  height: 22px;
 }
 
 @keyframes subir-suave {
@@ -1046,7 +992,7 @@ textarea {
 .chip {
   border: 1px solid rgb(var(--c-line) / 0.1);
   background: rgb(var(--c-card));
-  color: rgb(var(--c-text-muted));
+  color: rgb(var(--c-text));
   transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 .chip:hover {

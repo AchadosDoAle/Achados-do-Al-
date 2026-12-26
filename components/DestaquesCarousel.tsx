@@ -1,10 +1,13 @@
 "use client";
 
-import { ShoppingBag, Store } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import type { Oferta } from "@/lib/types";
+import { percentualDesconto } from "@/lib/maiores-descontos";
+import EtiquetaPreco from "./EtiquetaPreco";
+import { precoEmReais } from "./Preco";
 import { LIMITE_DESTAQUES_IMPERDIVEIS } from "@/lib/oferta-status";
 
 const INTERVALO_SLIDE = 7000;
@@ -13,10 +16,6 @@ const MAXIMO_CARDS = LIMITE_DESTAQUES_IMPERDIVEIS;
 type Direcao = 1 | -1;
 type SlideSnapshot = { oferta: Oferta; posicao: number; eraDestaque: boolean };
 type TransicaoSlide = { origem: SlideSnapshot; destino: SlideSnapshot; direcao: Direcao };
-
-function precoEmReais(valor: number) {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
-}
 
 // O repositório converte destaqueAte em horário local de Brasília, sem fuso.
 function timestampBrasilia(valor?: string) {
@@ -43,83 +42,74 @@ function textoCronometro(restanteMs: number) {
 // para caber no card sem cortar no meio da linha.
 function classeTamanhoTitulo(titulo: string) {
   const tamanho = titulo.length;
-  if (tamanho > 150) return "text-[13px] leading-snug sm:text-sm";
-  if (tamanho > 100) return "text-sm leading-snug sm:text-base";
-  return "text-base leading-[1.4] sm:text-lg";
+  if (tamanho > 150) return "text-[15px] leading-snug sm:text-base";
+  if (tamanho > 100) return "text-[17px] leading-snug sm:text-lg";
+  return "text-xl leading-tight sm:text-[26px]";
 }
 
-function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false}: {oferta: Oferta; posicao: number; eraDestaque: boolean; agora: number; saindo?: boolean}) {
-  const vencimentoDestaque = eraDestaque ? timestampBrasilia(oferta.destaqueAte) : NaN;
-  const vencimentoRecente = !eraDestaque ? fimDaValidade(oferta.validadePromocao) : NaN;
-  const vencimento = eraDestaque ? vencimentoDestaque : vencimentoRecente;
+function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false, balancar = false}: {oferta: Oferta; posicao: number; eraDestaque: boolean; agora: number; saindo?: boolean; balancar?: boolean}) {
+  const vencimento = eraDestaque ? timestampBrasilia(oferta.destaqueAte) : fimDaValidade(oferta.validadePromocao);
   const temCronometro = Number.isFinite(vencimento) && (agora === 0 || vencimento > agora);
   const preco = oferta.precoPix ?? oferta.precoAtual;
+  const desconto = percentualDesconto(oferta);
+  const foco = saindo ? -1 : undefined;
   return (
-  <div className="grid h-full min-h-0 w-full min-w-0 grid-cols-1 grid-rows-[165px_minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:grid-rows-1 sm:gap-5 lg:gap-6">
-              <Link
-                href={`/oferta/${oferta.slug}`}
-                className="group relative flex h-full min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-xl bg-white p-3 ring-1 ring-line/[0.12] sm:p-5"
-                aria-label={`Ver oferta: ${oferta.titulo}`} tabIndex={saindo ? -1 : undefined}
-              >
-                {oferta.imagemPrincipal ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={oferta.imagemPrincipal}
-                    alt={oferta.titulo}
-                    loading={posicao === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    className="block h-full max-h-full w-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <ShoppingBag aria-hidden="true" size={56} strokeWidth={1.5} className="text-text-muted" />
-                )}
-              </Link>
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col px-4 sm:grid sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)] sm:gap-7 sm:px-0">
+      <Link
+        href={`/oferta/${oferta.slug}`}
+        className="group flex h-[230px] min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-4 pb-14 sm:h-full sm:p-6"
+        aria-label={`Ver oferta: ${oferta.titulo}`} tabIndex={foco}
+      >
+        {oferta.imagemPrincipal ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={oferta.imagemPrincipal}
+            alt={oferta.titulo}
+            loading={posicao === 0 ? "eager" : "lazy"}
+            decoding="async"
+            className="block h-full max-h-full w-full max-w-full object-contain"
+          />
+        ) : (
+          <ShoppingBag aria-hidden="true" size={56} strokeWidth={1.5} className="text-text-muted" />
+        )}
+      </Link>
 
-              <div className="grid h-full min-h-0 min-w-0 grid-rows-[26px_40px_18px_minmax(0,1fr)_auto_auto_42px] gap-y-2 overflow-hidden py-1">
-                <p className="flex min-w-0 items-center">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${eraDestaque ? "bg-gold/15 text-gold-light" : "bg-trust/[0.12] text-trust"}`}>
-                    <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${eraDestaque ? "bg-gold" : "bg-trust"}`} />
-                    {eraDestaque ? "Oferta imperdível" : "Achado recente"}
-                  </span>
-                </p>
-                {temCronometro ? (
-                  <div className="flex min-h-[44px] min-w-0 flex-wrap items-center gap-x-2 gap-y-1 overflow-visible py-0.5">
-                    <span className="shrink-0 text-xs text-text-muted sm:text-sm">Termina em</span>
-                    <span className="shrink-0 rounded-md border border-line/10 bg-line/[0.04] px-2 py-1 font-mono text-sm font-semibold leading-normal tabular-nums tracking-wide text-text sm:text-base" role="timer" aria-label="Tempo restante da oferta">
-                      {agora ? textoCronometro(vencimento - agora) : "--:--:--"}
-                    </span>
-                  </div>
-                ) : (
-                  <p className="line-clamp-2 self-center text-xs text-text-muted sm:text-sm">{eraDestaque ? "Atualizando as ofertas disponíveis..." : "Um dos achados mais recentes do site"}</p>
-                )}
-                <p className="flex min-w-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted"><Store aria-hidden="true" size={14} strokeWidth={1.75} className="shrink-0" /><span className="truncate">{oferta.loja}</span></p>
-                <h2 className={`titulo-destaque h-full min-w-0 overflow-y-auto break-words font-semibold text-text ${classeTamanhoTitulo(oferta.titulo)}`}>{oferta.titulo}</h2>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <p className="order-2 mt-3 flex shrink-0 flex-wrap items-center gap-x-3 text-[15px] text-text-muted sm:order-none sm:mt-0">
+          <b className="font-bold text-text">{eraDestaque ? "Oferta imperdível" : "Achado recente"}</b>
+          {temCronometro ? (
+            <span role="timer" aria-label="Tempo restante da oferta">
+              termina em <b className="font-bold tabular-nums text-text">{agora ? textoCronometro(vencimento - agora) : "--:--:--"}</b>
+            </span>
+          ) : null}
+        </p>
+        <h2 className={`titulo-destaque order-3 mt-2 min-h-0 overflow-y-auto break-words font-bold text-text sm:order-none sm:mt-3 ${classeTamanhoTitulo(oferta.titulo)}`}>{oferta.titulo}</h2>
+        <p className="order-4 mt-1.5 shrink-0 truncate text-[15px] text-text-muted sm:order-none sm:mt-2">{oferta.loja}</p>
 
-                <div className="flex h-full min-w-0 flex-wrap content-start items-baseline gap-x-3 gap-y-1 overflow-hidden pt-1">
-                  {oferta.precoAntigo != null && (
-                    <span className="shrink-0 text-xs text-text-muted line-through sm:text-sm">{precoEmReais(oferta.precoAntigo)}</span>
-                  )}
-                  {preco != null ? (
-                    <span className="break-words font-display text-2xl font-bold leading-tight tabular-nums text-text sm:text-3xl lg:text-[2.1rem]">
-                      {precoEmReais(preco)}
-                      {oferta.precoPix != null && <span className="ml-1.5 whitespace-nowrap font-sans text-[11px] font-semibold text-trust sm:text-xs">no Pix</span>}
-                    </span>
-                  ) : (
-                    <span className="text-base font-semibold text-text">Consulte o preço</span>
-                  )}
-                </div>
+        {/* No celular a etiqueta sobe para cima da foto; no computador ela avança sobre a borda dela. */}
+        <div className="order-1 -mt-[72px] flex shrink-0 flex-col sm:order-none sm:mt-auto sm:pt-3">
+          {preco != null ? (
+            <EtiquetaPreco valor={preco} pix={oferta.precoPix != null} balancar={balancar} className="relative -ml-4 self-start sm:order-2 sm:-ml-[88px] sm:max-w-none" />
+          ) : (
+            <span className="mt-[84px] text-lg font-bold text-text sm:order-2 sm:mt-0">Ver preço na loja</span>
+          )}
+          {oferta.precoAntigo != null && preco != null && oferta.precoAntigo > preco ? (
+            <p className="mt-2.5 text-[15px] text-text-muted sm:order-1 sm:mb-2 sm:mt-0">
+              De <s>{precoEmReais(oferta.precoAntigo)}</s>{desconto ? `, ${desconto}% a menos` : ""}
+            </p>
+          ) : null}
+        </div>
 
-                <div className="flex min-h-[40px] min-w-0 items-start overflow-hidden pt-1">
-                  {oferta.cupom ? (
-                    <span className="block max-w-full truncate rounded-md border border-dashed border-gold/45 bg-gold/[0.07] px-2.5 py-1.5 text-[11px] font-semibold text-gold-light sm:text-xs" title={`Cupom de desconto: ${oferta.cupom}`}>Cupom <span className="font-mono font-bold">{oferta.cupom}</span></span>
-                  ) : <span aria-hidden="true" className="block h-full" />}
-                </div>
-
-                <Link href={`/oferta/${oferta.slug}`} tabIndex={saindo ? -1 : undefined} className="btn-modern inline-flex h-full w-full items-center justify-center self-end rounded-full bg-gold px-3 text-center text-xs font-semibold text-on-gold hover:bg-gold-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-fit sm:px-6 sm:text-sm">
-                  Aproveitar oferta <span className="ml-2" aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
+        <div className="order-5 mt-auto flex shrink-0 flex-col gap-3 pt-3 sm:order-none sm:mt-0 sm:flex-row sm:flex-wrap sm:items-center sm:pt-5">
+          {oferta.cupom ? (
+            <span className="selo-cupom max-w-full truncate self-start sm:order-2 sm:self-auto" title={`Cupom de desconto: ${oferta.cupom}`}>Cupom {oferta.cupom}</span>
+          ) : null}
+          <Link href={`/oferta/${oferta.slug}`} tabIndex={foco} className="btn-modern inline-flex h-[50px] w-full shrink-0 items-center justify-center rounded-lg bg-gold px-6 text-base font-bold text-on-gold hover:bg-gold-light sm:w-fit">
+            Aproveitar oferta
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -134,6 +124,7 @@ export default function DestaquesCarousel({
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
   const [transicao, setTransicao] = useState<TransicaoSlide | null>(null);
+  const [trocou, setTrocou] = useState(false);
   const transicaoRef = useRef<TransicaoSlide | null>(null);
   const transicaoAtiva = useRef(false);
   const timerTransicao = useRef<number | null>(null);
@@ -180,6 +171,7 @@ export default function DestaquesCarousel({
     // nenhum frame intermediário vazio e nenhuma mudança na altura do card.
     setIndice(movimento.destino.posicao);
     setTransicao(null);
+    setTrocou(true);
   }, []);
 
   const navegar = useCallback((destino: number, sentido: Direcao) => {
@@ -232,10 +224,10 @@ export default function DestaquesCarousel({
         if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) setPausado(false);
       }}
     >
-      <div className="surface-panel relative min-w-0 rounded-2xl p-3 sm:p-5">
+      <div className="relative min-w-0">
         {oferta ? (
           <>
-            <div className="relative isolate h-[500px] min-w-0 overflow-hidden rounded-xl sm:h-[360px] lg:h-[370px]" aria-live="off">
+            <div className="relative isolate -mx-4 h-[500px] min-w-0 overflow-hidden sm:mx-0 sm:h-[400px]" aria-live="off">
               {transicao ? (
                 <div
                   key={`slide-${transicao.origem.oferta.id}-${transicao.destino.oferta.id}-${transicao.direcao}`}
@@ -266,13 +258,13 @@ export default function DestaquesCarousel({
                 </div>
               ) : (
                 <div className="h-full w-full">
-                  <SlideCard oferta={oferta} posicao={posicao} eraDestaque={ehDestaque(oferta)} agora={agora} />
+                  <SlideCard oferta={oferta} posicao={posicao} eraDestaque={ehDestaque(oferta)} agora={agora} balancar={trocou} />
                 </div>
               )}
             </div>
 
             {total > 1 && (
-              <div className="mt-4 flex items-center gap-3 border-t border-line/10 pt-4">
+              <div className="mt-3 flex items-center gap-2 sm:mt-4">
                 <div className="flex flex-1 items-center gap-1.5" aria-label={`${transicao ? transicao.destino.posicao + 1 : posicao + 1} de ${total} ofertas`}>
                   {slides.map((item, i) => (
                     <button key={item.id} type="button" onClick={() => navegar(i, i >= posicao ? 1 : -1)} aria-label={`Ver oferta ${i + 1}`} aria-current={(transicao ? transicao.destino.posicao : posicao) === i ? "true" : undefined} className="group relative h-6 flex-1 max-w-16">
@@ -285,9 +277,9 @@ export default function DestaquesCarousel({
                     </button>
                   ))}
                 </div>
-                <span className="shrink-0 text-xs tabular-nums text-text-muted">{(transicao ? transicao.destino.posicao : posicao) + 1}/{total}</span>
-                <button type="button" onClick={anterior} aria-label="Oferta anterior" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/[0.12] text-text-muted transition hover:border-line/25 hover:text-text"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></button>
-                <button type="button" onClick={proximo} aria-label="Próxima oferta" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/[0.12] text-text-muted transition hover:border-line/25 hover:text-text"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></button>
+                <span className="mx-1 shrink-0 text-sm tabular-nums text-text-muted">{(transicao ? transicao.destino.posicao : posicao) + 1} de {total}</span>
+                <button type="button" onClick={anterior} aria-label="Oferta anterior" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line/[0.12] text-text-muted transition hover:border-line/25 hover:text-text"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg></button>
+                <button type="button" onClick={proximo} aria-label="Próxima oferta" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line/[0.12] text-text-muted transition hover:border-line/25 hover:text-text"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg></button>
               </div>
             )}
           </>

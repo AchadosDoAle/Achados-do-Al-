@@ -68,7 +68,7 @@ export default function DetalhesCupom({
       role="presentation"
     >
       <div
-        className="modal-caixa relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line/10 bg-card shadow-2xl"
+        className="modal-caixa relative flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line/10 bg-card shadow-2xl"
         onClick={(evento) => evento.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -76,14 +76,14 @@ export default function DetalhesCupom({
       >
         <div className="z-10 flex shrink-0 items-start justify-between gap-4 border-b border-line/10 bg-card/95 px-5 py-4 backdrop-blur sm:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+            <p className="text-[15px] font-semibold text-gold">
               {loja}
             </p>
             <h2
               id={`termos-${nomeCupom}`}
               className="mt-1 font-display text-xl font-bold text-text sm:text-2xl"
             >
-              CUPOM {nomeCupom}
+              Cupom {nomeCupom}
             </h2>
           </div>
 
@@ -134,7 +134,7 @@ export default function DetalhesCupom({
           <button
             type="button"
             onClick={() => setAberto(false)}
-            className="w-full rounded-xl bg-gold px-4 py-3 text-sm font-bold text-on-gold"
+            className="w-full rounded-lg bg-gold px-4 py-3 text-sm font-bold text-on-gold"
           >
             Fechar
           </button>

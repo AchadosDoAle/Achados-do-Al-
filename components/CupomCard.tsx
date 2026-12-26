@@ -1,11 +1,10 @@
-import { ArrowRight, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import type { Cupom } from "@/lib/types";
 import { cupomExpirado } from "@/lib/coupons-repo";
 import BotaoNomeCupom from "./BotaoNomeCupom";
 import BotaoCompartilharCupom from "./BotaoCompartilharCupom";
 import DetalhesCupom from "./DetalhesCupom";
 import PrazoCupom from "./PrazoCupom";
-import LogoLojaCupom from "./LogoLojaCupom";
 import { formatarDataPublicacao } from "@/lib/datas";
 
 /** "LIMITE DE R$100" vira "Limite de R$100": menos grito no card. */
@@ -26,18 +25,17 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
   const linkProdutos = !expirado && cupom.linkProdutos && /^https?:\/\//i.test(cupom.linkProdutos.trim());
 
   return (
-    <div className="animar-entrada cupom-sombra">
+    <div className="cupom-sombra">
       <article
         className={`cupom ${expirado ? "cupom-esgotado" : ""}`}
         aria-label={`Cupom ${cupom.nomeCupom} da loja ${cupom.loja}`}
       >
         <div className="cupom-canhoto">
-          <LogoLojaCupom loja={cupom.loja} />
           <p className="cupom-valor">
             {temPercentual ? (
               <>
                 <strong>{cupom.descontoPercentual}%</strong>
-                <span>OFF</span>
+                <span>de desconto</span>
               </>
             ) : (
               <span className="cupom-valor-texto">{suavizarCaixaAlta(beneficio)}</span>
@@ -47,17 +45,17 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
 
         <div className="cupom-corpo">
           <div className="min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="truncate font-display text-base font-bold leading-tight text-text" title={cupom.loja}>
+            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+              <h3 className="min-w-0 text-lg font-bold leading-tight text-text" title={cupom.loja}>
                 {cupom.loja}
               </h3>
               {relampago && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-gold/15 px-2 py-0.5 text-xs font-semibold text-gold">
                   <Zap aria-hidden="true" size={11} strokeWidth={2.2} /> Relâmpago
                 </span>
               )}
               {expirado && (
-                <span className="shrink-0 rounded-full bg-line/10 px-2 py-0.5 text-[11px] font-semibold text-text-muted">
+                <span className="shrink-0 rounded-md bg-line/10 px-2 py-0.5 text-xs font-semibold text-text-muted">
                   Esgotado
                 </span>
               )}
@@ -93,9 +91,9 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
               href={`/rc/${cupom.id}?d=produtos`}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
-              className="-mt-1 inline-flex items-center gap-1 self-start text-sm font-semibold text-gold hover:underline"
+              className="-mt-1 inline-flex min-h-9 items-center self-start text-[15px] font-semibold text-gold underline underline-offset-4"
             >
-              Ver produtos com esse cupom <ArrowRight aria-hidden="true" size={14} strokeWidth={2} />
+              Ver produtos com esse cupom
             </a>
           )}
         </div>
