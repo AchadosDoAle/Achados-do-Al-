@@ -1,8 +1,11 @@
 /** Lado maior, em pixels, das fotos guardadas. Cobre a página da oferta em celulares de tela densa. */
-const LADO_MAXIMO = 1000;
-const QUALIDADE_JPEG = 80;
+const LADO_MAXIMO = 800;
+const QUALIDADE_JPEG = 75;
 /** Acima disso a foto não é decodificada, para não esgotar a memória da função. */
 const LIMITE_PIXELS = 60_000_000;
+
+/** Cada foto tem nome único e nunca é regravada; o navegador pode guardá-la por um ano, o que poupa tráfego do Supabase. */
+export const CACHE_FOTO_OFERTA = "31536000";
 
 export interface ImagemParaGuardar {
   bytes: Buffer;
@@ -11,7 +14,7 @@ export interface ImagemParaGuardar {
 }
 
 /**
- * Reduz a foto de uma oferta nova antes de guardá-la no Storage: até 1000 px, em JPEG.
+ * Reduz a foto de uma oferta nova antes de guardá-la no Storage: até 800 px, em JPEG.
  * O formato é JPEG porque a imagem de compartilhamento (opengraph-image) não aceita WebP nem AVIF.
  *
  * Nunca impede o cadastro: GIF, SVG, imagem animada, qualquer falha ou resultado que não

@@ -194,8 +194,9 @@ function ehImpressaoOferta(item: Pageview) {
   return item.event_type?.trim().toLowerCase() === "impression" && item.entity_type?.trim().toLowerCase() === "offer";
 }
 
+// offer_id fica vazio quando a oferta antiga é apagada; o clique continua valendo no total.
 function ehCliqueValidoDeOferta(item: LinhaClique) {
-  return Boolean(item.offer_id && !item.coupon_id && (!item.entity_type || item.entity_type.toLowerCase() === "offer") && (!item.event_type || item.event_type.toLowerCase() === "click"));
+  return Boolean(!item.coupon_id && (!item.entity_type || item.entity_type.toLowerCase() === "offer") && (!item.event_type || item.event_type.toLowerCase() === "click"));
 }
 
 function calcularCtr(cliquesValidos: number, impressoesValidas: number): number | null {
@@ -339,9 +340,11 @@ export default function RelatoriosPage() {
   );
   const acessosPorDia = contarPor(pageviews, (item) => new Date(item.criado_em).toLocaleDateString("pt-BR"));
   const cliquesPorDia = contarPor(cliques, (item) => new Date(item.criado_em).toLocaleDateString("pt-BR"));
-  const cliquesPorLoja = contarPor(cliques, (item) => item.offers?.loja);
-  const cliquesPorCategoria = contarPor(cliques, (item) => item.offers?.categoria);
-  const cliquesPorOferta = contarPor(cliques, (item) => item.offers?.titulo ?? "Oferta removida");
+  // Cliques de ofertas já apagadas entram só nos totais: não há mais loja, categoria nem título para mostrar.
+  const cliquesComProduto = cliques.filter((item) => item.offers || item.coupon_id);
+  const cliquesPorLoja = contarPor(cliquesComProduto, (item) => item.offers?.loja);
+  const cliquesPorCategoria = contarPor(cliquesComProduto, (item) => item.offers?.categoria);
+  const cliquesPorOferta = contarPor(cliquesComProduto, (item) => item.offers?.titulo ?? "Oferta removida");
 
   const publicadas = ofertas.filter((o) => o.status === "publicada" && !validadePassou(o.validade_promocao)).length;
   const expiradas = ofertas.filter((o) => o.status === "expirada" || validadePassou(o.validade_promocao)).length;

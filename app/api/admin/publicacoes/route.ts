@@ -16,8 +16,21 @@ export const dynamic = "force-dynamic";
  */
 const PASTA = "marcas";
 const MAX_CHAVES = 200;
+const LEITURAS_SIMULTANEAS = 20;
 const recusa = (status: number, erro: string) => NextResponse.json({ ok: false, erro }, { status });
 const nomeSeguro = (chave: string) => chave.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 160);
+
+/** O Storage responde 400 ou 404 com "Object not found" quando o arquivo não existe. Outro erro não pode virar "não publicado". */
+const ehMarcaInexistente = (erro: { message?: string }) => /not.?found/i.test(erro.message || "");
+
+/** A marca existe mesmo que o conteúdo esteja ilegível; nesse caso devolve a data atual para não publicar de novo. */
+async function dataDaMarca(arquivo: Blob): Promise<string> {
+  try {
+    const { em } = JSON.parse(await arquivo.text());
+    if (typeof em === "string" && em) return em;
+  } catch { /* cai na data atual */ }
+  return new Date().toISOString();
+}
 
 export async function POST(req: Request) {
   if (!(await autenticarAdminPorBearer(req))) return recusa(401, "Acesso não autorizado.");
@@ -41,16 +54,18 @@ export async function POST(req: Request) {
   }
 
   if (corpo.acao === "consultar") {
-    const procuradas = new Map(chaves.map((c) => [nomeSeguro(c), c]));
+    // Lê só a marca de cada chave. Listar a pasta inteira a cada consulta gastava mais de 1 GB por dia de tráfego do Supabase.
     const publicadas: Record<string, string> = {};
-    for (let pagina = 0; pagina < 10 && procuradas.size > Object.keys(publicadas).length; pagina++) {
-      const { data, error } = await armazenamento.list(PASTA, { limit: 1000, offset: pagina * 1000, sortBy: { column: "created_at", order: "desc" } });
-      if (error) { console.error("publicacoes: consultar falhou", error); return recusa(500, "Falha ao consultar as marcas de publicação."); }
-      for (const arq of data || []) {
-        const chave = procuradas.get(arq.name);
-        if (chave) publicadas[chave] = String(arq.updated_at || arq.created_at || "");
+    for (let i = 0; i < chaves.length; i += LEITURAS_SIMULTANEAS) {
+      const datas = await Promise.all(chaves.slice(i, i + LEITURAS_SIMULTANEAS).map(async (chave) => {
+        const { data, error } = await armazenamento.download(`${PASTA}/${nomeSeguro(chave)}`);
+        if (error) return ehMarcaInexistente(error) ? { chave, em: "" } : { chave, erro: error };
+        return { chave, em: await dataDaMarca(data) };
+      }));
+      for (const item of datas) {
+        if ("erro" in item) { console.error("publicacoes: consultar falhou", item.chave, item.erro); return recusa(500, "Falha ao consultar as marcas de publicação."); }
+        if (item.em) publicadas[item.chave] = item.em;
       }
-      if (!data || data.length < 1000) break;
     }
     return NextResponse.json({ ok: true, publicadas });
   }

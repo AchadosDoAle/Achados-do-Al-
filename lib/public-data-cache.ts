@@ -25,11 +25,11 @@ const obterAtivasCompactadas = unstable_cache(
   { revalidate: 30, tags: ["public-offers"] }
 );
 
-// O histórico é grande e muda pouco: 10 minutos de atraso não fazem diferença.
+// O histórico é grande e muda pouco: uma hora de atraso não faz diferença e poupa tráfego do Supabase.
 const obterEncerradasCompactadas = unstable_cache(
   () => buscarCompactadas("encerradas"),
   ["achados-public-offers-encerradas-v1"],
-  { revalidate: 600, tags: ["public-offers"] }
+  { revalidate: 3600, tags: ["public-offers"] }
 );
 
 export async function obterOfertasPublicasCacheadas(): Promise<Oferta[]> {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { usuarioEhAdmin } from "@/lib/admin-auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { reduzirImagem } from "@/lib/reduzir-imagem";
+import { CACHE_FOTO_OFERTA, reduzirImagem } from "@/lib/reduzir-imagem";
 
 export const runtime = "nodejs";
 
@@ -632,6 +632,7 @@ export async function POST(req: Request) {
     const supabase = criarClienteAdmin();
     const { error } = await supabase.storage.from("ofertas").upload(nomeArquivo, foto.bytes, {
       contentType: foto.tipo,
+      cacheControl: CACHE_FOTO_OFERTA,
       upsert: false,
     });
 
