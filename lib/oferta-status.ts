@@ -1,15 +1,27 @@
 import { Oferta } from "./types";
 
-export function hojeEmBrasilia() {
-  const partes = new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
+// Criar um Intl.DateTimeFormat é caro e estas funções rodam uma vez por oferta, em listas com
+// centenas delas: um só formatador, e o dia de hoje recalculado no máximo uma vez por segundo.
+// "en-CA" escreve a data como AAAA-MM-DD.
+const formatadorDia = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
-  const pegar = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
-  return `${pegar("year")}-${pegar("month")}-${pegar("day")}`;
+/** Dia (AAAA-MM-DD) de uma data no fuso de Brasília. */
+export function diaEmBrasilia(data: string | number) {
+  return formatadorDia.format(new Date(data));
+}
+
+let hojeGuardado = { segundo: -1, dia: "" };
+
+export function hojeEmBrasilia() {
+  const agora = Date.now();
+  const segundo = Math.floor(agora / 1000);
+  if (hojeGuardado.segundo !== segundo) hojeGuardado = { segundo, dia: diaEmBrasilia(agora) };
+  return hojeGuardado.dia;
 }
 
 export function dataPromocaoJaPassou(validade?: string) {

@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
+import MarcaDeGeracao from "@/components/MarcaDeGeracao";
 import Container from "@/components/Container";
 import OfferCard from "@/components/OfferCard";
-import { obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
+import { obterOfertasPublicasDaPagina } from "@/lib/public-data-cache";
 import { CATEGORIAS_ADMIN, CATEGORIA_OUTROS } from "@/lib/mock-data";
 import { slugificar } from "@/lib/texto";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 function categoriaPorSlug(slug: string) {
   return CATEGORIAS_ADMIN.filter((c) => c !== CATEGORIA_OUTROS).find((c) => slugificar(c) === slug);
@@ -33,11 +34,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function CategoriaPage({ params }: { params: { slug: string } }) {
   const categoria = categoriaPorSlug(params.slug);
   if (!categoria) notFound();
-  const ofertas = (await obterOfertasPublicasCacheadas()).filter(
+  const ofertas = (await obterOfertasPublicasDaPagina()).filter(
     (o) => o.categoria === categoria && o.status === "publicada" && !ofertaEstaExpirada(o)
   );
   return (
     <main className="min-h-screen bg-bg pb-bottom-nav">
+      <MarcaDeGeracao />
       <Header />
       <Container className="px-4 pb-6 pt-5 md:px-5 md:pt-7">
         <h1 className="font-display text-[23px] font-bold leading-tight text-text md:text-[32px]">Promoções de {categoria}</h1>

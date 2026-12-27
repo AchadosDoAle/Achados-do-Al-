@@ -19,6 +19,40 @@ const ITENS_MENU: { href: string; label: string; ativo: (pathname: string) => bo
   { href: "/perdeu", label: "Já perdeu?", ativo: (p) => p === "/perdeu" },
 ];
 
+const BUSCA_COMPUTADOR = "search-field hidden h-[50px] flex-1 items-center gap-2.5 rounded-lg px-4 md:flex";
+const BUSCA_CELULAR = "search-field mt-2 flex h-[46px] items-center gap-2.5 rounded-lg px-3.5 md:hidden";
+
+/** O campo em si. Sem as funções, é a reserva mostrada até o navegador ler a busca do endereço. */
+function CampoBuscaVisual({
+  className,
+  texto = "",
+  aoDigitar,
+  aoBuscar,
+}: {
+  className: string;
+  texto?: string;
+  aoDigitar?: (texto: string) => void;
+  aoBuscar?: (evento: React.FormEvent) => void;
+}) {
+  return (
+    <form action="/" onSubmit={aoBuscar} className={className}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-text-muted">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        name="busca"
+        {...(aoDigitar ? { value: texto } : { defaultValue: "" })}
+        onChange={aoDigitar ? (e) => aoDigitar(e.target.value) : undefined}
+        placeholder="Buscar produtos, lojas ou cupons"
+        aria-label="Buscar produtos, lojas ou cupons"
+        className="w-full min-w-0 bg-transparent text-base md:text-[15px] text-text outline-none placeholder:text-text-muted/80 [&::-webkit-search-cancel-button]:hidden"
+      />
+    </form>
+  );
+}
+
 function CampoBusca({ className }: { className: string }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -39,22 +73,7 @@ function CampoBusca({ className }: { className: string }) {
     router.push(query ? `${destino}?busca=${encodeURIComponent(query)}` : destino);
   }
 
-  return (
-    <form onSubmit={aoBuscar} className={className}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-text-muted">
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-      <input
-        type="search"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        placeholder="Buscar produtos, lojas ou cupons"
-        aria-label="Buscar produtos, lojas ou cupons"
-        className="w-full min-w-0 bg-transparent text-base md:text-[15px] text-text outline-none placeholder:text-text-muted/80 [&::-webkit-search-cancel-button]:hidden"
-      />
-    </form>
-  );
+  return <CampoBuscaVisual className={className} texto={texto} aoDigitar={setTexto} aoBuscar={aoBuscar} />;
 }
 
 export default function Header() {
@@ -65,7 +84,7 @@ export default function Header() {
       <header className="site-header sticky top-[var(--app-top-prompt-height,0px)] z-20 border-b border-line/10 md:top-0 md:border-b-0">
         <Container className="px-4 py-2.5 md:px-5 md:pb-2 md:pt-3.5">
           <div className="flex items-center gap-2 md:gap-7">
-            <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+            <Link href="/" prefetch={false} className="flex min-w-0 shrink-0 items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/icon.png"
@@ -77,8 +96,8 @@ export default function Header() {
               </span>
             </Link>
 
-            <Suspense fallback={<div className="hidden flex-1 md:block" />}>
-              <CampoBusca className="search-field hidden h-[50px] flex-1 items-center gap-2.5 rounded-lg px-4 md:flex" />
+            <Suspense fallback={<CampoBuscaVisual className={BUSCA_COMPUTADOR} />}>
+              <CampoBusca className={BUSCA_COMPUTADOR} />
             </Suspense>
 
             <a
@@ -90,14 +109,14 @@ export default function Header() {
               Entrar no canal
             </a>
 
-            <Link href="/perdeu" className="ml-auto flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-text md:hidden">
+            <Link href="/perdeu" prefetch={false} className="ml-auto flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-text md:hidden">
               Já perdeu?
             </Link>
             <ThemeToggle />
           </div>
 
-          <Suspense fallback={<div className="mt-2 h-[46px] md:hidden" />}>
-            <CampoBusca className="search-field mt-2 flex h-[46px] items-center gap-2.5 rounded-lg px-3.5 md:hidden" />
+          <Suspense fallback={<CampoBuscaVisual className={BUSCA_CELULAR} />}>
+            <CampoBusca className={BUSCA_CELULAR} />
           </Suspense>
         </Container>
       </header>
@@ -111,6 +130,7 @@ export default function Header() {
               <Link
                 key={href}
                 href={href}
+                prefetch={false}
                 aria-current={estaAtivo ? "page" : undefined}
                 className={`flex min-h-11 items-center border-b-[3px] pt-[3px] transition-colors ${
                   estaAtivo

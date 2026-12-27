@@ -196,6 +196,7 @@ export default async function PaginaOferta({
       <Container className="px-4 pb-10 pt-3 md:px-5 md:pt-5">
         <Link
           href="/"
+          prefetch={false}
           className="inline-flex min-h-11 items-center gap-1 text-[15px] text-text-muted hover:text-text"
         >
           <ChevronLeft aria-hidden="true" size={18} strokeWidth={1.9} /> Voltar para o início

@@ -14,7 +14,13 @@ import {
 import { URL_SITE } from "@/lib/seo-brand";
 import RedirecionarOferta from "@/components/RedirecionarOferta";
 
-export const revalidate = 0;
+// O link curto (/p/<código>?v=<versão>) chega aqui como /p/<código>/<versão> (next.config.mjs):
+// ler searchParams impediria guardar a página pronta.
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return [];
+}
 
 async function buscar(code: string) {
   return buscarOfertaPorCodigoCurto(criarClientePublico(), code);
@@ -22,15 +28,13 @@ async function buscar(code: string) {
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
-  params: { code: string };
-  searchParams?: { v?: string };
+  params: { code: string; versao?: string[] };
 }): Promise<Metadata> {
   const oferta = await buscar(params.code);
   if (!oferta) return {};
 
-  const versao = typeof searchParams?.v === "string" ? searchParams.v : "";
+  const versao = params.versao?.[0] ?? "";
   const urlCurtaBase = `${URL_SITE}/p/${params.code.toLowerCase()}`;
   const urlCurta = versao
     ? `${urlCurtaBase}?v=${encodeURIComponent(versao)}`
@@ -67,7 +71,7 @@ export async function generateMetadata({
 export default async function PaginaLinkCurto({
   params,
 }: {
-  params: { code: string };
+  params: { code: string; versao?: string[] };
 }) {
   const oferta = await buscar(params.code);
   if (!oferta) notFound();
@@ -98,6 +102,7 @@ export default async function PaginaLinkCurto({
         <p className="mt-4 text-sm text-text-muted">Abrindo a promoção…</p>
         <Link
           href={destino}
+          prefetch={false}
           className="mt-4 inline-flex rounded-xl2 bg-gold px-5 py-3 font-semibold text-on-gold"
         >
           Abrir agora

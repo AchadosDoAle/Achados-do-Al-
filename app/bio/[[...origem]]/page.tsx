@@ -73,12 +73,12 @@ export default async function BioPage({ params }: { params: { origem?: string[] 
             </span>
             <ChevronRight aria-hidden="true" size={20} className="shrink-0 text-text-muted" />
           </a>
-          <Link href="/cupons" className={`${LINHA} bg-card text-text ring-1 ring-line/10 hover:ring-gold/40`}>
+          <Link href="/cupons" prefetch={false} className={`${LINHA} bg-card text-text ring-1 ring-line/10 hover:ring-gold/40`}>
             <Ticket aria-hidden="true" size={24} strokeWidth={1.8} className="shrink-0 text-gold" />
             <span className="min-w-0 flex-1 text-sm font-bold">Ver cupons de desconto</span>
             <ChevronRight aria-hidden="true" size={20} className="shrink-0 text-text-muted" />
           </Link>
-          <Link href="/" className={`${LINHA} bg-card text-text ring-1 ring-line/10 hover:ring-gold/40`}>
+          <Link href="/" prefetch={false} className={`${LINHA} bg-card text-text ring-1 ring-line/10 hover:ring-gold/40`}>
             <ShoppingBag aria-hidden="true" size={24} strokeWidth={1.8} className="shrink-0 text-gold" />
             <span className="min-w-0 flex-1 text-sm font-bold">Ver todas as ofertas</span>
             <ChevronRight aria-hidden="true" size={20} className="shrink-0 text-text-muted" />
@@ -93,7 +93,7 @@ export default async function BioPage({ params }: { params: { origem?: string[] 
                 const preco = oferta.precoPix ?? oferta.precoAtual;
                 return (
                   <li key={oferta.id}>
-                    <Link href={`/oferta/${oferta.slug}`} className="flex h-full flex-col overflow-hidden rounded-[10px] bg-card ring-1 ring-line/10 hover:ring-gold/40">
+                    <Link href={`/oferta/${oferta.slug}`} prefetch={false} className="flex h-full flex-col overflow-hidden rounded-[10px] bg-card ring-1 ring-line/10 hover:ring-gold/40">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={oferta.imagemPrincipal} alt="" loading="lazy" decoding="async" className="aspect-square w-full bg-white object-contain p-2" />
                       <span className="flex flex-1 flex-col p-3">

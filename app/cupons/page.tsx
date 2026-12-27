@@ -148,7 +148,7 @@ export default async function CuponsPage({
               </select>
               <button type="submit" className="h-[46px] rounded-lg bg-gold px-6 text-[15px] font-bold text-on-gold">Buscar</button>
               {filtrosAtivos && (
-                <Link href="/cupons" className="inline-flex h-[46px] items-center justify-center rounded-lg px-3 text-[15px] font-semibold text-gold underline underline-offset-4">Limpar</Link>
+                <Link href="/cupons" prefetch={false} className="inline-flex h-[46px] items-center justify-center rounded-lg px-3 text-[15px] font-semibold text-gold underline underline-offset-4">Limpar</Link>
               )}
             </div>
           </form>
@@ -157,6 +157,7 @@ export default async function CuponsPage({
               <Link
                 key={item.valor}
                 href={gerarLink(item.valor)}
+                prefetch={false}
                 aria-current={filtro === item.valor ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-lg border px-3.5 text-[15px] font-semibold transition-colors duration-150 ${
                   filtro === item.valor
@@ -204,9 +205,9 @@ export default async function CuponsPage({
 
         {totalPaginas > 1 && (
           <nav aria-label="Paginação dos cupons" className="mt-7 flex flex-wrap items-center justify-center gap-3 text-sm">
-            {pagina > 1 ? <Link href={gerarLink(filtro, pagina - 1)} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Anterior</Link> : <span className="px-4 py-2 text-text-muted/50">Anterior</span>}
+            {pagina > 1 ? <Link href={gerarLink(filtro, pagina - 1)} prefetch={false} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Anterior</Link> : <span className="px-4 py-2 text-text-muted/50">Anterior</span>}
             <span className="text-text-muted">Página {pagina} de {totalPaginas}</span>
-            {pagina < totalPaginas ? <Link href={gerarLink(filtro, pagina + 1)} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Próxima</Link> : <span className="px-4 py-2 text-text-muted/50">Próxima</span>}
+            {pagina < totalPaginas ? <Link href={gerarLink(filtro, pagina + 1)} prefetch={false} className="chip inline-flex min-h-11 items-center rounded-lg px-4 font-semibold text-text">Próxima</Link> : <span className="px-4 py-2 text-text-muted/50">Próxima</span>}
           </nav>
         )}
       </Container>

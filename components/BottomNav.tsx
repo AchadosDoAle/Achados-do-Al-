@@ -33,6 +33,7 @@ export default function BottomNav() {
           <Link
             key={item.label}
             href={item.href}
+            prefetch={false}
             aria-current={ativo ? "page" : undefined}
             className={`nav-mobile-item flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-xs leading-tight ${
               ativo ? "font-bold text-gold" : "text-text-muted"
