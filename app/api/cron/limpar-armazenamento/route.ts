@@ -12,6 +12,7 @@ export const maxDuration = 60;
  * GET /api/cron/limpar-armazenamento   (Authorization: Bearer <CRON_SECRET>)
  * Mantém o site dentro do plano gratuito do Supabase:
  *  1. guarda as 2.000 ofertas mais recentes e apaga as mais antigas que já venceram, expiraram ou foram arquivadas.
+ *     Os cliques delas continuam nos totais dos relatórios.
  *     Oferta ainda ativa, rascunho ou agendada nunca é apagada, por mais antiga que seja;
  *  2. apaga do Storage as fotos que nenhuma oferta usa e os cards do Instagram já publicados.
  * As marcas de publicação (pasta "marcas") não são tocadas.
@@ -35,12 +36,12 @@ export async function GET(req: NextRequest) {
 
   const inicio = Date.now();
   const simular = req.nextUrl.searchParams.get("simular") === "1";
-  const supabase = criarClienteAdmin();
+  const supabase = criarClienteAdmin({ semCache: true });
 
   try {
-    const ofertas = await limparOfertasAntigas(supabase, simular);
+    const ofertas = await limparOfertasAntigas(supabase, simular, inicio + TEMPO_MAXIMO_MS);
     // Tira na hora as ofertas apagadas das páginas guardadas em cache, como "Já perdeu?".
-    if (!simular && ofertas > 0) revalidateTag("public-offers");
+    if (ofertas.apagadas > 0) revalidateTag("public-offers");
     const emUso = await fotosEmUso(supabase);
     // Sem nenhuma foto em uso, o mais provável é uma leitura errada: melhor não apagar nada.
     if (emUso.size === 0) throw new Error("Nenhuma foto em uso encontrada; limpeza cancelada.");
@@ -59,12 +60,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       simulacao: simular,
-      ofertasApagadas: ofertas,
+      ofertasApagadas: ofertas.apagadas,
+      ofertasRestantes: ofertas.restantes,
       fotosEmUso: emUso.size,
       fotosSemUso: sobras.length,
       megabytesSemUso: Math.round(bytes / 1048576),
       fotosApagadas: removidas,
-      restantes: sobras.length - removidas,
+      restantes: ofertas.restantes + sobras.length - removidas,
     });
   } catch (erro) {
     console.error("limpar-armazenamento:", erro);
@@ -73,22 +75,46 @@ export async function GET(req: NextRequest) {
   }
 }
 
-async function limparOfertasAntigas(supabase: SupabaseClient, simular: boolean): Promise<number> {
+/**
+ * Apaga em lotes pequenos. Antes de cada lote, solta os cliques das ofertas: o banco apaga junto o que
+ * estiver ligado a elas, e os cliques precisam continuar nos totais dos relatórios.
+ */
+async function limparOfertasAntigas(supabase: SupabaseClient, simular: boolean, prazo: number) {
   const { data: corte, error: erroCorte } = await supabase
     .from("offers").select("criado_em")
     .order("criado_em", { ascending: false }).order("id")
     .range(OFERTAS_MANTIDAS, OFERTAS_MANTIDAS);
   if (erroCorte) throw erroCorte;
-  if (!corte?.length) return 0;
+  if (!corte?.length) return { apagadas: 0, restantes: 0 };
 
-  const alvo = simular
-    ? supabase.from("offers").select("id", { count: "exact", head: true })
-    : supabase.from("offers").delete({ count: "exact" });
-  const { count, error } = await alvo
-    .lte("criado_em", corte[0].criado_em)
-    .or(`status.in.(arquivada,expirada),and(status.eq.publicada,validade_promocao.lt.${hojeEmBrasilia()})`);
+  const encerradas = `status.in.(arquivada,expirada),and(status.eq.publicada,validade_promocao.lt.${hojeEmBrasilia()})`;
+  const { count, error } = await supabase
+    .from("offers").select("id", { count: "exact", head: true })
+    .lte("criado_em", corte[0].criado_em).or(encerradas);
   if (error) throw error;
-  return count ?? 0;
+  const total = count ?? 0;
+
+  let apagadas = 0;
+  while (!simular && apagadas < total && Date.now() < prazo) {
+    const { data: lote, error: erroLote } = await supabase
+      .from("offers").select("id")
+      .lte("criado_em", corte[0].criado_em).or(encerradas)
+      .order("criado_em").limit(LOTE_REMOCAO);
+    if (erroLote) throw erroLote;
+    if (!lote?.length) break;
+    const ids = lote.map((oferta) => oferta.id);
+
+    const { error: erroCliques } = await supabase
+      .from("clicks").update({ offer_id: null, entity_type: "offer" }).in("offer_id", ids);
+    if (erroCliques) throw erroCliques;
+
+    const { count: feitas, error: erroExclusao } = await supabase
+      .from("offers").delete({ count: "exact" }).in("id", ids).or(encerradas);
+    if (erroExclusao) throw erroExclusao;
+    if (!feitas) throw new Error("Nenhuma oferta do lote foi apagada; limpeza cancelada.");
+    apagadas += feitas;
+  }
+  return { apagadas, restantes: Math.max(0, total - apagadas) };
 }
 
 /** Caminhos, dentro do bucket, das fotos citadas por qualquer oferta, em qualquer status. */

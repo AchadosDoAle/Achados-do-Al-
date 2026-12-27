@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   try { corpo = await req.json(); } catch { return recusa(400, "O corpo precisa ser um JSON."); }
   const chaves = Array.isArray(corpo.chaves) ? corpo.chaves.map((c) => String(c || "").trim()).filter(Boolean) : [];
   if (!chaves.length || chaves.length > MAX_CHAVES) return recusa(422, `Envie de 1 a ${MAX_CHAVES} chaves (campo chaves).`);
-  const supabase = criarClienteAdmin();
+  const supabase = criarClienteAdmin({ semCache: true });
   const armazenamento = supabase.storage.from("ofertas");
 
   if (corpo.acao === "marcar") {
