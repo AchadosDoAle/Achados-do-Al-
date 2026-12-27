@@ -8,6 +8,7 @@ import { Cupom, CupomFormValues, PALETA_CORES_LOJA } from "@/lib/types";
 import { salvarNovoCupom, atualizarCupom } from "@/lib/coupons-repo";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { interpretarTextoCupom } from "@/lib/parse-cupom-texto";
+import { caixaAltaSemLinks } from "@/lib/caixa-alta";
 import { formatarDataPublicacao } from "@/lib/datas";
 
 const VALORES_INICIAIS: CupomFormValues = {
@@ -35,8 +36,8 @@ function normalizarTextosCupom(valores: CupomFormValues): CupomFormValues {
     ...valores,
     nomeCupom: paraCaixaAlta(valores.nomeCupom),
     valorCupom: paraCaixaAlta(valores.valorCupom || ""),
-    descricao: paraCaixaAlta(valores.descricao || ""),
-    observacoes: paraCaixaAlta(valores.observacoes || ""),
+    descricao: caixaAltaSemLinks(valores.descricao || ""),
+    observacoes: caixaAltaSemLinks(valores.observacoes || ""),
   };
 }
 
@@ -125,7 +126,7 @@ export default function CupomForm({
       ...atual,
       ...resultado.valores,
       // O texto completo continua no campo para você editar livremente depois.
-      descricao: textoRecebido != null ? paraCaixaAlta(textoRecebido) : atual.descricao,
+      descricao: textoRecebido != null ? caixaAltaSemLinks(textoRecebido) : atual.descricao,
     }));
 
     if (resultado.valores.loja) {
@@ -337,10 +338,10 @@ export default function CupomForm({
           <div className="flex flex-col gap-4">
             <Campo rotulo="Texto / termos do cupom para reconhecimento">
               <textarea
-                className={`${classeInput} uppercase`}
+                className={classeInput}
                 rows={7}
                 value={valores.descricao}
-                onChange={(e) => atualizarCampo("descricao", paraCaixaAlta(e.target.value))}
+                onChange={(e) => atualizarCampo("descricao", caixaAltaSemLinks(e.target.value))}
                 onPaste={(evento) => {
                   const colado = evento.clipboardData.getData("text/plain");
                   if (!colado) return;
@@ -415,7 +416,7 @@ export default function CupomForm({
                 className={`${classeInput} uppercase`}
                 rows={4}
                 value={valores.observacoes}
-                onChange={(e) => atualizarCampo("observacoes", paraCaixaAlta(e.target.value))}
+                onChange={(e) => atualizarCampo("observacoes", caixaAltaSemLinks(e.target.value))}
                 placeholder="Ex: Não cumulativo. 1 uso por CPF. Frete não incluso."
               />
             </Campo>

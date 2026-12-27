@@ -1,3 +1,4 @@
+import { linkEmCaixaAlta } from "./caixa-alta";
 import { LOJAS_AFILIADAS, normalizarNomeLoja } from "./mock-data";
 import { CupomFormValues } from "./types";
 import { detectarLojaDeclarada } from "./detectar-loja-declarada";
@@ -221,7 +222,9 @@ export function interpretarTextoCupom(textoOriginal: string): ResultadoLeituraCu
   const urls = Array.from(texto.matchAll(/https?:\/\/[^\s)\]}]+/gi)).map((m) =>
     m[0].replace(/[.,;]+$/, "")
   );
+  // Texto salvo antes da correção traz o link em maiúsculas, que não abre: não usar.
   const linkDestino = urls.find((url) =>
+    !linkEmCaixaAlta(url) &&
     !/^(?:https?:\/\/)?(?:www\.)?achadosdoale\.com\/(?:grupo|p\/|c\/)/i.test(url)
   );
   if (linkDestino) {
