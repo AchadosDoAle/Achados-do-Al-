@@ -206,6 +206,23 @@ export async function buscarCupomPorId(
   return data ? linhaParaCupom(data) : null;
 }
 
+/** Busca pelo começo do id, usado no link curto. Se dois cupons coincidirem, não abre nenhum:
+ * é melhor do que mandar o cliente para o cupom errado. */
+export async function buscarCupomPorFaixaDeId(
+  supabase: SupabaseClient,
+  de: string,
+  ate: string
+): Promise<Cupom | null> {
+  const { data, error } = await supabase
+    .from("coupons")
+    .select("*")
+    .gte("id", de)
+    .lte("id", ate)
+    .limit(2);
+  if (error) throw error;
+  return data?.length === 1 ? linhaParaCupom(data[0]) : null;
+}
+
 export async function salvarNovoCupom(
   supabase: SupabaseClient,
   valores: CupomFormValues
