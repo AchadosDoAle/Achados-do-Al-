@@ -1,0 +1,26 @@
+name: Limpar fotos e ofertas antigas
+
+on:
+  # Roda só quando alguém manda (aba Actions). Para limpar todo dia, acrescente um "schedule".
+  workflow_dispatch:
+
+concurrency: limpar-armazenamento
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Limpar até não sobrar nada
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for rodada in $(seq 1 20); do
+            resposta=$(curl --fail-with-body --silent --show-error --max-time 90 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "https://achadosdoale.com/api/cron/limpar-armazenamento") || { echo "$resposta"; exit 1; }
+            echo "$resposta"
+            [ "$(echo "$resposta" | jq -r .restantes)" = "0" ] && exit 0
+          done
+          echo "Ainda há fotos para limpar; rode de novo."

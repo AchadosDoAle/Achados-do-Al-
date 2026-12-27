@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { usuarioEhAdmin } from "@/lib/admin-auth";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
-import { reduzirImagem } from "@/lib/reduzir-imagem";
+import { CACHE_FOTO_OFERTA, reduzirImagem } from "@/lib/reduzir-imagem";
 
 export const runtime = "nodejs";
 const LIMITE_BYTES = 8 * 1024 * 1024;
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     const nome = `produtos/${crypto.randomUUID()}.${foto.extensao}`;
     const { error } = await supabase.storage.from("ofertas").upload(nome, foto.bytes, {
       contentType: foto.tipo,
-      cacheControl: "3600",
+      cacheControl: CACHE_FOTO_OFERTA,
       upsert: false,
     });
     if (error) {
