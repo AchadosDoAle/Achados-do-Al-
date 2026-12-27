@@ -52,8 +52,14 @@ function Seletor({
   );
 }
 
-function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
-  const params = useSearchParams();
+type Parametros = { get(nome: string): string | null };
+const SEM_PARAMETROS: Parametros = { get: () => null };
+
+function GradeComParametros({ ofertas }: { ofertas: Oferta[] }) {
+  return <GradeComFiltro ofertas={ofertas} params={useSearchParams()} />;
+}
+
+function GradeComFiltro({ ofertas, params }: { ofertas: Oferta[]; params: Parametros }) {
   const categoriaInicial = params.get("categoria") ?? "Todos";
   const [selecionada, setSelecionada] = useState(categoriaInicial);
   const lojaNaUrl = params.get("loja");
@@ -321,8 +327,10 @@ function GradeComFiltro({ ofertas }: { ofertas: Oferta[] }) {
 
 export default function OfertasGrid({ ofertas }: { ofertas: Oferta[] }) {
   return (
-    <Suspense fallback={null}>
-      <GradeComFiltro ofertas={ofertas} />
+    // Em página guardada pronta, os filtros do endereço só são lidos no navegador. A reserva
+    // mostra a lista sem filtro, para as ofertas aparecerem já no HTML (visitante e Google).
+    <Suspense fallback={<GradeComFiltro ofertas={ofertas} params={SEM_PARAMETROS} />}>
+      <GradeComParametros ofertas={ofertas} />
     </Suspense>
   );
 }

@@ -166,7 +166,7 @@ export default function Footer({
           <Link href="/privacidade" className="nav-link-modern">Privacidade</Link>
           <Link href="/excluir-conta" className="nav-link-modern">Excluir conta</Link>
           <Link href="/termos" className="nav-link-modern">Termos de Uso</Link>
-          <Link href="/perdeu" className="nav-link-modern text-gold/80">Veja o que já perdeu!</Link>
+          <Link href="/perdeu" prefetch={false} className="nav-link-modern text-gold/80">Veja o que já perdeu!</Link>
         </div>
         <p className="mt-4 text-xs text-text-muted">
           © {new Date().getFullYear()} Achado do Alê. Ofertas sujeitas a

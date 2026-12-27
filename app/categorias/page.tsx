@@ -22,6 +22,7 @@ export default function CategoriasPage() {
             <Link
               key={categoria}
               href={`/categoria/${slugificar(categoria)}`}
+              prefetch={false}
               className="category-page-card flex min-h-[60px] items-center gap-2.5 rounded-[10px] bg-card px-3 py-3 text-[15px] font-semibold md:gap-3 md:px-4 md:text-base text-text"
             >
               <span

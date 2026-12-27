@@ -41,7 +41,7 @@ export default function OfferCard({ oferta }: { oferta: Oferta }) {
       </button>
 
       {/* O card inteiro é o link; a imagem fica sem alt porque o título vem logo abaixo. */}
-      <Link href={`/oferta/${oferta.slug}`} className="group flex min-h-0 flex-1 flex-col rounded-[10px]">
+      <Link href={`/oferta/${oferta.slug}`} prefetch={false} className="group flex min-h-0 flex-1 flex-col rounded-[10px]">
         <span className="relative block aspect-square overflow-hidden rounded-[10px] bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

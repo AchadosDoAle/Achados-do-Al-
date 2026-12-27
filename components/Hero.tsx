@@ -26,7 +26,7 @@ function MaioresDescontos({ itens, deHoje }: { itens: OfertaComDesconto[]; deHoj
         {itens.map(({ oferta, preco, desconto }, indice) => (
           // No celular ficam só os 3 primeiros, para a lista de ofertas não descer demais.
           <li key={oferta.id} className={`flex-1 ${indice > 2 ? "hidden lg:block" : ""}`}>
-            <Link href={`/oferta/${oferta.slug}`} className="group flex h-full min-w-0 items-center gap-3.5 py-2.5">
+            <Link href={`/oferta/${oferta.slug}`} prefetch={false} className="group flex h-full min-w-0 items-center gap-3.5 py-2.5">
               <span className="numero-estreito w-[62px] shrink-0 text-[34px] leading-none text-text">
                 <span className="sr-only">Desconto de </span>
                 {desconto}
@@ -94,6 +94,7 @@ export default function Hero({
             {resumo.lojas.map((loja) => (
               <li key={loja.nome} className="group/loja lg:min-w-0 lg:flex-1">
                 <Link
+                  prefetch={false}
                   href={`/?loja=${encodeURIComponent(loja.nome)}#ofertas`}
                   className="block px-[18px] py-3.5 text-text hover:text-gold group-first/loja:pl-0"
                 >

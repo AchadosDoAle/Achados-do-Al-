@@ -7,6 +7,17 @@ const nextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
     formats: ["image/avif", "image/webp"],
   },
+  async rewrites() {
+    return {
+      // Antes das páginas: "/" e "/p/<código>" existem e ficariam na frente.
+      beforeFiles: [
+        { source: "/", has: [{ type: "query", key: "busca", value: ".+" }], destination: "/busca" },
+        { source: "/p/:code", has: [{ type: "query", key: "v", value: "(?<v>[a-zA-Z0-9]{1,12})" }], destination: "/p/:code/:v" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {

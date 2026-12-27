@@ -7,7 +7,7 @@ import { listarCuponsParaBuscaPublica, listarLojasCuponsPublicas } from "@/lib/c
 
 // Cache compartilhado do Next.js: ao contrário de variáveis em memória,
 // reaproveita os resultados entre requisições e instâncias da aplicação.
-// As ofertas ativas podem ficar no máximo 30s sem atualização.
+// As ofertas ativas podem ficar no máximo 1 minuto sem atualização.
 // O Next não guarda itens acima de 2 MB; compactada, a lista completa de ofertas
 // cabe com folga mesmo com milhares de publicações.
 async function buscarCompactadas(situacao: SituacaoOfertas): Promise<string> {
@@ -22,7 +22,7 @@ function descompactar(compactadas: string): Oferta[] {
 const obterAtivasCompactadas = unstable_cache(
   () => buscarCompactadas("ativas"),
   ["achados-public-offers-ativas-v1"],
-  { revalidate: 30, tags: ["public-offers"] }
+  { revalidate: 60, tags: ["public-offers"] }
 );
 
 // O histórico é grande e muda pouco: uma hora de atraso não faz diferença e poupa tráfego do Supabase.
@@ -34,6 +34,17 @@ const obterEncerradasCompactadas = unstable_cache(
 
 export async function obterOfertasPublicasCacheadas(): Promise<Oferta[]> {
   return descompactar(await obterAtivasCompactadas());
+}
+
+/**
+ * Para páginas guardadas prontas (revalidate > 0). A resposta do Supabase já fica no cache do
+ * Next pelo tempo da página e é compartilhada entre elas. O unstable_cache acima não serve aqui:
+ * ao refazer a página, ele devolveria a lista antiga e a página nova já nasceria desatualizada.
+ */
+export async function obterOfertasPublicasDaPagina(): Promise<Oferta[]> {
+  const ofertas = await listarOfertasResumo(criarClientePublico(), "ativas");
+  // Tira os campos vazios (undefined), que iriam escritos um a um no HTML de cada oferta.
+  return JSON.parse(JSON.stringify(ofertas));
 }
 
 export async function obterOfertasEncerradasCacheadas(): Promise<Oferta[]> {

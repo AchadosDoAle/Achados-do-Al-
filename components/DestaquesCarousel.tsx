@@ -57,6 +57,7 @@ function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false, balanca
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col px-4 sm:grid sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)] sm:gap-7 sm:px-0">
       <Link
         href={`/oferta/${oferta.slug}`}
+        prefetch={false}
         className="group flex h-[230px] min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-4 pb-14 sm:h-full sm:p-6"
         aria-label={`Ver oferta: ${oferta.titulo}`} tabIndex={foco}
       >
@@ -104,7 +105,7 @@ function SlideCard({oferta, posicao, eraDestaque, agora, saindo = false, balanca
           {oferta.cupom ? (
             <span className="selo-cupom max-w-full truncate self-start sm:order-2 sm:self-auto" title={`Cupom de desconto: ${oferta.cupom}`}>Cupom {oferta.cupom}</span>
           ) : null}
-          <Link href={`/oferta/${oferta.slug}`} tabIndex={foco} className="btn-modern inline-flex h-[50px] w-full shrink-0 items-center justify-center rounded-lg bg-gold px-6 text-base font-bold text-on-gold hover:bg-gold-light sm:w-fit">
+          <Link href={`/oferta/${oferta.slug}`} prefetch={false} tabIndex={foco} className="btn-modern inline-flex h-[50px] w-full shrink-0 items-center justify-center rounded-lg bg-gold px-6 text-base font-bold text-on-gold hover:bg-gold-light sm:w-fit">
             Aproveitar oferta
           </Link>
         </div>
