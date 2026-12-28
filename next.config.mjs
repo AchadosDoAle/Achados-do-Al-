@@ -12,6 +12,8 @@ const nextConfig = {
       // Antes das páginas: "/" e "/p/<código>" existem e ficariam na frente.
       beforeFiles: [
         { source: "/", has: [{ type: "query", key: "busca", value: ".+" }], destination: "/busca" },
+        // Robô de prévias da Meta: mesma página inicial, refeita no máximo 1 vez por hora.
+        { source: "/", has: [{ type: "header", key: "user-agent", value: "(?:.*)facebookexternalhit(?:.*)" }], destination: "/inicio-robos" },
         { source: "/p/:code", has: [{ type: "query", key: "v", value: "(?<v>[a-zA-Z0-9]{1,12})" }], destination: "/p/:code/:v" },
       ],
       afterFiles: [],
