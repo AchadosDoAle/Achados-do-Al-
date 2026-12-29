@@ -12,7 +12,8 @@ import { cupomCorrespondeBuscaPublica } from "@/lib/busca-cupons";
 import { obterCuponsPublicosParaBuscaCacheados, obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
 
 export const metadata: Metadata = {
-  title: "Achado do Alê — Promoções, cupons e achadinhos",
+  // absolute: sem isto o layout repetiria a marca no fim do título.
+  title: { absolute: "Achado do Alê — Promoções, cupons e achadinhos" },
   description:
     "Achado do Alê reúne promoções, cupons e achadinhos de Mercado Livre, Amazon, Magalu, Shopee e outras lojas em um só lugar.",
   alternates: { canonical: "/" },

@@ -16,7 +16,8 @@ import { maioresDescontos } from "@/lib/maiores-descontos";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Achado do Alê — Promoções, cupons e achadinhos",
+  // absolute: a pesquisa e a versão para robôs reaproveitam este título sem repetir a marca.
+  title: { absolute: "Achado do Alê — Promoções, cupons e achadinhos" },
   description:
     "Achado do Alê reúne promoções, cupons e achadinhos de Mercado Livre, Amazon, Magalu, Shopee e outras lojas em um só lugar.",
   alternates: { canonical: "/" },
