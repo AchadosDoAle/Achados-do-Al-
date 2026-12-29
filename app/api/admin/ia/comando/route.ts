@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { usuarioEhAdmin } from "@/lib/admin-auth";
+import { autenticarAdminPorBearer } from "@/lib/admin-bearer";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { buscarPrevia, ErroComando, interpretarComando, type AlvoComando } from "@/lib/ia-comandos";
 
@@ -13,7 +14,8 @@ export const maxDuration = 60;
  * alterado. Nada é alterado aqui.
  */
 export async function POST(req: Request) {
-  if (!(await usuarioEhAdmin())) return NextResponse.json({ erro: "Acesso não autorizado." }, { status: 401 });
+  // Painel do site entra por cookie; o aplicativo Android envia o login no cabeçalho.
+  if (!(await usuarioEhAdmin()) && !(await autenticarAdminPorBearer(req))) return NextResponse.json({ erro: "Acesso não autorizado." }, { status: 401 });
   let corpo: Record<string, unknown>;
   try { corpo = await req.json(); } catch { return NextResponse.json({ erro: "Envie um JSON." }, { status: 400 }); }
 
