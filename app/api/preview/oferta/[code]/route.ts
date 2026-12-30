@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { criarClientePublico } from "@/lib/supabase/public";
 import { buscarOfertaPorCodigoCurto, imagemAbsolutaDaOferta } from "@/lib/oferta-share";
 import { gerarImagemSocialFallback } from "@/lib/preview-social";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TIPOS_SUPORTADOS = new Set(["image/jpeg", "image/png", "image/webp"]);
+const TIPOS_SUPORTADOS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const TAMANHO_MAXIMO = 5 * 1024 * 1024;
 
 function ehUrlPublicaSegura(url: URL): boolean {
@@ -53,6 +54,12 @@ async function carregarImagemPublica(endereco: string): Promise<{ bytes: ArrayBu
       if (comprimento > TAMANHO_MAXIMO) return null;
       const bytes = await resposta.arrayBuffer();
       if (bytes.byteLength < 100 || bytes.byteLength > TAMANHO_MAXIMO) return null;
+      if (tipo === "image/avif") {
+        // O WhatsApp não mostra AVIF: as ofertas antigas guardadas assim saem em JPEG.
+        const foto = await reduzirImagem({ bytes: Buffer.from(bytes), tipo, extensao: "avif" });
+        if (foto.tipo !== "image/jpeg") return null;
+        return { bytes: new Uint8Array(foto.bytes).buffer, tipo: foto.tipo };
+      }
       return { bytes, tipo };
     }
   } catch {

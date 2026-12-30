@@ -17,8 +17,9 @@ export interface ImagemParaGuardar {
  * Reduz a foto de uma oferta nova antes de guardá-la no Storage: até 800 px, em JPEG.
  * O formato é JPEG porque a imagem de compartilhamento (opengraph-image) não aceita WebP nem AVIF.
  *
- * Nunca impede o cadastro: GIF, SVG, imagem animada, qualquer falha ou resultado que não
- * fique menor devolvem a foto original.
+ * Nunca impede o cadastro: GIF, SVG, imagem animada ou qualquer falha devolvem a foto original.
+ * JPEG e PNG também ficam como estão se o resultado não for menor. AVIF e WebP são sempre trocados
+ * por JPEG, mesmo que ele fique maior: em AVIF a prévia do link saía sem a foto do produto.
  */
 export async function reduzirImagem(original: ImagemParaGuardar): Promise<ImagemParaGuardar> {
   if (!/^image\/(jpe?g|png|webp|avif)\b/i.test(original.tipo)) return original;
@@ -36,7 +37,8 @@ export async function reduzirImagem(original: ImagemParaGuardar): Promise<Imagem
       .jpeg({ quality: QUALIDADE_JPEG, mozjpeg: true })
       .toBuffer();
 
-    if (bytes.length >= original.bytes.length) return original;
+    const jaServeNaPrevia = /^image\/(jpe?g|png)\b/i.test(original.tipo);
+    if (jaServeNaPrevia && bytes.length >= original.bytes.length) return original;
     return { bytes, tipo: "image/jpeg", extensao: "jpg" };
   } catch (erro) {
     console.error("Não foi possível reduzir a foto; guardando a original:", erro);
