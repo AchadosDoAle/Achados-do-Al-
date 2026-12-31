@@ -14,6 +14,9 @@ import EtiquetaPreco from "@/components/EtiquetaPreco";
 import AvisoIA from "@/components/AvisoIA";
 import ConviteCanal from "@/components/ConviteCanal";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
+import LinkLoja from "@/components/LinkLoja";
+import AvisoPublicidadeML from "@/components/AvisoPublicidadeML";
+import { linkDiretoMercadoLivre } from "@/lib/mercado-livre";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { obterBlackFridayAtiva } from "@/lib/black-friday-servidor";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
@@ -112,8 +115,11 @@ export default async function PaginaOferta({
         )
       : null;
 
-  // Todos os cliques de saída passam pelo redirecionador para alimentar os relatórios.
-  const linkFinal = `${URL_SITE}/r/${oferta.id}`;
+  // Os cliques de saída passam pelo redirecionador para alimentar os relatórios.
+  // Links do Mercado Livre abrem direto, e o clique é contado à parte (LinkLoja).
+  const linkFinal = `/r/${oferta.id}`;
+  const diretoML = linkDiretoMercadoLivre(oferta.linkProduto);
+  const diretoCupomML = linkDiretoMercadoLivre(oferta.linkCupom);
 
   const caracteristicas = [
     ["Marca", oferta.marca],
@@ -184,7 +190,7 @@ export default async function PaginaOferta({
 
 
   return (
-    <main className="min-h-screen bg-bg pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <main className="min-h-screen bg-bg pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -211,10 +217,9 @@ export default async function PaginaOferta({
 
         <div className="mt-2 grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12">
           <div className="min-w-0">
-            <a
-              href={linkFinal}
-              target="_blank"
-              rel="noopener noreferrer nofollow sponsored"
+            <LinkLoja
+              rota={linkFinal}
+              direto={diretoML}
               aria-label={`Comprar ${oferta.titulo} na loja ${oferta.loja}`}
               className="relative block aspect-square w-full overflow-hidden rounded-xl bg-white"
             >
@@ -237,7 +242,7 @@ export default async function PaginaOferta({
                   Oferta Black
                 </span>
               ) : null}
-            </a>
+            </LinkLoja>
             {bebidaAlcoolica ? (
               <div
                 role="note"
@@ -307,14 +312,13 @@ export default async function PaginaOferta({
                   <div className="flex flex-wrap gap-2">
                     {oferta.cupom && <BotaoCopiarCupom cupom={oferta.cupom} />}
                     {oferta.linkCupom && !resgateShopee && (
-                      <a
-                        href={`${linkFinal}?d=cupom`}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow sponsored"
+                      <LinkLoja
+                        rota={`${linkFinal}?d=cupom`}
+                        direto={diretoCupomML}
                         className="inline-flex min-h-11 items-center rounded-lg border border-gold px-4 text-[15px] font-bold text-gold hover:bg-gold/10"
                       >
-                        Abrir link do cupom
-                      </a>
+                        {diretoCupomML ? "Abrir cupom no Mercado Livre" : "Abrir link do cupom"}
+                      </LinkLoja>
                     )}
                   </div>
                 </div>
@@ -336,14 +340,13 @@ export default async function PaginaOferta({
             )}
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <a
-                href={linkFinal}
-                target="_blank"
-                rel="noopener noreferrer nofollow sponsored"
+              <LinkLoja
+                rota={linkFinal}
+                direto={diretoML}
                 className="btn-modern inline-flex min-h-14 flex-[1_1_220px] items-center justify-center rounded-lg bg-gold px-6 text-lg font-bold text-on-gold hover:bg-gold-light"
               >
-                Acessar oferta
-              </a>
+                {diretoML ? "Ver no Mercado Livre" : "Acessar oferta"}
+              </LinkLoja>
               <BotaoCompartilhar
                 titulo={oferta.titulo}
                 loja={oferta.loja}
@@ -354,6 +357,7 @@ export default async function PaginaOferta({
                 linkCupom={oferta.linkCupom}
               />
             </div>
+            {diretoML || diretoCupomML ? <AvisoPublicidadeML className="mt-2.5" /> : null}
 
             {detalhes.length > 0 ? (
               <dl className="mt-6 divide-y divide-line/[0.12] border-y border-line/[0.12] text-[15px]">
@@ -378,7 +382,8 @@ export default async function PaginaOferta({
       </Container>
 
       <OfertaCompraFixa
-        href={linkFinal}
+        rota={linkFinal}
+        direto={diretoML}
         expirada={expirada}
         preco={oferta.precoPix ?? oferta.precoAtual}
         pix={oferta.precoPix != null}
