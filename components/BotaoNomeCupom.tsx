@@ -2,6 +2,8 @@
 
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import { linkDiretoMercadoLivre } from "@/lib/mercado-livre";
+import LinkLoja from "./LinkLoja";
 
 export default function BotaoNomeCupom({
   nomeCupom,
@@ -33,15 +35,14 @@ export default function BotaoNomeCupom({
   let acao = null;
   if (!desativado && linkValido && destino) {
     acao = (
-      <a
-        href={cupomId ? `/rc/${cupomId}?d=resgate` : destino}
-        target="_blank"
-        rel="noopener noreferrer nofollow sponsored"
+      <LinkLoja
+        rota={cupomId ? `/rc/${cupomId}?d=resgate` : destino}
+        direto={cupomId ? linkDiretoMercadoLivre(destino) : undefined}
         className="cupom-codigo-botao"
         aria-label={`Abrir página para resgatar o cupom ${nomeCupom}`}
       >
         Resgatar <ExternalLink aria-hidden="true" size={14} strokeWidth={2} />
-      </a>
+      </LinkLoja>
     );
   } else if (!desativado) {
     acao = (

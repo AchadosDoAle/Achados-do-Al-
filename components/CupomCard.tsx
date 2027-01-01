@@ -3,8 +3,11 @@ import type { Cupom } from "@/lib/types";
 import { cupomExpirado } from "@/lib/coupons-repo";
 import BotaoNomeCupom from "./BotaoNomeCupom";
 import BotaoCompartilharCupom from "./BotaoCompartilharCupom";
+import AvisoPublicidadeML from "./AvisoPublicidadeML";
+import LinkLoja from "./LinkLoja";
 import DetalhesCupom from "./DetalhesCupom";
 import PrazoCupom from "./PrazoCupom";
+import { linkDiretoMercadoLivre } from "@/lib/mercado-livre";
 import { formatarDataPublicacao } from "@/lib/datas";
 
 /** "LIMITE DE R$100" vira "Limite de R$100": menos grito no card. */
@@ -23,6 +26,8 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
   // Com percentual no canhoto, o valor do cupom (ex.: limite) vira a linha de apoio.
   const complemento = temPercentual && valorCupom ? suavizarCaixaAlta(valorCupom) : "";
   const linkProdutos = !expirado && cupom.linkProdutos && /^https?:\/\//i.test(cupom.linkProdutos.trim());
+  const produtosML = linkDiretoMercadoLivre(cupom.linkProdutos);
+  const temLinkML = !expirado && Boolean(produtosML || linkDiretoMercadoLivre(cupom.linkResgate));
 
   return (
     <div className="cupom-sombra">
@@ -87,15 +92,15 @@ export default function CupomCard({ cupom }: { cupom: Cupom }) {
           </div>
 
           {linkProdutos && (
-            <a
-              href={`/rc/${cupom.id}?d=produtos`}
-              target="_blank"
-              rel="noopener noreferrer nofollow sponsored"
+            <LinkLoja
+              rota={`/rc/${cupom.id}?d=produtos`}
+              direto={produtosML}
               className="-mt-1 inline-flex min-h-9 items-center self-start text-[15px] font-semibold text-gold underline underline-offset-4"
             >
-              Ver produtos com esse cupom
-            </a>
+              {produtosML ? "Ver produtos no Mercado Livre" : "Ver produtos com esse cupom"}
+            </LinkLoja>
           )}
+          {temLinkML && <AvisoPublicidadeML />}
         </div>
       </article>
     </div>

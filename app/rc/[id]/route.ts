@@ -26,3 +26,11 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   await registrarCliqueWeb(supabase, req, { couponId: cupom.id });
   return NextResponse.redirect(garantirTagAmazon(destino.trim()), 302);
 }
+
+/** Só conta o clique: usado quando o link da loja abre direto, sem redirecionamento. */
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  const supabase = criarClienteAdmin();
+  const { data } = await supabase.from("coupons").select("id").eq("id", params.id).maybeSingle();
+  if (data) await registrarCliqueWeb(supabase, req, { couponId: data.id });
+  return new NextResponse(null, { status: 204 });
+}
