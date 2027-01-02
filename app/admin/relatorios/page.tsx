@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/client";
+import type { DestinoConvite } from "@/lib/convites";
 
 type Periodo = "24h" | "7d" | "30d" | "todos";
 
@@ -160,15 +161,17 @@ const NOMES_ORIGEM: Record<string, string> = {
   "site-menu": "Site: menu do celular",
   "site-oferta": "Site: página da oferta",
   "site-rodape": "Site: rodapé",
+  "site-inicio": "Site: página inicial",
+  bio: "Página /bio",
 };
 
-/** Reconhece os links /grupo/ORIGEM (canal) e /baixar/ORIGEM (aplicativo). */
+/** Reconhece os links /grupo/ORIGEM (canal), /baixar/ORIGEM (aplicativo) e /instagram/ORIGEM (perfil). */
 function conviteDoCaminho(path: string) {
-  const partes = path.match(/^\/(grupo|baixar)(?:\/([a-z0-9-]+))?$/);
+  const partes = path.match(/^\/(grupo|baixar|instagram)(?:\/([a-z0-9-]+))?$/);
   if (!partes) return null;
   const origem = partes[2];
   return {
-    destino: partes[1] as "grupo" | "baixar",
+    destino: partes[1] as DestinoConvite,
     origem: origem ? NOMES_ORIGEM[origem] ?? origem : "Link sem origem",
   };
 }
@@ -332,8 +335,10 @@ export default function RelatoriosPage() {
   const paginas = contarPor(pageviews, (item) => tituloPagina(item.path, ofertas));
   const convitesCanal = convites.filter((item) => conviteDoCaminho(item.path)?.destino === "grupo");
   const convitesApp = convites.filter((item) => conviteDoCaminho(item.path)?.destino === "baixar");
+  const convitesInstagram = convites.filter((item) => conviteDoCaminho(item.path)?.destino === "instagram");
   const origensCanal = contarPor(convitesCanal, (item) => conviteDoCaminho(item.path)?.origem);
   const origensApp = contarPor(convitesApp, (item) => conviteDoCaminho(item.path)?.origem);
+  const origensInstagram = contarPor(convitesInstagram, (item) => conviteDoCaminho(item.path)?.origem);
   const campanhas = contarPor(
     sessoes.filter((item) => item.utm_campaign),
     (item) => item.utm_campaign
@@ -501,6 +506,7 @@ export default function RelatoriosPage() {
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <ListaContagem titulo="Cliques para o canal, por origem" subtitulo="Quem clicou para abrir o canal. O número de seguidores aparece no WhatsApp." dados={origensCanal} total={convitesCanal.length} limite={12} />
         <ListaContagem titulo="Cliques para o aplicativo, por origem" subtitulo="Só os links /baixar. As instalações aparecem no Play Console." dados={origensApp} total={convitesApp.length} limite={12} />
+        <ListaContagem titulo="Cliques para o Instagram, por origem" subtitulo="Quem clicou em Siga no Instagram. O número de seguidores aparece no Instagram." dados={origensInstagram} total={convitesInstagram.length} limite={12} />
       </div>
 
       <section aria-labelledby="titulo-metricas-plataforma" className="rounded-[22px] border border-brand/10 bg-white p-5 shadow-sm">

@@ -5,13 +5,14 @@ import type { NextRequest } from "next/server";
 // Links de convite com origem no próprio caminho:
 //   /grupo/instagram   -> canal do WhatsApp
 //   /baixar/instagram  -> aplicativo
+//   /instagram/bio     -> perfil do Instagram
 // A origem é livre (letras, números e hífen), então dá para criar um link novo,
 // como /grupo/familia, sem mexer no código.
 
 const ORIGEM_VALIDA = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ORIGEM_MAXIMA = 40;
 
-export type DestinoConvite = "grupo" | "baixar";
+export type DestinoConvite = "grupo" | "baixar" | "instagram";
 
 export function normalizarOrigem(origem?: string): string | null {
   const limpa = (origem ?? "").trim().toLowerCase();

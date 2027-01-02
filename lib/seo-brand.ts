@@ -12,13 +12,12 @@ export type RedeSocial = {
   url: string;
 };
 
+// Fixo no código: @achadosdoale é outra conta, e uma variável errada mandaria os visitantes para lá.
+export const INSTAGRAM_USUARIO = "achados.do.ale";
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_USUARIO}/`;
+
 const redesConfiguradas: RedeSocial[] = [
-  {
-    nome: "Instagram",
-    url:
-      process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
-      "https://www.instagram.com/achados.do.ale/",
-  },
+  { nome: "Instagram", url: INSTAGRAM_URL },
   { nome: "TikTok", url: process.env.NEXT_PUBLIC_TIKTOK_URL || "" },
   { nome: "Facebook", url: process.env.NEXT_PUBLIC_FACEBOOK_URL || "" },
   { nome: "YouTube", url: process.env.NEXT_PUBLIC_YOUTUBE_URL || "" },

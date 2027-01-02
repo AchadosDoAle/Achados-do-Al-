@@ -4,6 +4,8 @@ import { NOME_MARCA, NOMES_ALTERNATIVOS, SAME_AS, URL_SITE } from "@/lib/seo-bra
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import OfertasGrid from "@/components/OfertasGrid";
+import Container from "@/components/Container";
+import ConviteInstagram from "@/components/ConviteInstagram";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import MarcaDeGeracao from "@/components/MarcaDeGeracao";
@@ -114,6 +116,9 @@ export default async function HomePage() {
       <MarcaDeGeracao />
       <Header />
       <Hero destaques={destaques} recentes={recentes} resumo={resumo} />
+      <Container className="px-4 pt-3 md:px-5">
+        <ConviteInstagram origem="site-inicio" />
+      </Container>
       <section id="ofertas" className="scroll-mt-24">
         <OfertasGrid ofertas={ofertasAtivas} />
       </section>
