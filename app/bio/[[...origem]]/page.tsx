@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, ShoppingBag, Smartphone, Ticket } from "lucide-react";
+import InstagramIcon from "@/components/InstagramIcon";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { normalizarOrigem } from "@/lib/convites";
+import { INSTAGRAM_USUARIO } from "@/lib/seo-brand";
 import { ofertaEhBebidaAlcoolica } from "@/lib/bebida-alcoolica";
 import { ofertaEstaExpirada } from "@/lib/oferta-status";
 import { obterOfertasPublicasCacheadas } from "@/lib/public-data-cache";
@@ -70,6 +72,14 @@ export default async function BioPage({ params }: { params: { origem?: string[] 
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold leading-snug">Baixar o aplicativo</span>
               <span className="block text-xs text-text-muted">Para Android. iPhone em breve.</span>
+            </span>
+            <ChevronRight aria-hidden="true" size={20} className="shrink-0 text-text-muted" />
+          </a>
+          <a href={origem === "instagram" ? "/instagram/bio" : `/instagram/${origem}`} className={`${LINHA} bg-card text-text ring-1 ring-line/10 hover:ring-gold/40`}>
+            <InstagramIcon className="h-6 w-6 shrink-0 text-gold" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold leading-snug">Siga no Instagram</span>
+              <span className="block text-xs text-text-muted">@{INSTAGRAM_USUARIO}</span>
             </span>
             <ChevronRight aria-hidden="true" size={20} className="shrink-0 text-text-muted" />
           </a>

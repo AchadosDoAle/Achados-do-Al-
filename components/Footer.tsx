@@ -1,29 +1,14 @@
 import Link from "next/link";
 import Container from "./Container";
+import InstagramIcon from "./InstagramIcon";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { playStoreComOrigem } from "@/lib/app-android";
 import { REDES_SOCIAIS } from "@/lib/seo-brand";
 
 const LINK_CANAL = "/grupo/site-rodape";
+const LINK_INSTAGRAM = "/instagram/site-rodape";
 const INSTAGRAM_ALEXANDRE = "https://www.instagram.com/alexandre_a7x/";
 const LINKEDIN_ALEXANDRE = "https://www.linkedin.com/in/alexandredonascimento/";
-
-function InstagramIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.4" cy="6.7" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
 
 function LinkedinIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -80,10 +65,10 @@ export default function Footer({
             </p>
             <div className="mx-auto mt-4 grid w-full max-w-[390px] grid-cols-2 gap-2 sm:gap-3">
               <a
-                href={instagramProjeto.url}
+                href={LINK_INSTAGRAM}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Acompanhar Achados do Alê no Instagram"
+                aria-label="Seguir o Achado do Alê no Instagram"
                 className="btn-modern inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line/10 bg-line/5 px-3 py-2.5 text-sm font-semibold text-text transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 <InstagramIcon className="h-5 w-5 shrink-0" />
@@ -113,7 +98,7 @@ export default function Footer({
             {links.map((link) => (
               <a
                 key={`${link.nome}-${link.url}`}
-                href={link.url}
+                href={link.nome === "Instagram" ? LINK_INSTAGRAM : link.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-modern rounded-lg border border-line/10 bg-line/5 px-3 py-1.5 text-xs font-medium text-text-muted hover:border-gold/40 hover:text-gold"

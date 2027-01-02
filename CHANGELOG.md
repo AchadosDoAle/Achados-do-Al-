@@ -1,3 +1,10 @@
+## 2027-01-02 — Siga no Instagram
+
+- Botão "Siga no Instagram" na página inicial, na página da oferta (abaixo do convite do canal) e na `/bio` (depois do canal e do aplicativo).
+- Link com origem: `/instagram/ORIGEM` abre o perfil @achados.do.ale. Os cliques aparecem em Relatórios, separados por origem.
+- O endereço do Instagram fica fixo em `lib/seo-brand.ts`. A variável `NEXT_PUBLIC_INSTAGRAM_URL` deixa de ser usada.
+- Sem SQL.
+
 ## 2026-12-26 — Resgate de cupom da Shopee
 
 - Cadastro de ofertas: chave "Resgate de cupom na Shopee" na seção de cupom e opção SHOPEE no benefício de frete grátis.

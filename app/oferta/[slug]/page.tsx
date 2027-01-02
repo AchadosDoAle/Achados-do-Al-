@@ -13,6 +13,7 @@ import ReportarOferta from "@/components/ReportarOferta";
 import EtiquetaPreco from "@/components/EtiquetaPreco";
 import AvisoIA from "@/components/AvisoIA";
 import ConviteCanal from "@/components/ConviteCanal";
+import ConviteInstagram from "@/components/ConviteInstagram";
 import OfertaCompraFixa from "@/components/OfertaCompraFixa";
 import LinkLoja from "@/components/LinkLoja";
 import AvisoPublicidadeML from "@/components/AvisoPublicidadeML";
@@ -375,6 +376,7 @@ export default async function PaginaOferta({
             )}
 
             <ConviteCanal expirada={expirada} />
+            <ConviteInstagram origem="site-oferta" className="mt-3" />
             <AvisoIA className="mt-5" />
             {!expirada && <ReportarOferta ofertaId={oferta.id} />}
           </div>

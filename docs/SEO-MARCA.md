@@ -16,7 +16,6 @@ Esta versão reforça a associação entre a marca **Achado do Alê** e o domín
 
 Em **Vercel → Environment Variables**, cadastre as URLs completas dos perfis oficiais:
 
-- `NEXT_PUBLIC_INSTAGRAM_URL`
 - `NEXT_PUBLIC_TIKTOK_URL`
 - `NEXT_PUBLIC_FACEBOOK_URL`
 - `NEXT_PUBLIC_YOUTUBE_URL`
